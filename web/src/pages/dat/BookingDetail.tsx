@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Booking, CancelPreview, PayMethod, Payment, bookingPayments, cancelBooking, cancelPreview, getBooking, listPayMethods, payBooking, statusLabel } from '../../api/dat'
-import { markBookingRead } from '../../api/notify'
 import { useAuth } from '../../auth/AuthContext'
 import Button from '../../components/Button'
 import Toast from '../../components/Toast'
@@ -25,7 +24,6 @@ export default function BookingDetail() {
   const [cancelling, setCancelling] = useState(false)
   useEffect(() => {
     if (!id) return
-    markBookingRead(id).then(() => window.dispatchEvent(new Event('vrs-notifications-changed'))).catch(() => {})
     getBooking(id).then(setB).catch((e) => setErr(errorMessage(e)))
     bookingPayments(id).then(setPays).catch(() => {})
     listPayMethods().then((m) => { setMethods(m); if (m[0]) setMethod(m[0].code) }).catch(() => {})
