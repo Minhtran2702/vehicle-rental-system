@@ -1,0 +1,41 @@
+import '../core/api_client.dart';
+import 'booking_models.dart';
+
+/// Đơn đặt xe của khách. Chỉ gọi API thật (không có dữ liệu giả).
+/// Chạy với: --dart-define=USE_MOCKS=false
+class BookingService {
+  static final _dio = ApiClient.instance.dio;
+
+  static Future<List<Booking>> mine() async {
+    final res = await _dio.get('/api/bookings/mine');
+    return (res.data['data'] as List).map((e) => Booking.fromJson(e)).toList();
+  }
+
+  static Future<Booking> get(String id) async {
+    final res = await _dio.get('/api/bookings/$id');
+    return Booking.fromJson(res.data['data']);
+  }
+
+  static Future<List<PayMethod>> payMethods() async {
+    final res = await _dio.get('/api/payment-methods');
+    return (res.data['data'] as List).map((e) => PayMethod.fromJson(e)).toList();
+  }
+
+  static Future<List<Payment>> payments(String bookingId) async {
+    final res = await _dio.get('/api/bookings/$bookingId/payments');
+    return (res.data['data'] as List).map((e) => Payment.fromJson(e)).toList();
+  }
+
+  static Future<void> pay(String bookingId, String methodCode) async {
+    await _dio.post('/api/bookings/$bookingId/pay', data: {'methodCode': methodCode});
+  }
+
+  static Future<CancelPreview> cancelPreview(String id) async {
+    final res = await _dio.get('/api/bookings/$id/cancel-preview');
+    return CancelPreview.fromJson(res.data['data']);
+  }
+
+  static Future<void> cancel(String id) async {
+    await _dio.post('/api/bookings/$id/cancel', data: {'note': null});
+  }
+}

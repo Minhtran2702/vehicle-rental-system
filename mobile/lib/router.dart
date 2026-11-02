@@ -7,6 +7,8 @@ import 'screens/address_book_screen.dart';
 import 'screens/admin_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/audit_logs_screen.dart';
+import 'screens/booking_detail_screen.dart';
+import 'screens/bookings_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/maintenance_screen.dart';
 import 'screens/my_vehicles_screen.dart';
@@ -39,6 +41,7 @@ GoRouter buildRouter(AuthProvider auth) {
       // --- Màn hình Người dùng (cần đăng nhập, không bọc thanh dưới) ---
       GoRoute(path: '/me/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/me/addresses', builder: (_, __) => const AddressBookScreen()),
+      GoRoute(path: '/me/bookings/:id', builder: (_, s) => BookingDetailScreen(bookingId: s.pathParameters['id']!)),
       GoRoute(path: '/me/reviews', builder: (_, __) => const ReviewsScreen()),
       GoRoute(path: '/me/vehicles', builder: (_, __) => const MyVehiclesScreen()),
       GoRoute(path: '/me/vehicles/new', builder: (_, __) => const VehicleFormScreen()),
@@ -55,7 +58,7 @@ GoRouter buildRouter(AuthProvider auth) {
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, __) => const HomeScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/vehicles', builder: (_, __) => const ComingSoon('Tìm xe'))]),
-          StatefulShellBranch(routes: [GoRoute(path: '/bookings', builder: (_, __) => const ComingSoon('Đơn của tôi'))]),
+          StatefulShellBranch(routes: [GoRoute(path: '/bookings', builder: (_, __) => const BookingsScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/profile', builder: (_, __) => const AccountScreen())]),
         ],
       ),

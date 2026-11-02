@@ -1,0 +1,94 @@
+/// Dữ liệu đơn đặt xe, thanh toán (khớp API của Back-end: /api/bookings, /api/payments).
+int _int(dynamic v) => v == null ? 0 : (v as num).round();
+
+class BookingHistory {
+  final String status;
+  final String? note;
+  final String at;
+  const BookingHistory({required this.status, this.note, required this.at});
+
+  factory BookingHistory.fromJson(Map<String, dynamic> j) =>
+      BookingHistory(status: j['status'], note: j['note'], at: j['at']);
+}
+
+class Booking {
+  final String id, vehicleId, vehicleName, customerId, pickupDatetime, returnDatetime, pickupLocation, returnLocation, status;
+  final String? imageUrl, couponCode;
+  final int totalDays, subtotal, discount, tax, totalAmount;
+  final int? securityDeposit;
+  final List<BookingHistory> history;
+
+  const Booking({
+    required this.id, required this.vehicleId, required this.vehicleName, required this.customerId,
+    required this.pickupDatetime, required this.returnDatetime, required this.pickupLocation, required this.returnLocation,
+    required this.status, this.imageUrl, this.couponCode,
+    required this.totalDays, required this.subtotal, required this.discount, required this.tax, required this.totalAmount,
+    this.securityDeposit, required this.history,
+  });
+
+  factory Booking.fromJson(Map<String, dynamic> j) => Booking(
+        id: j['id'],
+        vehicleId: j['vehicleId'],
+        vehicleName: j['vehicleName'] ?? '',
+        customerId: j['customerId'],
+        pickupDatetime: j['pickupDatetime'],
+        returnDatetime: j['returnDatetime'],
+        pickupLocation: j['pickupLocation'] ?? '',
+        returnLocation: j['returnLocation'] ?? '',
+        status: j['status'],
+        imageUrl: j['imageUrl'],
+        couponCode: j['couponCode'],
+        totalDays: _int(j['totalDays']),
+        subtotal: _int(j['subtotal']),
+        discount: _int(j['discount']),
+        tax: _int(j['tax']),
+        totalAmount: _int(j['totalAmount']),
+        securityDeposit: j['securityDeposit'] == null ? null : _int(j['securityDeposit']),
+        history: ((j['history'] ?? []) as List).map((e) => BookingHistory.fromJson(e)).toList(),
+      );
+}
+
+class PayMethod {
+  final String code, name;
+  const PayMethod({required this.code, required this.name});
+  factory PayMethod.fromJson(Map<String, dynamic> j) => PayMethod(code: j['code'], name: j['name']);
+}
+
+class Payment {
+  final String id, status;
+  final String? methodName, transactionRef;
+  final int amount, refundAmount;
+  const Payment({required this.id, required this.status, this.methodName, this.transactionRef, required this.amount, required this.refundAmount});
+  factory Payment.fromJson(Map<String, dynamic> j) => Payment(
+        id: j['id'],
+        status: j['status'],
+        methodName: j['methodName'],
+        transactionRef: j['transactionRef'],
+        amount: _int(j['amount']),
+        refundAmount: _int(j['refundAmount']),
+      );
+}
+
+class CancelPreview {
+  final bool paid;
+  final int refundAmount;
+  final String policy;
+  const CancelPreview({required this.paid, required this.refundAmount, required this.policy});
+  factory CancelPreview.fromJson(Map<String, dynamic> j) =>
+      CancelPreview(paid: j['paid'] == true, refundAmount: _int(j['refundAmount']), policy: j['policy'] ?? '');
+}
+
+const bookingStatusLabel = <String, String>{
+  'PENDING': 'Chờ chủ xe duyệt',
+  'CONFIRMED': 'Đã xác nhận',
+  'REJECTED': 'Bị từ chối',
+  'IN_PROGRESS': 'Đang thuê',
+  'COMPLETED': 'Hoàn thành',
+  'CANCELLED': 'Đã huỷ',
+};
+
+/// "2026-12-01T09:00:00" -> "01/12/2026 09:00"
+String fmtTime(String iso) {
+  if (iso.length < 16) return iso;
+  return '${iso.substring(8, 10)}/${iso.substring(5, 7)}/${iso.substring(0, 4)} ${iso.substring(11, 16)}';
+}
