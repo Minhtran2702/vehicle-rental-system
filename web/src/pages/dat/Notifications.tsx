@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Noti, deleteReadNotifications, listNotifications, markAllRead, markRead } from '../../api/notify'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
+import Modal from '../../components/Modal'
 import Spinner from '../../components/Spinner'
 
 const fmt = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
@@ -15,6 +16,8 @@ export default function Notifications() {
   const [pages, setPages] = useState(1)
   const [err, setErr] = useState('')
   const nav = useNavigate()
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [clearing, setClearing] = useState(false)
 
   useEffect(() => {
     listNotifications(page).then((r) => { setItems(r.items); setPages(r.totalPages) }).catch((e) => setErr(errorMessage(e)))
@@ -33,12 +36,13 @@ export default function Notifications() {
   }
 
   async function clearRead() {
-    if (!window.confirm('Xoá tất cả thông báo đã đọc? Không khôi phục được.')) return
+    setClearing(true)
     try {
       await deleteReadNotifications()
       const r = await listNotifications(0)
       setPage(0); setItems(r.items); setPages(r.totalPages); changed()
     } catch (e) { setErr(errorMessage(e)) }
+    setClearing(false); setConfirmClear(false)
   }
 
   const unread = items.filter((n) => !n.read).length
@@ -48,7 +52,7 @@ export default function Notifications() {
         <h1 className="text-2xl font-extrabold text-brand-900">Thông báo</h1>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={readAll} disabled={unread === 0}>Đánh dấu tất cả đã đọc</Button>
-          <Button variant="secondary" onClick={clearRead} disabled={items.every((n) => !n.read)}>Xoá thông báo đã đọc</Button>
+          <Button variant="secondary" onClick={() => setConfirmClear(true)} disabled={items.every((n) => !n.read)}>Xoá thông báo đã đọc</Button>
         </div>
       </div>
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
@@ -74,6 +78,13 @@ export default function Notifications() {
           <Button variant="secondary" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Sau</Button>
         </div>
       )}
+      <Modal open={confirmClear} title="Xoá thông báo đã đọc?" onClose={() => setConfirmClear(false)}>
+        <p className="text-sm text-slate-600">Các thông báo đã đọc sẽ bị xoá hẳn và không khôi phục được. Thông báo chưa đọc vẫn được giữ lại.</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button variant="secondary" onClick={() => setConfirmClear(false)}>Không xoá</Button>
+          <Button variant="danger" loading={clearing} onClick={clearRead}>Xoá</Button>
+        </div>
+      </Modal>
     </div>
   )
 }
