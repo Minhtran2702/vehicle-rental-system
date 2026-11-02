@@ -268,6 +268,17 @@ public class BookingService {
     }
 
 
+    // ---------- CV74: admin xem mọi đơn ----------
+
+    /** Admin: danh sách mọi đơn, lọc theo trạng thái, mới nhất trước. */
+    @Transactional(readOnly = true)
+    public com.vehiclerental.common.PageResponse<BookingDto> adminList(String status, int page, int size) {
+        var pageable = org.springframework.data.domain.PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
+        var result = status == null || status.isBlank() ? bookings.findAll(pageable) : bookings.findByStatus(status.trim().toUpperCase(), pageable);
+        return com.vehiclerental.common.PageResponse.of(result.map(b -> toDto(b, vehicles.findById(b.getVehicleId()).orElse(null), null, false)));
+    }
+
     // ---------- CV68: huỷ đơn và hoàn tiền ----------
 
     /**

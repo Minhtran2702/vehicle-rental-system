@@ -13,6 +13,8 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     List<Booking> findByCustomerIdOrderByCreatedAtDesc(UUID customerId);
 
+    org.springframework.data.domain.Page<Booking> findByStatus(String status, org.springframework.data.domain.Pageable pageable);
+
     List<Booking> findByCustomerIdAndStatusOrderByReturnDatetimeDesc(UUID customerId, String status);
 
     /** Đơn của các xe do một chủ xe sở hữu (dùng cho việc chấp nhận / từ chối ở CV61). */

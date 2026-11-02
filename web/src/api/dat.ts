@@ -94,3 +94,23 @@ export async function cancelPreview(id: string): Promise<CancelPreview> {
 export async function cancelBooking(id: string, note?: string): Promise<Booking> {
   return (await api.post<ApiResponse<Booking>>(`/api/bookings/${id}/cancel`, { note: note || null })).data.data
 }
+
+// ---- CV74: admin quản lý đơn và coupon ----
+export interface PageData<T> { items: T[]; page: number; size: number; totalItems: number; totalPages: number }
+export async function adminBookings(status: string, page: number): Promise<PageData<Booking>> {
+  const params: Record<string, string | number> = { page, size: 20 }
+  if (status) params.status = status
+  return (await api.get<ApiResponse<PageData<Booking>>>('/api/admin/bookings', { params })).data.data
+}
+export interface Coupon {
+  id: number; code: string; description: string | null; discountType: 'PERCENT' | 'FIXED'; discountValue: number; maxDiscount: number | null
+  minOrderAmount: number; usageLimit: number; usedCount: number; validFrom: string; validTo: string; active: boolean
+}
+export type CouponInput = Omit<Coupon, 'id' | 'usedCount' | 'active'>
+export async function adminCoupons(): Promise<Coupon[]> { return (await api.get<ApiResponse<Coupon[]>>('/api/admin/coupons')).data.data }
+export async function availableCoupons(): Promise<Coupon[]> { return (await api.get<ApiResponse<Coupon[]>>('/api/coupons/available')).data.data }
+export async function createCoupon(d: CouponInput): Promise<Coupon> { return (await api.post<ApiResponse<Coupon>>('/api/admin/coupons', d)).data.data }
+export async function updateCoupon(id: number, d: CouponInput): Promise<Coupon> { return (await api.put<ApiResponse<Coupon>>(`/api/admin/coupons/${id}`, d)).data.data }
+export async function setCouponActive(id: number, active: boolean): Promise<Coupon> {
+  return (await api.patch<ApiResponse<Coupon>>(`/api/admin/coupons/${id}/active`, { active })).data.data
+}

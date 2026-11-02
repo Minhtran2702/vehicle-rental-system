@@ -68,4 +68,15 @@ public class Coupon {
     public LocalDateTime getValidFrom() { return validFrom; }
     public LocalDateTime getValidTo() { return validTo; }
     public boolean isActive() { return active; }
+
+    public void setCode(String v) { this.code = v; }
+    public void setDescription(String v) { this.description = v; }
+    public void setDiscountType(String v) { this.discountType = v; }
+    public void setDiscountValue(BigDecimal v) { this.discountValue = v; }
+    public void setMaxDiscount(BigDecimal v) { this.maxDiscount = v; }
+    public void setMinOrderAmount(BigDecimal v) { this.minOrderAmount = v; }
+    public void setUsageLimit(Integer v) { this.usageLimit = v; }
+    public void setValidFrom(LocalDateTime v) { this.validFrom = v; }
+    public void setValidTo(LocalDateTime v) { this.validTo = v; }
+    public void setActive(boolean v) { this.active = v; }
 }

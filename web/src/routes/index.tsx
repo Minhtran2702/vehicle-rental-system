@@ -4,6 +4,8 @@ import AdminLayout from '../layouts/AdminLayout'
 import MainLayout from '../layouts/MainLayout'
 import BookingDetail from '../pages/dat/BookingDetail'
 import BookingNew from '../pages/dat/BookingNew'
+import AdminBookings from '../pages/dat/AdminBookings'
+import AdminCoupons from '../pages/dat/AdminCoupons'
 import Bookings from '../pages/dat/Bookings'
 import Notifications from '../pages/dat/Notifications'
 import OwnerBookings from '../pages/dat/OwnerBookings'
@@ -54,6 +56,8 @@ export const router = createBrowserRouter([
     element: <RequireAuth roles={['ADMIN']} />,
     children: [{ element: <AdminLayout />, children: [
       { path: 'audit', element: <AuditLogs /> },
+      { path: 'bookings', element: <AdminBookings /> },
+      { path: 'coupons', element: <AdminCoupons /> },
       // --- Trang của Admin: thêm ở đây (đường dẫn con, ví dụ { path: 'users', element: <Users /> }) ---
     ] }],
   },
