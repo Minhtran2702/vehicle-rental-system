@@ -47,6 +47,12 @@ public class NotificationService {
         return repo.markAllRead(SecurityUtils.current().id());
     }
 
+    /** Xoá các thông báo đã đọc của chính mình. Thông báo chưa đọc được giữ lại. */
+    @Transactional
+    public int deleteRead() {
+        return repo.deleteRead(SecurityUtils.current().id());
+    }
+
     private NotificationDto toDto(Notification n) {
         return new NotificationDto(n.getId(), n.getTitle(), n.getMessage(), n.getType(), n.isRead(), n.getCreatedAt(), n.getRefId());
     }

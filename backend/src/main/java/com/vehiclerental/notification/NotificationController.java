@@ -4,6 +4,7 @@ import com.vehiclerental.common.ApiResponse;
 import com.vehiclerental.common.PageResponse;
 import com.vehiclerental.notification.NotificationService.NotificationDto;
 import java.util.Map;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,5 +42,10 @@ public class NotificationController {
     @PostMapping("/read-all")
     public ApiResponse<Map<String, Integer>> readAll() {
         return ApiResponse.ok("Đã đánh dấu tất cả đã đọc", Map.of("updated", service.markAllRead()));
+    }
+
+    @DeleteMapping("/read")
+    public ApiResponse<Map<String, Integer>> deleteRead() {
+        return ApiResponse.ok("Đã xoá thông báo đã đọc", Map.of("deleted", service.deleteRead()));
     }
 }

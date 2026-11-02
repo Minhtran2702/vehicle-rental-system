@@ -17,3 +17,6 @@ export async function markRead(id: number): Promise<void> {
 export async function markAllRead(): Promise<void> {
   await api.post('/api/notifications/read-all')
 }
+export async function deleteReadNotifications(): Promise<number> {
+  return (await api.delete<ApiResponse<{ deleted: number }>>('/api/notifications/read')).data.data.deleted
+}

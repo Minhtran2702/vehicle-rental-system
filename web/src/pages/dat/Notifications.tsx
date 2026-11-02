@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Noti, listNotifications, markAllRead, markRead } from '../../api/notify'
+import { Noti, deleteReadNotifications, listNotifications, markAllRead, markRead } from '../../api/notify'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
 import Spinner from '../../components/Spinner'
@@ -32,12 +32,24 @@ export default function Notifications() {
     try { await markAllRead(); setItems((c) => (c ?? []).map((x) => ({ ...x, read: true }))); changed() } catch (e) { setErr(errorMessage(e)) }
   }
 
+  async function clearRead() {
+    if (!window.confirm('Xoá tất cả thông báo đã đọc? Không khôi phục được.')) return
+    try {
+      await deleteReadNotifications()
+      const r = await listNotifications(0)
+      setPage(0); setItems(r.items); setPages(r.totalPages); changed()
+    } catch (e) { setErr(errorMessage(e)) }
+  }
+
   const unread = items.filter((n) => !n.read).length
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-extrabold text-brand-900">Thông báo</h1>
-        <Button variant="secondary" onClick={readAll} disabled={unread === 0}>Đánh dấu tất cả đã đọc</Button>
+        <div className="flex gap-2">
+          <Button variant="secondary" onClick={readAll} disabled={unread === 0}>Đánh dấu tất cả đã đọc</Button>
+          <Button variant="secondary" onClick={clearRead} disabled={items.every((n) => !n.read)}>Xoá thông báo đã đọc</Button>
+        </div>
       </div>
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
       {items.length === 0 ? <p className="text-slate-600">Bạn chưa có thông báo nào.</p> : (
