@@ -97,6 +97,7 @@ public class PaymentService {
             n.setTitle("Khách đã thanh toán");
             n.setMessage("Đơn xe " + v.getBrand().getName() + " " + v.getModel() + " đã được thanh toán " + p.getAmount().setScale(0, RoundingMode.HALF_UP).toPlainString() + " đ.");
             n.setType("PAYMENT");
+            n.setRefId(b.getId().toString());
             notifications.save(n);
         }
         return toDto(p, m, v);

@@ -31,6 +31,9 @@ public class Notification {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "ref_id", length = 64)
+    private String refId;
+
     @PrePersist
     void onCreate() {
         LocalDateTime now = LocalDateTime.now();
@@ -51,6 +54,9 @@ public class Notification {
 
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
+
+    public String getRefId() { return refId; }
+    public void setRefId(String refId) { this.refId = refId; }
 
     public boolean isRead() { return read; }
     public void setRead(boolean read) { this.read = read; }

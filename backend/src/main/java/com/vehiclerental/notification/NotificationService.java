@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class NotificationService {
 
-    public record NotificationDto(Long id, String title, String message, String type, boolean read, LocalDateTime createdAt) {}
+    public record NotificationDto(Long id, String title, String message, String type, boolean read, LocalDateTime createdAt, String refId) {}
 
     private final NotificationRepository repo;
 
@@ -48,6 +48,6 @@ public class NotificationService {
     }
 
     private NotificationDto toDto(Notification n) {
-        return new NotificationDto(n.getId(), n.getTitle(), n.getMessage(), n.getType(), n.isRead(), n.getCreatedAt());
+        return new NotificationDto(n.getId(), n.getTitle(), n.getMessage(), n.getType(), n.isRead(), n.getCreatedAt(), n.getRefId());
     }
 }

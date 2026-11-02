@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Noti, listNotifications, markAllRead, markRead } from '../../api/notify'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
@@ -13,6 +14,7 @@ export default function Notifications() {
   const [page, setPage] = useState(0)
   const [pages, setPages] = useState(1)
   const [err, setErr] = useState('')
+  const nav = useNavigate()
 
   useEffect(() => {
     listNotifications(page).then((r) => { setItems(r.items); setPages(r.totalPages) }).catch((e) => setErr(errorMessage(e)))
@@ -20,8 +22,11 @@ export default function Notifications() {
   if (!items) return err ? <p className="text-red-600">{err}</p> : <Spinner />
 
   async function open(n: Noti) {
-    if (n.read) return
-    try { await markRead(n.id); setItems((c) => (c ?? []).map((x) => (x.id === n.id ? { ...x, read: true } : x))); changed() } catch (e) { setErr(errorMessage(e)) }
+    if (!n.read) {
+      try { await markRead(n.id); setItems((c) => (c ?? []).map((x) => (x.id === n.id ? { ...x, read: true } : x))); changed() } catch (e) { setErr(errorMessage(e)) }
+    }
+    // Thông báo về đơn / thanh toán thì nhảy thẳng tới đơn đó
+    if (n.refId && (n.type === 'BOOKING' || n.type === 'PAYMENT')) nav(`/bookings/${n.refId}`)
   }
   async function readAll() {
     try { await markAllRead(); setItems((c) => (c ?? []).map((x) => ({ ...x, read: true }))); changed() } catch (e) { setErr(errorMessage(e)) }

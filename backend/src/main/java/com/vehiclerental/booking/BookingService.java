@@ -191,6 +191,7 @@ public class BookingService {
         n.setTitle("Có yêu cầu đặt xe mới");
         n.setMessage("Xe " + vehicleName(v) + " vừa có yêu cầu đặt từ " + b.getPickupDatetime().toLocalDate() + " đến " + b.getReturnDatetime().toLocalDate() + ".");
         n.setType("BOOKING");
+        n.setRefId(b.getId().toString());
         notifications.save(n);
         return toDto(b, v, p.coupon == null ? null : p.coupon.getCode(), true);
     }
@@ -263,6 +264,7 @@ public class BookingService {
         noti.setTitle(step.title());
         noti.setMessage(step.message() + " " + vehicleName(v) + (n != null ? ". Ghi chú: " + n : "."));
         noti.setType("BOOKING");
+        noti.setRefId(b.getId().toString());
         notifications.save(noti);
         return toDto(b, v, null, true);
     }
@@ -353,6 +355,7 @@ public class BookingService {
             noti.setTitle("Đơn đặt xe đã bị huỷ");
             noti.setMessage((byCustomer ? "Khách" : "Chủ xe") + " đã huỷ đơn" + (v == null ? "" : " xe " + vehicleName(v)) + (paid != null ? ". Hoàn tiền " + refunded.toPlainString() + " đ." : "."));
             noti.setType("BOOKING");
+            noti.setRefId(b.getId().toString());
             notifications.save(noti);
         }
         return toDto(b, v, null, true);
