@@ -64,3 +64,24 @@ export const ownerActions: Record<string, { action: BookingAction; label: string
   CONFIRMED: [{ action: 'start', label: 'Giao xe, bắt đầu chuyến' }],
   IN_PROGRESS: [{ action: 'complete', label: 'Hoàn thành chuyến' }],
 }
+
+// ---- CV63: thanh toán ----
+export interface PayMethod { id: number; code: string; name: string }
+export interface Payment {
+  id: string; bookingId: string; vehicleName: string | null; methodCode: string | null; methodName: string | null
+  amount: number; commission: number; ownerPayout: number; status: string; transactionRef: string | null
+  paidAt: string | null; createdAt: string
+}
+export interface Earnings { totalPaid: number; totalCommission: number; totalPayout: number; paymentCount: number; payments: Payment[] }
+export async function listPayMethods(): Promise<PayMethod[]> {
+  return (await api.get<ApiResponse<PayMethod[]>>('/api/payment-methods')).data.data
+}
+export async function payBooking(id: string, methodCode: string): Promise<Payment> {
+  return (await api.post<ApiResponse<Payment>>(`/api/bookings/${id}/pay`, { methodCode })).data.data
+}
+export async function bookingPayments(id: string): Promise<Payment[]> {
+  return (await api.get<ApiResponse<Payment[]>>(`/api/bookings/${id}/payments`)).data.data
+}
+export async function getEarnings(): Promise<Earnings> {
+  return (await api.get<ApiResponse<Earnings>>('/api/payments/earnings')).data.data
+}

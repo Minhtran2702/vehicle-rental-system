@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Booking, BookingAction, bookingAction, incomingBookings, ownerActions, statusLabel } from '../../api/dat'
+import { Booking, BookingAction, Earnings, bookingAction, getEarnings, incomingBookings, ownerActions, statusLabel } from '../../api/dat'
 import { errorMessage } from '../../api/client'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
@@ -16,10 +16,14 @@ export default function OwnerBookings() {
   const [items, setItems] = useState<Booking[] | null>(null)
   const [filter, setFilter] = useState('ALL')
   const [busyId, setBusyId] = useState('')
+  const [earn, setEarn] = useState<Earnings | null>(null)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
 
-  useEffect(() => { incomingBookings().then(setItems).catch((e) => setErr(errorMessage(e))) }, [])
+  useEffect(() => {
+    incomingBookings().then(setItems).catch((e) => setErr(errorMessage(e)))
+    getEarnings().then(setEarn).catch(() => {})
+  }, [])
   if (!items) return err ? <p className="text-red-600">{err}</p> : <Spinner />
 
   async function act(b: Booking, action: BookingAction) {
@@ -41,6 +45,13 @@ export default function OwnerBookings() {
   return (
     <div>
       <h1 className="mb-3 text-2xl font-extrabold text-brand-900">Đơn thuê xe của tôi (chủ xe)</h1>
+      {earn && (
+        <div className="mb-5 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Khách đã thanh toán ({earn.paymentCount} giao dịch)</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPaid)}</p></div>
+          <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Hoa hồng nền tảng 10%</p><p className="text-xl font-extrabold text-slate-700">{vnd(earn.totalCommission)}</p></div>
+          <div className="rounded-2xl border border-road-500 bg-white p-4"><p className="text-sm text-slate-500">Bạn thực nhận</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPayout)}</p></div>
+        </div>
+      )}
       <div className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button key={f} onClick={() => setFilter(f)} className={`rounded-full border px-4 py-1.5 text-sm ${filter === f ? 'border-road-500 bg-road-500 font-semibold text-brand-900' : 'bg-white text-slate-600'}`}>

@@ -1,0 +1,27 @@
+package com.vehiclerental.payment.dto;
+
+import jakarta.validation.constraints.NotBlank;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+public final class PaymentDtos {
+    private PaymentDtos() {}
+
+    public record MethodDto(Long id, String code, String name) {
+    }
+
+    public record PayRequest(@NotBlank(message = "Vui lòng chọn phương thức thanh toán") String methodCode) {
+    }
+
+    /** Một giao dịch. commission = hoa hồng nền tảng 10%, ownerPayout = chủ xe thực nhận. */
+    public record PaymentDto(UUID id, UUID bookingId, String vehicleName, String methodCode, String methodName, BigDecimal amount,
+                             BigDecimal commission, BigDecimal ownerPayout, String status, String transactionRef,
+                             LocalDateTime paidAt, LocalDateTime createdAt) {
+    }
+
+    /** Thu nhập của chủ xe: tổng đã thu, hoa hồng nền tảng và số thực nhận. */
+    public record Earnings(BigDecimal totalPaid, BigDecimal totalCommission, BigDecimal totalPayout, int paymentCount,
+                           java.util.List<PaymentDto> payments) {
+    }
+}
