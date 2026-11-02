@@ -95,6 +95,18 @@ export async function cancelBooking(id: string, note?: string): Promise<Booking>
   return (await api.post<ApiResponse<Booking>>(`/api/bookings/${id}/cancel`, { note: note || null })).data.data
 }
 
+// ---- CV72: biên lai ----
+export interface Receipt {
+  receiptNo: string; paidAt: string; bookingId: string; vehicleName: string; licensePlate: string
+  customerName: string; customerEmail: string; ownerName: string
+  pickupDatetime: string; returnDatetime: string; pickupLocation: string; returnLocation: string
+  totalDays: number; pricePerDay: number; subtotal: number; discount: number; couponCode: string | null; tax: number
+  totalAmount: number; refundAmount: number; securityDeposit: number; methodName: string; status: string
+}
+export async function getReceipt(id: string): Promise<Receipt> {
+  return (await api.get<ApiResponse<Receipt>>(`/api/bookings/${id}/receipt`)).data.data
+}
+
 // ---- CV74: admin quản lý đơn và coupon ----
 export interface PageData<T> { items: T[]; page: number; size: number; totalItems: number; totalPages: number }
 export async function adminBookings(status: string, page: number): Promise<PageData<Booking>> {

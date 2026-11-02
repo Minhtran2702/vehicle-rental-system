@@ -3,6 +3,7 @@ import RequireAuth from '../auth/RequireAuth'
 import AdminLayout from '../layouts/AdminLayout'
 import MainLayout from '../layouts/MainLayout'
 import BookingDetail from '../pages/dat/BookingDetail'
+import BookingReceipt from '../pages/dat/BookingReceipt'
 import BookingNew from '../pages/dat/BookingNew'
 import AdminBookings from '../pages/dat/AdminBookings'
 import AdminCoupons from '../pages/dat/AdminCoupons'
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
         { path: 'owner/bookings', element: <OwnerBookings /> },
         { path: 'notifications', element: <Notifications /> },
         { path: 'bookings/:id', element: <BookingDetail /> },
+        { path: 'bookings/:id/receipt', element: <BookingReceipt /> },
         { path: 'book/:vehicleId', element: <BookingNew /> },
         // --- Trang của Người dùng (cần đăng nhập): thêm ở đây ---
       ] },

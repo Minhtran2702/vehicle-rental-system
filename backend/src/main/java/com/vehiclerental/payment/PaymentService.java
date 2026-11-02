@@ -12,6 +12,9 @@ import com.vehiclerental.entity.Vehicle;
 import com.vehiclerental.payment.dto.PaymentDtos.Earnings;
 import com.vehiclerental.payment.dto.PaymentDtos.MethodDto;
 import com.vehiclerental.payment.dto.PaymentDtos.PaymentDto;
+import com.vehiclerental.payment.dto.PaymentDtos.Receipt;
+import com.vehiclerental.repository.CouponRepository;
+import com.vehiclerental.repository.UserRepository;
 import com.vehiclerental.repository.BookingRepository;
 import com.vehiclerental.repository.NotificationRepository;
 import com.vehiclerental.repository.PaymentMethodRepository;
@@ -44,15 +47,20 @@ public class PaymentService {
     private final VehicleRepository vehicles;
     private final NotificationRepository notifications;
     private final AuditService audit;
+    private final UserRepository users;
+    private final CouponRepository coupons;
 
     public PaymentService(PaymentRepository payments, PaymentMethodRepository methods, BookingRepository bookings,
-                          VehicleRepository vehicles, NotificationRepository notifications, AuditService audit) {
+                          VehicleRepository vehicles, NotificationRepository notifications, AuditService audit,
+                          UserRepository users, CouponRepository coupons) {
         this.payments = payments;
         this.methods = methods;
         this.bookings = bookings;
         this.vehicles = vehicles;
         this.notifications = notifications;
         this.audit = audit;
+        this.users = users;
+        this.coupons = coupons;
     }
 
     @Transactional(readOnly = true)
@@ -123,6 +131,25 @@ public class PaymentService {
         BigDecimal total = list.stream().map(x -> x.amount().subtract(x.refundAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal commission = list.stream().map(PaymentDto::commission).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new Earnings(total, commission, total.subtract(commission), list.size(), list);
+    }
+
+    /** Biên lai (CV72): chỉ có khi đơn đã có giao dịch thanh toán. Khách, chủ xe hoặc admin xem được. */
+    @Transactional(readOnly = true)
+    public Receipt receipt(UUID bookingId) {
+        Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        if (!Ownership.canAccess(b.getCustomerId(), v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền xem biên lai này");
+        Payment p = payments.findByBookingIdOrderByCreatedAtDesc(bookingId).stream().findFirst()
+                .orElseThrow(() -> AppException.conflict("Đơn này chưa thanh toán nên chưa có biên lai"));
+        PaymentMethod m = methods.findById(p.getPaymentMethodId()).orElse(null);
+        var customer = users.findById(b.getCustomerId()).orElse(null);
+        var owner = users.findById(v.getOwnerId()).orElse(null);
+        String coupon = b.getCouponId() == null ? null : coupons.findById(b.getCouponId()).map(c -> c.getCode()).orElse(null);
+        return new Receipt(p.getTransactionRef(), p.getPaidAt(), b.getId(), v.getBrand().getName() + " " + v.getModel(), v.getLicensePlate(),
+                customer == null ? null : customer.getFullName(), customer == null ? null : customer.getEmail(), owner == null ? null : owner.getFullName(),
+                b.getPickupDatetime(), b.getReturnDatetime(), b.getPickupLocation(), b.getReturnLocation(), b.getTotalDays(), v.getPricePerDay(),
+                b.getSubtotal(), b.getDiscount(), coupon, b.getTax(), b.getTotalAmount(), p.getRefundAmount(), v.getSecurityDeposit(),
+                m == null ? null : m.getName(), p.getStatus());
     }
 
     // ---------- helpers ----------

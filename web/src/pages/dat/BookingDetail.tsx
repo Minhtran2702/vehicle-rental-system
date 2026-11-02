@@ -82,6 +82,7 @@ export default function BookingDetail() {
               {user?.id !== b.customerId && <p className="mt-1 text-xs text-slate-500">Hoa hồng 10%: {vnd(p.commission)} · Chủ xe nhận {vnd(p.ownerPayout)}</p>}</div>
           </div>
         ))}
+        {pays.length > 0 && <Link to={`/bookings/${b.id}/receipt`} className="inline-block text-sm font-medium text-brand-600 underline">Xem / in biên lai</Link>}
         {canPay && (
           <div className="flex flex-wrap items-end gap-3">
             <label className="block"><span className="mb-1 block font-medium text-slate-700">Phương thức</span>

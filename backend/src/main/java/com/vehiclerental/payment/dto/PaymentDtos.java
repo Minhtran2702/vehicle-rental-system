@@ -24,4 +24,12 @@ public final class PaymentDtos {
     public record Earnings(BigDecimal totalPaid, BigDecimal totalCommission, BigDecimal totalPayout, int paymentCount,
                            java.util.List<PaymentDto> payments) {
     }
+
+    /** Biên lai của đơn đã thanh toán. */
+    public record Receipt(String receiptNo, LocalDateTime paidAt, UUID bookingId, String vehicleName, String licensePlate,
+                          String customerName, String customerEmail, String ownerName,
+                          LocalDateTime pickupDatetime, LocalDateTime returnDatetime, String pickupLocation, String returnLocation,
+                          int totalDays, BigDecimal pricePerDay, BigDecimal subtotal, BigDecimal discount, String couponCode, BigDecimal tax,
+                          BigDecimal totalAmount, BigDecimal refundAmount, BigDecimal securityDeposit, String methodName, String status) {
+    }
 }

@@ -5,6 +5,7 @@ import com.vehiclerental.payment.dto.PaymentDtos.Earnings;
 import com.vehiclerental.payment.dto.PaymentDtos.MethodDto;
 import com.vehiclerental.payment.dto.PaymentDtos.PayRequest;
 import com.vehiclerental.payment.dto.PaymentDtos.PaymentDto;
+import com.vehiclerental.payment.dto.PaymentDtos.Receipt;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +41,11 @@ public class PaymentController {
     @GetMapping("/api/bookings/{id}/payments")
     public ApiResponse<List<PaymentDto>> ofBooking(@PathVariable UUID id) {
         return ApiResponse.ok(service.ofBooking(id));
+    }
+
+    @GetMapping("/api/bookings/{id}/receipt")
+    public ApiResponse<Receipt> receipt(@PathVariable UUID id) {
+        return ApiResponse.ok(service.receipt(id));
     }
 
     @GetMapping("/api/payments/mine")
