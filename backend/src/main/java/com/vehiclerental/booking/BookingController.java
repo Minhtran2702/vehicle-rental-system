@@ -2,6 +2,7 @@ package com.vehiclerental.booking;
 
 import com.vehiclerental.booking.dto.BookingDtos.Availability;
 import com.vehiclerental.booking.dto.BookingDtos.BookingDto;
+import com.vehiclerental.booking.dto.BookingDtos.CancelPreview;
 import com.vehiclerental.booking.dto.BookingDtos.CreateBookingRequest;
 import com.vehiclerental.booking.dto.BookingDtos.Quote;
 import com.vehiclerental.booking.dto.BookingDtos.QuoteRequest;
@@ -66,6 +67,18 @@ public class BookingController {
     @GetMapping("/incoming")
     public ApiResponse<List<BookingDto>> incoming() {
         return ApiResponse.ok(service.incoming());
+    }
+
+    /** Xem trước: huỷ bây giờ thì được hoàn bao nhiêu. */
+    @GetMapping("/{id}/cancel-preview")
+    public ApiResponse<CancelPreview> cancelPreview(@PathVariable UUID id) {
+        return ApiResponse.ok(service.cancelPreview(id));
+    }
+
+    /** Huỷ đơn (khách, chủ xe hoặc admin); đã thanh toán thì hoàn tiền theo chính sách. */
+    @PostMapping("/{id}/cancel")
+    public ApiResponse<BookingDto> cancel(@PathVariable UUID id, @Valid @RequestBody(required = false) StatusActionRequest req) {
+        return ApiResponse.ok("Đã huỷ đơn", service.cancel(id, req == null ? null : req.note()));
     }
 
     /** action: confirm (chấp nhận), reject (từ chối), start (giao xe), complete (hoàn thành). */

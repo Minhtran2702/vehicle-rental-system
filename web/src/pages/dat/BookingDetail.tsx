@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Booking, PayMethod, Payment, bookingPayments, getBooking, listPayMethods, payBooking, statusLabel } from '../../api/dat'
+import { Booking, CancelPreview, PayMethod, Payment, bookingPayments, cancelBooking, cancelPreview, getBooking, listPayMethods, payBooking, statusLabel } from '../../api/dat'
 import { useAuth } from '../../auth/AuthContext'
 import Button from '../../components/Button'
 import Toast from '../../components/Toast'
@@ -20,6 +20,8 @@ export default function BookingDetail() {
   const [method, setMethod] = useState('')
   const [paying, setPaying] = useState(false)
   const [msg, setMsg] = useState('')
+  const [cancelInfo, setCancelInfo] = useState<CancelPreview | null>(null)
+  const [cancelling, setCancelling] = useState(false)
   useEffect(() => {
     if (!id) return
     getBooking(id).then(setB).catch((e) => setErr(errorMessage(e)))
@@ -36,6 +38,19 @@ export default function BookingDetail() {
     setPaying(true)
     try { await payBooking(id, method); setPays(await bookingPayments(id)); setMsg('Thanh toán thành công') }
     catch (e) { setErr(errorMessage(e)) } finally { setPaying(false) }
+  }
+
+  const canCancel = ['PENDING', 'CONFIRMED'].includes(b.status)
+
+  async function openCancel() {
+    if (!id) return
+    try { setCancelInfo(await cancelPreview(id)) } catch (e) { setErr(errorMessage(e)) }
+  }
+  async function doCancel() {
+    if (!id) return
+    setCancelling(true)
+    try { setB(await cancelBooking(id)); setPays(await bookingPayments(id)); setCancelInfo(null); setMsg('Đã huỷ đơn') }
+    catch (e) { setErr(errorMessage(e)) } finally { setCancelling(false) }
   }
 
   return (
@@ -62,7 +77,8 @@ export default function BookingDetail() {
         {pays.map((p) => (
           <div key={p.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-slate-50 p-3">
             <div><p className="font-medium">{p.methodName} · {vnd(p.amount)}</p><p className="text-xs text-slate-500">Mã giao dịch {p.transactionRef}</p></div>
-            <div className="text-right"><Badge status={p.status} label={p.status === 'PAID' ? 'Đã thanh toán' : p.status} />
+            <div className="text-right"><Badge status={p.status} label={p.status === 'PAID' ? 'Đã thanh toán' : p.status === 'REFUNDED' ? 'Đã hoàn tiền' : p.status} />
+              {p.refundAmount > 0 && <p className="mt-1 text-xs text-purple-700">Hoàn {vnd(p.refundAmount)}</p>}
               {user?.id !== b.customerId && <p className="mt-1 text-xs text-slate-500">Hoa hồng 10%: {vnd(p.commission)} · Chủ xe nhận {vnd(p.ownerPayout)}</p>}</div>
           </div>
         ))}
@@ -76,6 +92,20 @@ export default function BookingDetail() {
           </div>
         )}
       </section>
+      {canCancel && (
+        <section className="rounded-2xl border border-red-200 bg-white p-5 text-sm">
+          {!cancelInfo ? (
+            <div className="flex items-center justify-between gap-3"><p className="text-slate-600">Cần đổi kế hoạch? Bạn có thể huỷ đơn này.</p><Button variant="danger" onClick={openCancel}>Huỷ đơn</Button></div>
+          ) : (
+            <div className="space-y-3">
+              <p className="font-semibold text-red-700">Xác nhận huỷ đơn</p>
+              <p className="text-slate-600">{cancelInfo.policy}</p>
+              <p>{cancelInfo.paid ? <>Đơn đã thanh toán {vnd(cancelInfo.paidAmount)}. Nếu huỷ bây giờ, bạn được hoàn <b>{vnd(cancelInfo.refundAmount)}</b> ({cancelInfo.refundPercent}%).</> : 'Đơn chưa thanh toán nên không mất phí.'}</p>
+              <div className="flex gap-2"><Button variant="danger" loading={cancelling} onClick={doCancel}>Xác nhận huỷ</Button><Button variant="secondary" onClick={() => setCancelInfo(null)}>Giữ đơn</Button></div>
+            </div>
+          )}
+        </section>
+      )}
       <section className="rounded-2xl border bg-white p-5">
         <h2 className="mb-3 font-bold text-brand-900">Lịch sử trạng thái</h2>
         <ol className="space-y-2 border-l-2 border-road-500 pl-4 text-sm">

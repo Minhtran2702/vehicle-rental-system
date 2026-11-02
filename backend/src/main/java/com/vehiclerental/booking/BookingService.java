@@ -4,6 +4,7 @@ import com.vehiclerental.audit.AuditService;
 import com.vehiclerental.booking.dto.BookingDtos.Availability;
 import com.vehiclerental.booking.dto.BookingDtos.BookingDto;
 import com.vehiclerental.booking.dto.BookingDtos.BusyPeriod;
+import com.vehiclerental.booking.dto.BookingDtos.CancelPreview;
 import com.vehiclerental.booking.dto.BookingDtos.CreateBookingRequest;
 import com.vehiclerental.booking.dto.BookingDtos.Quote;
 import com.vehiclerental.booking.dto.BookingDtos.QuoteRequest;
@@ -15,6 +16,8 @@ import com.vehiclerental.entity.Booking;
 import com.vehiclerental.entity.BookingStatusHistory;
 import com.vehiclerental.entity.Coupon;
 import com.vehiclerental.entity.Notification;
+import com.vehiclerental.entity.Payment;
+import com.vehiclerental.repository.PaymentRepository;
 import com.vehiclerental.entity.Vehicle;
 import com.vehiclerental.entity.VehicleImage;
 import com.vehiclerental.repository.BookingRepository;
@@ -58,10 +61,11 @@ public class BookingService {
     private final NotificationRepository notifications;
     private final UserRepository users;
     private final AuditService audit;
+    private final PaymentRepository payments;
 
     public BookingService(BookingRepository bookings, BookingStatusHistoryRepository history, VehicleRepository vehicles,
                           VehicleImageRepository images, CouponRepository coupons, NotificationRepository notifications,
-                          UserRepository users, AuditService audit) {
+                          UserRepository users, AuditService audit, PaymentRepository payments) {
         this.bookings = bookings;
         this.history = history;
         this.vehicles = vehicles;
@@ -70,6 +74,7 @@ public class BookingService {
         this.notifications = notifications;
         this.users = users;
         this.audit = audit;
+        this.payments = payments;
     }
 
     // ---------- CV50: kiểm tra xe trống ----------
@@ -259,6 +264,86 @@ public class BookingService {
         noti.setMessage(step.message() + " " + vehicleName(v) + (n != null ? ". Ghi chú: " + n : "."));
         noti.setType("BOOKING");
         notifications.save(noti);
+        return toDto(b, v, null, true);
+    }
+
+
+    // ---------- CV68: huỷ đơn và hoàn tiền ----------
+
+    /**
+     * Chính sách hoàn tiền khi KHÁCH huỷ: trước giờ nhận xe từ 48 giờ trở lên hoàn 100%, từ 24 đến 48 giờ hoàn 50%,
+     * dưới 24 giờ không hoàn. Chủ xe hoặc admin huỷ thì luôn hoàn 100%.
+     */
+    private int refundPercent(Booking b, boolean byCustomer) {
+        if (!byCustomer) return 100;
+        long hours = Duration.between(LocalDateTime.now(), b.getPickupDatetime()).toHours();
+        if (hours >= 48) return 100;
+        if (hours >= 24) return 50;
+        return 0;
+    }
+
+    private static final String POLICY = "Khách huỷ trước giờ nhận 48 giờ hoàn 100%, từ 24 đến 48 giờ hoàn 50%, dưới 24 giờ không hoàn. Chủ xe huỷ thì hoàn 100%.";
+
+    @Transactional(readOnly = true)
+    public CancelPreview cancelPreview(UUID id) {
+        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
+        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền với đơn này");
+        boolean byCustomer = SecurityUtils.current().id().equals(b.getCustomerId());
+        Payment paid = payments.findByBookingIdOrderByCreatedAtDesc(id).stream().filter(p -> "PAID".equals(p.getStatus())).findFirst().orElse(null);
+        int pct = refundPercent(b, byCustomer);
+        BigDecimal amount = paid == null ? BigDecimal.ZERO : paid.getAmount();
+        return new CancelPreview(paid != null, pct, amount, paid == null ? BigDecimal.ZERO : refundOf(amount, pct), POLICY);
+    }
+
+    private BigDecimal refundOf(BigDecimal amount, int pct) {
+        return amount.multiply(BigDecimal.valueOf(pct)).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+    }
+
+    /** Huỷ đơn khi còn PENDING hoặc CONFIRMED. Khách (đơn của mình), chủ xe hoặc admin. Nếu đã thanh toán thì hoàn tiền theo chính sách. */
+    @Transactional
+    public BookingDto cancel(UUID id, String note) {
+        UUID me = SecurityUtils.current().id();
+        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
+        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền huỷ đơn này");
+        if (!List.of("PENDING", "CONFIRMED").contains(b.getStatus())) {
+            throw AppException.conflict("Chỉ huỷ được đơn đang chờ duyệt hoặc đã xác nhận (đơn đang " + b.getStatus() + ")");
+        }
+        boolean byCustomer = me.equals(b.getCustomerId());
+        int pct = refundPercent(b, byCustomer);
+
+        // hoàn tiền nếu đã thanh toán
+        BigDecimal refunded = BigDecimal.ZERO;
+        Payment paid = payments.findByBookingIdOrderByCreatedAtDesc(id).stream().filter(p -> "PAID".equals(p.getStatus())).findFirst().orElse(null);
+        if (paid != null && pct > 0) {
+            refunded = refundOf(paid.getAmount(), pct);
+            paid.setRefundAmount(refunded);
+            paid.setRefundedAt(LocalDateTime.now());
+            paid.setStatus("REFUNDED");
+            payments.save(paid);
+        }
+        // trả lại lượt dùng mã giảm giá
+        if (b.getCouponId() != null) {
+            coupons.findById(b.getCouponId()).ifPresent(c -> { c.setUsedCount(Math.max(0, c.getUsedCount() - 1)); coupons.save(c); });
+        }
+        String old = b.getStatus();
+        b.setStatus("CANCELLED");
+        bookings.save(b);
+        String n = note == null || note.isBlank() ? null : note.trim();
+        String hist = (byCustomer ? "Khách huỷ đơn" : "Chủ xe/admin huỷ đơn") + (paid != null ? ", hoàn " + refunded.toPlainString() + " đ (" + pct + "%)" : "") + (n != null ? ". " + n : "");
+        history.save(new BookingStatusHistory(b.getId(), "CANCELLED", me, hist.length() > 500 ? hist.substring(0, 500) : hist));
+        audit.log("BOOKING_CANCEL", "booking", b.getId(), Map.of("status", old), Map.of("status", "CANCELLED", "refund", refunded));
+
+        UUID other = byCustomer ? (v == null ? null : v.getOwnerId()) : b.getCustomerId();
+        if (other != null) {
+            Notification noti = new Notification();
+            noti.setUserId(other);
+            noti.setTitle("Đơn đặt xe đã bị huỷ");
+            noti.setMessage((byCustomer ? "Khách" : "Chủ xe") + " đã huỷ đơn" + (v == null ? "" : " xe " + vehicleName(v)) + (paid != null ? ". Hoàn tiền " + refunded.toPlainString() + " đ." : "."));
+            noti.setType("BOOKING");
+            notifications.save(noti);
+        }
         return toDto(b, v, null, true);
     }
 

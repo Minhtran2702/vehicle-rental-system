@@ -47,6 +47,10 @@ public final class BookingDtos {
     public record StatusActionRequest(@Size(max = 500) String note) {
     }
 
+    /** Xem trước khi huỷ: nếu huỷ bây giờ thì hoàn bao nhiêu. */
+    public record CancelPreview(boolean paid, int refundPercent, BigDecimal paidAmount, BigDecimal refundAmount, String policy) {
+    }
+
     public record BusyPeriod(LocalDateTime from, LocalDateTime to) {
     }
 

@@ -118,8 +118,9 @@ public class PaymentService {
         UUID me = SecurityUtils.current().id();
         List<UUID> ids = bookings.findByOwner(me).stream().map(Booking::getId).toList();
         List<PaymentDto> list = ids.isEmpty() ? List.<PaymentDto>of()
-                : payments.findByBookingIds(ids).stream().filter(p -> "PAID".equals(p.getStatus())).map(p -> toDto(p)).toList();
-        BigDecimal total = list.stream().map(PaymentDto::amount).reduce(BigDecimal.ZERO, BigDecimal::add);
+                : payments.findByBookingIds(ids).stream().map(p -> toDto(p)).toList();
+        // thực thu = số đã trả trừ phần hoàn lại
+        BigDecimal total = list.stream().map(x -> x.amount().subtract(x.refundAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal commission = list.stream().map(PaymentDto::commission).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new Earnings(total, commission, total.subtract(commission), list.size(), list);
     }
@@ -138,9 +139,10 @@ public class PaymentService {
     }
 
     private PaymentDto toDto(Payment p, PaymentMethod m, Vehicle v) {
-        BigDecimal commission = commissionOf(p.getAmount());
+        BigDecimal net = p.getAmount().subtract(p.getRefundAmount()); // số tiền thực thu sau khi hoàn
+        BigDecimal commission = commissionOf(net);
         return new PaymentDto(p.getId(), p.getBookingId(), v == null ? null : v.getBrand().getName() + " " + v.getModel(),
-                m == null ? null : m.getCode(), m == null ? null : m.getName(), p.getAmount(), commission, p.getAmount().subtract(commission),
-                p.getStatus(), p.getTransactionRef(), p.getPaidAt(), p.getCreatedAt());
+                m == null ? null : m.getCode(), m == null ? null : m.getName(), p.getAmount(), p.getRefundAmount(), commission, net.subtract(commission),
+                p.getStatus(), p.getTransactionRef(), p.getPaidAt(), p.getRefundedAt(), p.getCreatedAt());
     }
 }

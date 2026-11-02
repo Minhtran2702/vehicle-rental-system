@@ -51,7 +51,7 @@ export async function getBooking(id: string): Promise<Booking> {
 }
 
 // ---- CV61: chủ xe duyệt đơn ----
-export type BookingAction = 'confirm' | 'reject' | 'start' | 'complete'
+export type BookingAction = 'confirm' | 'reject' | 'start' | 'complete' | 'cancel'
 export async function incomingBookings(): Promise<Booking[]> {
   return (await api.get<ApiResponse<Booking[]>>('/api/bookings/incoming')).data.data
 }
@@ -61,7 +61,7 @@ export async function bookingAction(id: string, action: BookingAction, note?: st
 /** Nút hiện cho chủ xe theo trạng thái đơn. */
 export const ownerActions: Record<string, { action: BookingAction; label: string; danger?: boolean }[]> = {
   PENDING: [{ action: 'confirm', label: 'Chấp nhận' }, { action: 'reject', label: 'Từ chối', danger: true }],
-  CONFIRMED: [{ action: 'start', label: 'Giao xe, bắt đầu chuyến' }],
+  CONFIRMED: [{ action: 'start', label: 'Giao xe, bắt đầu chuyến' }, { action: 'cancel', label: 'Huỷ đơn', danger: true }],
   IN_PROGRESS: [{ action: 'complete', label: 'Hoàn thành chuyến' }],
 }
 
@@ -69,7 +69,7 @@ export const ownerActions: Record<string, { action: BookingAction; label: string
 export interface PayMethod { id: number; code: string; name: string }
 export interface Payment {
   id: string; bookingId: string; vehicleName: string | null; methodCode: string | null; methodName: string | null
-  amount: number; commission: number; ownerPayout: number; status: string; transactionRef: string | null
+  amount: number; refundAmount: number; refundedAt: string | null; commission: number; ownerPayout: number; status: string; transactionRef: string | null
   paidAt: string | null; createdAt: string
 }
 export interface Earnings { totalPaid: number; totalCommission: number; totalPayout: number; paymentCount: number; payments: Payment[] }
@@ -84,4 +84,13 @@ export async function bookingPayments(id: string): Promise<Payment[]> {
 }
 export async function getEarnings(): Promise<Earnings> {
   return (await api.get<ApiResponse<Earnings>>('/api/payments/earnings')).data.data
+}
+
+// ---- CV68: huỷ đơn và hoàn tiền ----
+export interface CancelPreview { paid: boolean; refundPercent: number; paidAmount: number; refundAmount: number; policy: string }
+export async function cancelPreview(id: string): Promise<CancelPreview> {
+  return (await api.get<ApiResponse<CancelPreview>>(`/api/bookings/${id}/cancel-preview`)).data.data
+}
+export async function cancelBooking(id: string, note?: string): Promise<Booking> {
+  return (await api.post<ApiResponse<Booking>>(`/api/bookings/${id}/cancel`, { note: note || null })).data.data
 }
