@@ -17,7 +17,6 @@ export default function MainLayout() {
     { to: '/ai', label: 'AI gợi ý', show: !!user },
     { to: '/bookings', label: 'Đơn của tôi', show: !!user },
     { to: '/my-vehicles', label: 'Xe của tôi', show: !!user },
-    { to: '/owner/bookings', label: 'Đơn nhận', show: !!user },
     { to: '/reviews', label: 'Đánh giá', show: !!user },
     { to: '/favorites', label: 'Yêu thích', show: !!user },
     { to: '/admin', label: 'Quản trị', show: hasRole('ADMIN') },

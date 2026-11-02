@@ -44,7 +44,6 @@ export default function OwnerBookings() {
   const shown = filter === 'ALL' ? items : items!.filter((b) => b.status === filter)
   return (
     <div>
-      <h1 className="mb-3 text-2xl font-extrabold text-brand-900">Đơn thuê xe của tôi (chủ xe)</h1>
       {earn && (
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Khách đã thanh toán ({earn.paymentCount} giao dịch)</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPaid)}</p></div>

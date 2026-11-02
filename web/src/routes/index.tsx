@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter } from 'react-router-dom'
 import RequireAuth from '../auth/RequireAuth'
 import AdminLayout from '../layouts/AdminLayout'
 import MainLayout from '../layouts/MainLayout'
@@ -9,7 +9,6 @@ import AdminBookings from '../pages/dat/AdminBookings'
 import AdminCoupons from '../pages/dat/AdminCoupons'
 import Bookings from '../pages/dat/Bookings'
 import Notifications from '../pages/dat/Notifications'
-import OwnerBookings from '../pages/dat/OwnerBookings'
 import Home from '../pages/Home'
 import Login from '../pages/Login'
 import { Forbidden, NotFound } from '../pages/NotFound'
@@ -42,7 +41,7 @@ export const router = createBrowserRouter([
         { path: 'my-vehicles/:id', element: <VehicleManage /> },
         { path: 'reviews', element: <Reviews /> },
         { path: 'bookings', element: <Bookings /> },
-        { path: 'owner/bookings', element: <OwnerBookings /> },
+        { path: 'owner/bookings', element: <Navigate to="/bookings?tab=owner" replace /> },
         { path: 'notifications', element: <Notifications /> },
         { path: 'bookings/:id', element: <BookingDetail /> },
         { path: 'bookings/:id/receipt', element: <BookingReceipt /> },
