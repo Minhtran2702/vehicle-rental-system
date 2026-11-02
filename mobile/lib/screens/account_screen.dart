@@ -94,6 +94,7 @@ class AccountScreen extends StatelessWidget {
         _section('Cho thuê xe'),
         _group([
           _tile(context, Icons.directions_car_outlined, 'Xe của tôi', '/me/vehicles'),
+          _tile(context, Icons.inbox_outlined, 'Đơn nhận', '/me/owner-bookings'),
         ]),
         if (u.isAdmin) ...[
           _section('Quản trị'),

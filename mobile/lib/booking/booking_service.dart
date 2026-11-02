@@ -59,4 +59,15 @@ class BookingService {
     });
     return res.data['data']['id'] as String;
   }
+
+  // ---- phía chủ xe ----
+  static Future<List<Booking>> incoming() async {
+    final res = await _dio.get('/api/bookings/incoming');
+    return (res.data['data'] as List).map((e) => Booking.fromJson(e)).toList();
+  }
+
+  /// action: confirm | reject | start | complete | cancel
+  static Future<void> ownerAction(String id, String action) async {
+    await _dio.post('/api/bookings/$id/$action', data: {'note': null});
+  }
 }

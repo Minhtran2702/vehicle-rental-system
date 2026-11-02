@@ -13,7 +13,7 @@ class BookingHistory {
 
 class Booking {
   final String id, vehicleId, vehicleName, customerId, pickupDatetime, returnDatetime, pickupLocation, returnLocation, status;
-  final String? imageUrl, couponCode;
+  final String? imageUrl, couponCode, customerName;
   final int totalDays, subtotal, discount, tax, totalAmount;
   final int? securityDeposit;
   final List<BookingHistory> history;
@@ -21,7 +21,7 @@ class Booking {
   const Booking({
     required this.id, required this.vehicleId, required this.vehicleName, required this.customerId,
     required this.pickupDatetime, required this.returnDatetime, required this.pickupLocation, required this.returnLocation,
-    required this.status, this.imageUrl, this.couponCode,
+    required this.status, this.imageUrl, this.couponCode, this.customerName,
     required this.totalDays, required this.subtotal, required this.discount, required this.tax, required this.totalAmount,
     this.securityDeposit, required this.history,
   });
@@ -38,6 +38,7 @@ class Booking {
         status: j['status'],
         imageUrl: j['imageUrl'],
         couponCode: j['couponCode'],
+        customerName: j['customerName'],
         totalDays: _int(j['totalDays']),
         subtotal: _int(j['subtotal']),
         discount: _int(j['discount']),

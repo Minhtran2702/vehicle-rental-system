@@ -13,6 +13,7 @@ import 'screens/bookings_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/maintenance_screen.dart';
 import 'screens/my_vehicles_screen.dart';
+import 'screens/owner_bookings_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/register_screen.dart';
 import 'screens/reviews_screen.dart';
@@ -42,6 +43,7 @@ GoRouter buildRouter(AuthProvider auth) {
       // --- Màn hình Người dùng (cần đăng nhập, không bọc thanh dưới) ---
       GoRoute(path: '/me/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/me/addresses', builder: (_, __) => const AddressBookScreen()),
+      GoRoute(path: '/me/owner-bookings', builder: (_, __) => const OwnerBookingsScreen()),
       GoRoute(path: '/me/book/:vehicleId', builder: (_, s) => BookingNewScreen(vehicleId: s.pathParameters['vehicleId']!)),
       GoRoute(path: '/me/bookings/:id', builder: (_, s) => BookingDetailScreen(bookingId: s.pathParameters['id']!)),
       GoRoute(path: '/me/reviews', builder: (_, __) => const ReviewsScreen()),
