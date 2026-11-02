@@ -246,10 +246,26 @@ export async function deleteMaintenance(id: string, recId: number) {
 }
 
 // ---------- Đánh giá ----------
-export async function listPendingReviews(): Promise<PendingReview[]> { mockOnly(); await delay(); return clone(pending) }
-export async function listMyReviews(): Promise<MyReview[]> { mockOnly(); await delay(); return clone(myReviews) }
-export async function submitReview(bookingId: number, rating: number, comment: string) {
-  mockOnly(); await delay()
+export async function listPendingReviews(): Promise<PendingReview[]> {
+  if (!USE_MOCKS) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const r = await api.get('/api/reviews/pending')
+    return (r.data.data as any[]).map((p) => ({ bookingId: p.bookingId, vehicleName: p.vehicleName, imageUrl: p.imageUrl ?? '',
+      from: String(p.pickupDatetime).slice(0, 10), to: String(p.returnDatetime).slice(0, 10) }))
+  }
+  await delay(); return clone(pending)
+}
+export async function listMyReviews(): Promise<MyReview[]> {
+  if (!USE_MOCKS) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const r = await api.get('/api/reviews/mine')
+    return (r.data.data as any[]).map((x) => ({ id: x.id, vehicleName: x.vehicleName, rating: x.rating, comment: x.comment ?? '', createdAt: String(x.createdAt).slice(0, 10) }))
+  }
+  await delay(); return clone(myReviews)
+}
+export async function submitReview(bookingId: string | number, rating: number, comment: string) {
+  if (!USE_MOCKS) { await api.post('/api/reviews', { bookingId, rating, comment }); return }
+  await delay()
   const p = pending.find((x) => x.bookingId === bookingId)
   if (!p) throw new Error('Đơn này đã được đánh giá')
   pending = pending.filter((x) => x.bookingId !== bookingId)

@@ -20,9 +20,12 @@ export default function Reviews() {
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
 
-  const load = () => { listPendingReviews().then(setPending); listMyReviews().then(setMine) }
+  const load = () => {
+    listPendingReviews().then(setPending).catch((e) => setErr(errorMessage(e)))
+    listMyReviews().then(setMine).catch((e) => setErr(errorMessage(e)))
+  }
   useEffect(load, [])
-  if (!pending) return <Spinner />
+  if (!pending) return err ? <p className="text-red-600">{err}</p> : <Spinner />
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -41,7 +44,7 @@ export default function Reviews() {
         <div className="grid gap-4 sm:grid-cols-2">
           {pending.map((p) => (
             <div key={p.bookingId} className="flex gap-3 overflow-hidden rounded-xl border bg-white p-3 shadow-sm">
-              <img src={p.imageUrl} alt="" className="h-20 w-28 rounded-lg object-cover" />
+              {p.imageUrl ? <img src={p.imageUrl} alt="" className="h-20 w-28 rounded-lg object-cover" /> : <div className="flex h-20 w-28 items-center justify-center rounded-lg bg-brand-50 text-xs text-slate-400">Chưa có ảnh</div>}
               <div className="flex-1">
                 <p className="font-semibold">{p.vehicleName}</p>
                 <p className="text-xs text-slate-500">{p.from} → {p.to}</p>

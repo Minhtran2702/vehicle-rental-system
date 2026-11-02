@@ -54,8 +54,8 @@ export type SeedVehicle = Omit<OwnerVehicle, 'model' | 'color' | 'mileage' | 'br
 
 export type VehicleDraft = Omit<OwnerVehicle, 'id' | 'images' | 'features' | 'location' | 'maintenance'>
 
-export interface PendingReview { bookingId: number; vehicleName: string; imageUrl: string; from: string; to: string }
-export interface MyReview { id: number; vehicleName: string; rating: number; comment: string; createdAt: string }
+export interface PendingReview { bookingId: string | number; vehicleName: string; imageUrl: string; from: string; to: string }
+export interface MyReview { id: string | number; vehicleName: string; rating: number; comment: string; createdAt: string }
 
 export interface AuditLog {
   id: number

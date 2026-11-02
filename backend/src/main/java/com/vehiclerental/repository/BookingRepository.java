@@ -13,6 +13,8 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     List<Booking> findByCustomerIdOrderByCreatedAtDesc(UUID customerId);
 
+    List<Booking> findByCustomerIdAndStatusOrderByReturnDatetimeDesc(UUID customerId, String status);
+
     /** Đơn của các xe do một chủ xe sở hữu (dùng cho việc chấp nhận / từ chối ở CV61). */
     @Query("select b from Booking b where b.vehicleId in (select v.id from Vehicle v where v.ownerId = :ownerId) order by b.createdAt desc")
     List<Booking> findByOwner(@Param("ownerId") UUID ownerId);
