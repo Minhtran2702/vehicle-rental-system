@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../booking/booking_models.dart';
 import '../booking/booking_service.dart';
+import '../booking/notification_service.dart';
 import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -88,7 +89,9 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
     if (_items!.isEmpty) return const Center(child: Text('Chưa có khách nào đặt xe của bạn', style: TextStyle(color: AppColors.muted)));
-    return RefreshIndicator(
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: NotificationService.unreadRefs,
+      builder: (_, __, ___) => RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
@@ -97,12 +100,18 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
         itemBuilder: (_, i) {
           final b = _items![i];
           final acts = _actions[b.status] ?? const [];
+          final isNew = NotificationService.unreadRefs.value.contains(b.id);
           return Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
+            decoration: BoxDecoration(
+              color: isNew ? AppColors.brassSoft : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: isNew ? AppColors.brass : AppColors.line, width: isNew ? 1.5 : 1),
+            ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Text(b.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                if (isNew) const Padding(padding: EdgeInsets.only(right: 6), child: _NewChip()),
                 StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
               ]),
               const SizedBox(height: 6),
@@ -126,6 +135,16 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
           );
         },
       ),
-    );
+    ));
   }
+}
+
+class _NewChip extends StatelessWidget {
+  const _NewChip();
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(999)),
+        child: const Text('Mới', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+      );
 }

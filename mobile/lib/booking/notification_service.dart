@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../core/api_client.dart';
 
 class AppNoti {
@@ -20,6 +22,30 @@ class AppNoti {
 /// Thông báo trong ứng dụng (API thật).
 class NotificationService {
   static final _dio = ApiClient.instance.dio;
+
+  /// Mã các đơn đang có thông báo mới. Thanh dưới và danh sách đơn nghe giá trị này để hiện số / làm nổi bật.
+  static final ValueNotifier<Set<String>> unreadRefs = ValueNotifier<Set<String>>({});
+
+  static Future<void> refreshUnread() async {
+    try {
+      final items = await list();
+      unreadRefs.value = {
+        for (final n in items)
+          if (!n.read && n.refId != null && (n.type == 'BOOKING' || n.type == 'PAYMENT')) n.refId!
+      };
+    } catch (_) {}
+  }
+
+  /// Mở một đơn thì coi như đã xem hết thông báo của đơn đó.
+  static Future<void> markBookingRead(String bookingId) async {
+    try {
+      final items = await list();
+      for (final n in items.where((n) => !n.read && n.refId == bookingId)) {
+        await markRead(n.id);
+      }
+    } catch (_) {}
+    await refreshUnread();
+  }
 
   static Future<List<AppNoti>> list() async {
     final res = await _dio.get('/api/notifications', queryParameters: {'page': 0, 'size': 50});

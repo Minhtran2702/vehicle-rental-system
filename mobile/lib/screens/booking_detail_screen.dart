@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../booking/booking_models.dart';
 import '../booking/booking_service.dart';
+import '../booking/notification_service.dart';
 import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -27,6 +28,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
   @override
   void initState() {
     super.initState();
+    NotificationService.markBookingRead(widget.bookingId);
     _load();
   }
 

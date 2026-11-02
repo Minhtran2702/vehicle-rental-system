@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import 'auth/auth_provider.dart';
+import 'booking/notification_service.dart';
 import 'screens/account_screen.dart';
 import 'screens/address_book_screen.dart';
 import 'screens/admin_home_screen.dart';
@@ -72,23 +76,62 @@ GoRouter buildRouter(AuthProvider auth) {
   );
 }
 
-class _MainShell extends StatelessWidget {
+class _MainShell extends StatefulWidget {
   final StatefulNavigationShell shell;
   const _MainShell({required this.shell});
 
   @override
+  State<_MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<_MainShell> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
+  }
+
+  void _refresh() {
+    if (context.read<AuthProvider>().isLoggedIn) {
+      NotificationService.refreshUnread();
+    } else {
+      NotificationService.unreadRefs.value = {};
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shell = widget.shell;
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Trang chủ'),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Tìm xe'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long), label: 'Đơn của tôi'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Tài khoản'),
-        ],
+      bottomNavigationBar: ValueListenableBuilder<Set<String>>(
+        valueListenable: NotificationService.unreadRefs,
+        builder: (_, unread, __) => NavigationBar(
+          selectedIndex: shell.currentIndex,
+          onDestinationSelected: (i) {
+            shell.goBranch(i, initialLocation: i == shell.currentIndex);
+            _refresh();
+          },
+          destinations: [
+            const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Trang chủ'),
+            const NavigationDestination(icon: Icon(Icons.search), label: 'Tìm xe'),
+            NavigationDestination(
+              icon: Badge(isLabelVisible: unread.isNotEmpty, label: Text('${unread.length}'), child: const Icon(Icons.receipt_long_outlined)),
+              selectedIcon: Badge(isLabelVisible: unread.isNotEmpty, label: Text('${unread.length}'), child: const Icon(Icons.receipt_long)),
+              label: 'Đơn của tôi',
+            ),
+            const NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Tài khoản'),
+          ],
+        ),
       ),
     );
   }

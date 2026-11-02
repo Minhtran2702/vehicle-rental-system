@@ -3,27 +3,64 @@ import 'package:go_router/go_router.dart';
 
 import '../booking/booking_models.dart';
 import '../booking/booking_service.dart';
+import '../booking/notification_service.dart';
 import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/status_badge.dart';
 import 'owner_bookings_screen.dart';
 
-/// Tab "Đơn của tôi": 2 tab con. "Tôi đi thuê" = đơn mình đặt; "Khách thuê xe của tôi" = đơn gửi tới xe mình cho thuê.
-class BookingsScreen extends StatelessWidget {
+/// Tab "Đơn của tôi": 2 tab con "Xe tôi thuê" (đơn mình đặt) và "Xe tôi cho thuê" (đơn gửi tới xe mình).
+/// Đơn có thông báo mới được làm nổi bật, tab có đơn mới hiện số đỏ.
+class BookingsScreen extends StatefulWidget {
   const BookingsScreen({super.key});
 
   @override
+  State<BookingsScreen> createState() => _BookingsScreenState();
+}
+
+class _BookingsScreenState extends State<BookingsScreen> {
+  Set<String> _mine = {};
+  Set<String> _incoming = {};
+
+  @override
+  void initState() {
+    super.initState();
+    NotificationService.refreshUnread();
+    BookingService.mine().then((l) { if (mounted) setState(() => _mine = l.map((b) => b.id).toSet()); }).catchError((_) {});
+    BookingService.incoming().then((l) { if (mounted) setState(() => _incoming = l.map((b) => b.id).toSet()); }).catchError((_) {});
+  }
+
+  Widget _tab(String label, int n) => Tab(
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(label),
+          if (n > 0) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(999)),
+              child: Text('$n', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ]),
+      );
+
+  @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Đơn của tôi'),
-          actions: [IconButton(icon: const Icon(Icons.notifications_outlined), onPressed: () => context.push('/me/notifications'))],
-          bottom: const TabBar(tabs: [Tab(text: 'Tôi đi thuê'), Tab(text: 'Khách thuê xe của tôi')]),
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: NotificationService.unreadRefs,
+      builder: (_, unread, __) => DefaultTabController(
+        length: 2,
+        child: Scaffold(
+          appBar: AppBar(
+            title: const Text('Đơn của tôi'),
+            bottom: TabBar(tabs: [
+              _tab('Xe tôi thuê', unread.where(_mine.contains).length),
+              _tab('Xe tôi cho thuê', unread.where(_incoming.contains).length),
+            ]),
+          ),
+          body: const TabBarView(children: [_RenterBookings(), OwnerBookingsScreen(embedded: true)]),
         ),
-        body: const TabBarView(children: [_RenterBookings(), OwnerBookingsScreen(embedded: true)]),
       ),
     );
   }
@@ -76,8 +113,10 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
       );
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
-    if (_items!.isEmpty) return const Center(child: Text('Bạn chưa có đơn đặt xe nào', style: TextStyle(color: AppColors.muted)));
-    return RefreshIndicator(
+    if (_items!.isEmpty) return const Center(child: Text('Bạn chưa thuê xe nào', style: TextStyle(color: AppColors.muted)));
+    return ValueListenableBuilder<Set<String>>(
+      valueListenable: NotificationService.unreadRefs,
+      builder: (_, __, ___) => RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
@@ -85,6 +124,7 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (_, i) {
           final b = _items![i];
+          final isNew = NotificationService.unreadRefs.value.contains(b.id);
           return InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: () async {
@@ -93,10 +133,21 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
             },
             child: Ink(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
+              decoration: BoxDecoration(
+                color: isNew ? AppColors.brassSoft : Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: isNew ? AppColors.brass : AppColors.line, width: isNew ? 1.5 : 1),
+              ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Expanded(child: Text(b.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
+                  if (isNew)
+                    Container(
+                      margin: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(999)),
+                      child: const Text('Mới', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                    ),
                   StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
                 ]),
                 const SizedBox(height: 6),
@@ -108,6 +159,6 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
           );
         },
       ),
-    );
+    ));
   }
 }

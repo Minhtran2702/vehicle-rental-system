@@ -12,7 +12,7 @@ import { fmtTime } from './Bookings'
 const FILTERS = ['ALL', 'PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED']
 
 /** Chủ xe: đơn gửi tới xe của mình, chấp nhận / từ chối / giao xe / hoàn thành. */
-export default function OwnerBookings() {
+export default function OwnerBookings({ unread }: { unread?: Set<string> }) {
   const [items, setItems] = useState<Booking[] | null>(null)
   const [filter, setFilter] = useState('ALL')
   const [busyId, setBusyId] = useState('')
@@ -61,10 +61,10 @@ export default function OwnerBookings() {
       {shown.length === 0 ? <p className="text-slate-600">Chưa có đơn nào.</p> : (
         <ul className="space-y-3">
           {shown.map((b) => (
-            <li key={b.id} className="rounded-2xl border bg-white p-4">
+            <li key={b.id} className={`rounded-2xl border p-4 ${unread?.has(b.id) ? 'border-road-500 bg-amber-50 ring-2 ring-road-500/40' : 'bg-white'}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link to={`/bookings/${b.id}`} className="font-bold text-brand-900 hover:underline">{b.vehicleName}</Link>
+                  <Link to={`/bookings/${b.id}`} className="font-bold text-brand-900 hover:underline">{b.vehicleName}</Link>{unread?.has(b.id) && <span className="ml-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">Mới</span>}
                   <p className="text-sm text-slate-600">Khách: {b.customerName ?? '—'}</p>
                   <p className="text-sm text-slate-600">{fmtTime(b.pickupDatetime)} → {fmtTime(b.returnDatetime)} · {b.totalDays} ngày</p>
                 </div>
