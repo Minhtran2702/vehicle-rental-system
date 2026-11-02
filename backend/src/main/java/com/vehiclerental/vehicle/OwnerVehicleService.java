@@ -214,7 +214,8 @@ public class OwnerVehicleService {
         m.setCost(req.cost());
         m.setPerformedAt(req.performedDate().atStartOfDay());
         m.setNextDueAt(req.nextDueDate() == null ? null : req.nextDueDate().atStartOfDay());
-        maintenance.save(m);
+        m = maintenance.save(m);
+        audit.log("MAINTENANCE_CREATE", "maintenance", m.getId(), null, maintenanceSnapshot(m));
         return listMaintenance(id);
     }
 
@@ -222,12 +223,24 @@ public class OwnerVehicleService {
     public List<MaintenanceDto> deleteMaintenance(UUID id, Long recordId) {
         load(id, true);
         MaintenanceRecord m = maintenance.findByIdAndVehicleId(recordId, id).orElseThrow(() -> AppException.notFound("Không tìm thấy bản ghi bảo dưỡng"));
+        Map<String, Object> before = maintenanceSnapshot(m);
         maintenance.delete(m);
         maintenance.flush();
+        audit.log("MAINTENANCE_DELETE", "maintenance", recordId, before, null);
         return listMaintenance(id);
     }
 
     // ---------------- Hàm phụ ----------------
+
+    private Map<String, Object> maintenanceSnapshot(MaintenanceRecord m) {
+        Map<String, Object> snap = new java.util.LinkedHashMap<>();
+        snap.put("vehicleId", m.getVehicleId().toString());
+        snap.put("type", m.getMaintenanceType());
+        snap.put("cost", m.getCost());
+        snap.put("performedAt", String.valueOf(m.getPerformedAt()));
+        return snap;
+    }
+
     /** Lấy xe và kiểm tra quyền: chủ xe luôn được; admin chỉ được khi allowAdmin = true. */
     private Vehicle load(UUID id, boolean allowAdmin) {
         Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
