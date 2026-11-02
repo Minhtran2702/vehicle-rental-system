@@ -26,7 +26,20 @@ class AdminHomeScreen extends StatelessWidget {
           const ListTile(leading: Icon(Icons.bar_chart), title: Text('Thống kê'), subtitle: Text('Đang phát triển')),
           const ListTile(leading: Icon(Icons.people), title: Text('Người dùng'), subtitle: Text('Đang phát triển')),
           const ListTile(leading: Icon(Icons.directions_car), title: Text('Xe'), subtitle: Text('Đang phát triển')),
-          const ListTile(leading: Icon(Icons.receipt_long), title: Text('Đơn đặt xe và coupon'), subtitle: Text('Đang phát triển')),
+          ListTile(
+            leading: const Icon(Icons.receipt_long),
+            title: const Text('Đơn đặt xe'),
+            subtitle: const Text('Xem mọi đơn, đổi trạng thái, huỷ và hoàn tiền'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/admin/bookings'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.local_offer_outlined),
+            title: const Text('Mã giảm giá'),
+            subtitle: const Text('Thêm, sửa, bật / tắt coupon'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/admin/coupons'),
+          ),
           ListTile(
             leading: const Icon(Icons.history),
             title: const Text('Nhật ký audit'),

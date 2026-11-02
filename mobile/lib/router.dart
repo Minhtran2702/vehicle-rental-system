@@ -8,6 +8,8 @@ import 'auth/auth_provider.dart';
 import 'booking/notification_service.dart';
 import 'screens/account_screen.dart';
 import 'screens/address_book_screen.dart';
+import 'screens/admin_bookings_screen.dart';
+import 'screens/admin_coupons_screen.dart';
 import 'screens/admin_home_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/audit_logs_screen.dart';
@@ -60,6 +62,8 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(path: '/me/vehicles/:id/maintenance', builder: (_, s) => MaintenanceScreen(vehicleId: s.pathParameters['id']!)),
 
       GoRoute(path: '/admin', builder: (_, __) => const AdminHomeScreen()),
+      GoRoute(path: '/admin/bookings', builder: (_, __) => const AdminBookingsScreen()),
+      GoRoute(path: '/admin/coupons', builder: (_, __) => const AdminCouponsScreen()),
       GoRoute(path: '/admin/audit', builder: (_, __) => const AuditLogsScreen()),
       // --- Màn hình Admin: thêm ở đây ---
 
