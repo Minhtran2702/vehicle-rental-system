@@ -38,4 +38,25 @@ class BookingService {
   static Future<void> cancel(String id) async {
     await _dio.post('/api/bookings/$id/cancel', data: {'note': null});
   }
+
+  static Future<Availability> availability(String vehicleId, String from, String to) async {
+    final res = await _dio.get('/api/bookings/availability', queryParameters: {'vehicleId': vehicleId, 'from': from, 'to': to});
+    return Availability.fromJson(res.data['data']);
+  }
+
+  static Future<Quote> quote(String vehicleId, String from, String to, String? coupon) async {
+    final res = await _dio.post('/api/bookings/quote', data: {
+      'vehicleId': vehicleId, 'pickupDatetime': from, 'returnDatetime': to, 'couponCode': coupon,
+    });
+    return Quote.fromJson(res.data['data']);
+  }
+
+  /// Trả về id đơn vừa tạo.
+  static Future<String> create(String vehicleId, String from, String to, String pickup, String ret, String? coupon) async {
+    final res = await _dio.post('/api/bookings', data: {
+      'vehicleId': vehicleId, 'pickupDatetime': from, 'returnDatetime': to,
+      'pickupLocation': pickup, 'returnLocation': ret, 'couponCode': coupon,
+    });
+    return res.data['data']['id'] as String;
+  }
 }

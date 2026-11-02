@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../booking/booking_models.dart';
+import '../booking/booking_service.dart';
+import '../core/api_client.dart';
+import '../core/models.dart';
+import '../core/theme.dart';
+
+/// Đặt xe: chọn giờ nhận/trả -> kiểm tra xe trống + báo giá (có mã giảm giá) -> bấm đặt.
+/// Mở bằng: context.push('/me/book/<vehicleId>')
+class BookingNewScreen extends StatefulWidget {
+  final String vehicleId;
+  const BookingNewScreen({super.key, required this.vehicleId});
+
+  @override
+  State<BookingNewScreen> createState() => _BookingNewScreenState();
+}
+
+class _BookingNewScreenState extends State<BookingNewScreen> {
+  DateTime? _from, _to;
+  final _coupon = TextEditingController();
+  final _pickup = TextEditingController();
+  final _return = TextEditingController();
+  Availability? _avail;
+  Quote? _quote;
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _coupon.dispose();
+    _pickup.dispose();
+    _return.dispose();
+    super.dispose();
+  }
+
+  /// "2026-12-01T09:00:00" - đúng định dạng Back-end cần.
+  String _iso(DateTime d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}T${two(d.hour)}:${two(d.minute)}:00';
+  }
+
+  String _show(DateTime? d) {
+    if (d == null) return 'Chọn giờ';
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';
+  }
+
+  Future<void> _pick(bool isFrom) async {
+    final now = DateTime.now();
+    final init = (isFrom ? _from : _to) ?? now.add(Duration(days: isFrom ? 1 : 2));
+    final date = await showDatePicker(context: context, initialDate: init, firstDate: now, lastDate: now.add(const Duration(days: 365)));
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(init));
+    if (time == null) return;
+    final d = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    setState(() {
+      if (isFrom) { _from = d; } else { _to = d; }
+      _avail = null;
+      _quote = null;
+    });
+    if (_from != null && _to != null) _check();
+  }
+
+  /// Kiểm tra xe trống rồi lấy báo giá.
+  Future<void> _check() async {
+    if (_from == null || _to == null) return;
+    if (!_to!.isAfter(_from!)) {
+      setState(() { _error = 'Giờ trả phải sau giờ nhận'; _avail = null; _quote = null; });
+      return;
+    }
+    setState(() { _busy = true; _error = null; });
+    try {
+      final a = await BookingService.availability(widget.vehicleId, _iso(_from!), _iso(_to!));
+      Quote? q;
+      if (a.available) {
+        final c = _coupon.text.trim();
+        q = await BookingService.quote(widget.vehicleId, _iso(_from!), _iso(_to!), c.isEmpty ? null : c);
+      }
+      if (!mounted) return;
+      setState(() { _avail = a; _quote = q; });
+    } catch (e) {
+      if (mounted) setState(() { _error = errorMessage(e); _quote = null; });
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _book() async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final c = _coupon.text.trim();
+      final id = await BookingService.create(
+        widget.vehicleId, _iso(_from!), _iso(_to!),
+        _pickup.text.trim(), _return.text.trim(), c.isEmpty ? null : c,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã gửi đơn, chờ chủ xe duyệt')));
+      context.go('/me/bookings/$id');
+    } catch (e) {
+      if (mounted) setState(() => _error = errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Widget _timeBox(String label, DateTime? d, bool isFrom) => Expanded(
+        child: OutlinedButton(
+          onPressed: _busy ? null : () => _pick(isFrom),
+          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+          child: Column(children: [
+            Text(label, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+            Text(_show(d), style: const TextStyle(fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      );
+
+  Widget _row(String l, String v, {bool bold = false}) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(l, style: const TextStyle(color: AppColors.muted)),
+          Text(v, style: TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w500, color: bold ? AppColors.brand : null)),
+        ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _quote;
+    final ready = q != null && _avail?.available == true && _pickup.text.trim().isNotEmpty && _return.text.trim().isNotEmpty;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Đặt xe')),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        Row(children: [_timeBox('Nhận xe', _from, true), const SizedBox(width: 10), _timeBox('Trả xe', _to, false)]),
+        const SizedBox(height: 14),
+        TextField(controller: _pickup, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Địa điểm nhận xe')),
+        const SizedBox(height: 12),
+        TextField(controller: _return, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Địa điểm trả xe')),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: TextField(controller: _coupon, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Mã giảm giá (nếu có)'))),
+          const SizedBox(width: 10),
+          OutlinedButton(onPressed: _busy || _from == null || _to == null ? null : _check, child: const Text('Áp dụng')),
+        ]),
+        const SizedBox(height: 16),
+        if (_busy) const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())),
+        if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.danger)),
+        if (_avail != null && !_avail!.available)
+          Text(_avail!.reason ?? 'Xe không trống trong khoảng thời gian này', style: const TextStyle(color: AppColors.danger)),
+        if (q != null)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(q.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              const SizedBox(height: 8),
+              _row('${vnd(q.pricePerDay)} × ${q.totalDays} ngày', vnd(q.subtotal)),
+              if (q.discount > 0) _row('Giảm giá${q.couponCode != null ? ' (${q.couponCode})' : ''}', '-${vnd(q.discount)}'),
+              _row('Thuế VAT 10%', vnd(q.tax)),
+              _row('Tổng cộng', vnd(q.totalAmount), bold: true),
+              const SizedBox(height: 4),
+              Text('Tiền cọc ${vnd(q.securityDeposit)} chủ xe thu riêng.', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+            ]),
+          ),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: ready && !_busy ? _book : null, child: const Text('Gửi yêu cầu đặt xe')),
+        if (q != null && !ready)
+          const Padding(padding: EdgeInsets.only(top: 8), child: Text('Nhập địa điểm nhận và trả xe để đặt.', style: TextStyle(color: AppColors.muted, fontSize: 12))),
+      ]),
+    );
+  }
+}

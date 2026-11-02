@@ -92,3 +92,31 @@ String fmtTime(String iso) {
   if (iso.length < 16) return iso;
   return '${iso.substring(8, 10)}/${iso.substring(5, 7)}/${iso.substring(0, 4)} ${iso.substring(11, 16)}';
 }
+
+/// Báo giá trước khi đặt (POST /api/bookings/quote).
+class Quote {
+  final String vehicleName;
+  final int pricePerDay, totalDays, subtotal, discount, tax, totalAmount, securityDeposit;
+  final String? couponCode;
+  const Quote({required this.vehicleName, required this.pricePerDay, required this.totalDays, required this.subtotal,
+      required this.discount, required this.tax, required this.totalAmount, required this.securityDeposit, this.couponCode});
+  factory Quote.fromJson(Map<String, dynamic> j) => Quote(
+        vehicleName: j['vehicleName'] ?? '',
+        pricePerDay: _int(j['pricePerDay']),
+        totalDays: _int(j['totalDays']),
+        subtotal: _int(j['subtotal']),
+        discount: _int(j['discount']),
+        tax: _int(j['tax']),
+        totalAmount: _int(j['totalAmount']),
+        securityDeposit: _int(j['securityDeposit']),
+        couponCode: j['couponCode'],
+      );
+}
+
+/// Xe có trống trong khoảng giờ đã chọn không (GET /api/bookings/availability).
+class Availability {
+  final bool available;
+  final String? reason;
+  const Availability({required this.available, this.reason});
+  factory Availability.fromJson(Map<String, dynamic> j) => Availability(available: j['available'] == true, reason: j['reason']);
+}
