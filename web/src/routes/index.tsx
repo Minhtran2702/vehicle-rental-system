@@ -5,6 +5,7 @@ import MainLayout from '../layouts/MainLayout'
 import BookingDetail from '../pages/dat/BookingDetail'
 import BookingNew from '../pages/dat/BookingNew'
 import Bookings from '../pages/dat/Bookings'
+import Notifications from '../pages/dat/Notifications'
 import OwnerBookings from '../pages/dat/OwnerBookings'
 import Home from '../pages/Home'
 import Login from '../pages/Login'
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
         { path: 'reviews', element: <Reviews /> },
         { path: 'bookings', element: <Bookings /> },
         { path: 'owner/bookings', element: <OwnerBookings /> },
+        { path: 'notifications', element: <Notifications /> },
         { path: 'bookings/:id', element: <BookingDetail /> },
         { path: 'book/:vehicleId', element: <BookingNew /> },
         // --- Trang của Người dùng (cần đăng nhập): thêm ở đây ---

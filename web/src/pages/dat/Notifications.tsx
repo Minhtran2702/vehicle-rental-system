@@ -1,0 +1,62 @@
+import { useEffect, useState } from 'react'
+import { Noti, listNotifications, markAllRead, markRead } from '../../api/notify'
+import { errorMessage } from '../../api/client'
+import Button from '../../components/Button'
+import Spinner from '../../components/Spinner'
+
+const fmt = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+const changed = () => window.dispatchEvent(new Event('vrs-notifications-changed'))
+
+/** Thông báo của tôi: thông báo mới ở trên, bấm vào để đánh dấu đã đọc. */
+export default function Notifications() {
+  const [items, setItems] = useState<Noti[] | null>(null)
+  const [page, setPage] = useState(0)
+  const [pages, setPages] = useState(1)
+  const [err, setErr] = useState('')
+
+  useEffect(() => {
+    listNotifications(page).then((r) => { setItems(r.items); setPages(r.totalPages) }).catch((e) => setErr(errorMessage(e)))
+  }, [page])
+  if (!items) return err ? <p className="text-red-600">{err}</p> : <Spinner />
+
+  async function open(n: Noti) {
+    if (n.read) return
+    try { await markRead(n.id); setItems((c) => (c ?? []).map((x) => (x.id === n.id ? { ...x, read: true } : x))); changed() } catch (e) { setErr(errorMessage(e)) }
+  }
+  async function readAll() {
+    try { await markAllRead(); setItems((c) => (c ?? []).map((x) => ({ ...x, read: true }))); changed() } catch (e) { setErr(errorMessage(e)) }
+  }
+
+  const unread = items.filter((n) => !n.read).length
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-2xl font-extrabold text-brand-900">Thông báo</h1>
+        <Button variant="secondary" onClick={readAll} disabled={unread === 0}>Đánh dấu tất cả đã đọc</Button>
+      </div>
+      {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
+      {items.length === 0 ? <p className="text-slate-600">Bạn chưa có thông báo nào.</p> : (
+        <ul className="space-y-2">
+          {items.map((n) => (
+            <li key={n.id}>
+              <button onClick={() => open(n)} className={`w-full rounded-2xl border p-4 text-left transition hover:border-road-500 ${n.read ? 'bg-white' : 'border-l-4 border-l-road-500 bg-amber-50/60'}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <p className={`${n.read ? 'font-medium' : 'font-bold'} text-brand-900`}>{n.title}</p>
+                  <span className="shrink-0 text-xs text-slate-500">{fmt(n.createdAt)}</span>
+                </div>
+                <p className="mt-1 text-sm text-slate-600">{n.message}</p>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {pages > 1 && (
+        <div className="mt-4 flex items-center justify-center gap-3 text-sm">
+          <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Trước</Button>
+          <span>Trang {page + 1}/{pages}</span>
+          <Button variant="secondary" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Sau</Button>
+        </div>
+      )}
+    </div>
+  )
+}

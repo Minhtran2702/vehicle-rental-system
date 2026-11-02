@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
+import NotificationBell from '../components/NotificationBell'
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'border-road-500 text-brand-900' : 'border-transparent text-slate-600 hover:text-brand-700'}`
@@ -33,6 +34,7 @@ export default function MainLayout() {
           <div className="flex items-center gap-2 text-sm">
             {user ? (
               <>
+                <NotificationBell />
                 <Link to="/profile" className="hidden text-slate-700 hover:underline sm:block">{user.fullName}</Link>
                 <Button variant="secondary" onClick={() => { logout(); navigate('/') }}>Đăng xuất</Button>
               </>
