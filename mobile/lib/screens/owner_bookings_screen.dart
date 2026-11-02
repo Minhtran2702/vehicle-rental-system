@@ -9,7 +9,9 @@ import '../widgets/status_badge.dart';
 
 /// Đơn nhận: các đơn khách đặt xe của mình. Chủ xe chấp nhận / từ chối / giao xe / hoàn thành.
 class OwnerBookingsScreen extends StatefulWidget {
-  const OwnerBookingsScreen({super.key});
+  /// true = nhúng làm 1 tab (không có thanh tiêu đề riêng)
+  final bool embedded;
+  const OwnerBookingsScreen({super.key, this.embedded = false});
 
   @override
   State<OwnerBookingsScreen> createState() => _OwnerBookingsScreenState();
@@ -71,6 +73,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded) return _body();
     return Scaffold(appBar: AppBar(title: const Text('Đơn nhận')), body: _body());
   }
 

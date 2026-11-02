@@ -7,16 +7,39 @@ import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/status_badge.dart';
+import 'owner_bookings_screen.dart';
 
-/// Tab "Đơn của tôi": danh sách đơn khách đã đặt, bấm vào để xem chi tiết / thanh toán / huỷ.
-class BookingsScreen extends StatefulWidget {
+/// Tab "Đơn của tôi": 2 tab con. "Tôi đi thuê" = đơn mình đặt; "Khách thuê xe của tôi" = đơn gửi tới xe mình cho thuê.
+class BookingsScreen extends StatelessWidget {
   const BookingsScreen({super.key});
 
   @override
-  State<BookingsScreen> createState() => _BookingsScreenState();
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Đơn của tôi'),
+          actions: [IconButton(icon: const Icon(Icons.notifications_outlined), onPressed: () => context.push('/me/notifications'))],
+          bottom: const TabBar(tabs: [Tab(text: 'Tôi đi thuê'), Tab(text: 'Khách thuê xe của tôi')]),
+        ),
+        body: const TabBarView(children: [_RenterBookings(), OwnerBookingsScreen(embedded: true)]),
+      ),
+    );
+  }
 }
 
-class _BookingsScreenState extends State<BookingsScreen> {
+class _RenterBookings extends StatefulWidget {
+  const _RenterBookings();
+
+  @override
+  State<_RenterBookings> createState() => _RenterBookingsState();
+}
+
+class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
   List<Booking>? _items;
   String? _error;
 
@@ -39,10 +62,8 @@ class _BookingsScreenState extends State<BookingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Đơn của tôi')),
-      body: _body(),
-    );
+    super.build(context);
+    return _body();
   }
 
   Widget _body() {

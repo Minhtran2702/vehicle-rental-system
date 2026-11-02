@@ -89,12 +89,12 @@ class AccountScreen extends StatelessWidget {
         _group([
           _tile(context, Icons.person_outline, 'Hồ sơ của tôi', '/me/profile'),
           _tile(context, Icons.location_on_outlined, 'Sổ địa chỉ', '/me/addresses'),
+          _tile(context, Icons.notifications_outlined, 'Thông báo', '/me/notifications'),
           _tile(context, Icons.star_outline, 'Đánh giá của tôi', '/me/reviews'),
         ]),
         _section('Cho thuê xe'),
         _group([
           _tile(context, Icons.directions_car_outlined, 'Xe của tôi', '/me/vehicles'),
-          _tile(context, Icons.inbox_outlined, 'Đơn nhận', '/me/owner-bookings'),
         ]),
         if (u.isAdmin) ...[
           _section('Quản trị'),
