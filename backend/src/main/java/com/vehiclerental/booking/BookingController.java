@@ -5,6 +5,7 @@ import com.vehiclerental.booking.dto.BookingDtos.BookingDto;
 import com.vehiclerental.booking.dto.BookingDtos.CreateBookingRequest;
 import com.vehiclerental.booking.dto.BookingDtos.Quote;
 import com.vehiclerental.booking.dto.BookingDtos.QuoteRequest;
+import com.vehiclerental.booking.dto.BookingDtos.StatusActionRequest;
 import com.vehiclerental.common.ApiResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDateTime;
@@ -59,5 +60,18 @@ public class BookingController {
     @GetMapping("/{id}")
     public ApiResponse<BookingDto> get(@PathVariable UUID id) {
         return ApiResponse.ok(service.get(id));
+    }
+
+    /** Đơn gửi tới xe của tôi (chủ xe). */
+    @GetMapping("/incoming")
+    public ApiResponse<List<BookingDto>> incoming() {
+        return ApiResponse.ok(service.incoming());
+    }
+
+    /** action: confirm (chấp nhận), reject (từ chối), start (giao xe), complete (hoàn thành). */
+    @PostMapping("/{id}/{action}")
+    public ApiResponse<BookingDto> act(@PathVariable UUID id, @PathVariable String action,
+                                       @Valid @RequestBody(required = false) StatusActionRequest req) {
+        return ApiResponse.ok("Đã cập nhật đơn", service.changeStatus(id, action, req == null ? null : req.note()));
     }
 }

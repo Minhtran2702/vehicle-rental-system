@@ -43,6 +43,10 @@ public final class BookingDtos {
             BigDecimal securityDeposit) {
     }
 
+    /** Ghi chú khi đổi trạng thái (ví dụ lý do từ chối), không bắt buộc. */
+    public record StatusActionRequest(@Size(max = 500) String note) {
+    }
+
     public record BusyPeriod(LocalDateTime from, LocalDateTime to) {
     }
 

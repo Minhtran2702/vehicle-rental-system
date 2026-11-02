@@ -49,3 +49,18 @@ export async function myBookings(): Promise<Booking[]> {
 export async function getBooking(id: string): Promise<Booking> {
   return (await api.get<ApiResponse<Booking>>(`/api/bookings/${id}`)).data.data
 }
+
+// ---- CV61: chủ xe duyệt đơn ----
+export type BookingAction = 'confirm' | 'reject' | 'start' | 'complete'
+export async function incomingBookings(): Promise<Booking[]> {
+  return (await api.get<ApiResponse<Booking[]>>('/api/bookings/incoming')).data.data
+}
+export async function bookingAction(id: string, action: BookingAction, note?: string): Promise<Booking> {
+  return (await api.post<ApiResponse<Booking>>(`/api/bookings/${id}/${action}`, { note: note || null })).data.data
+}
+/** Nút hiện cho chủ xe theo trạng thái đơn. */
+export const ownerActions: Record<string, { action: BookingAction; label: string; danger?: boolean }[]> = {
+  PENDING: [{ action: 'confirm', label: 'Chấp nhận' }, { action: 'reject', label: 'Từ chối', danger: true }],
+  CONFIRMED: [{ action: 'start', label: 'Giao xe, bắt đầu chuyến' }],
+  IN_PROGRESS: [{ action: 'complete', label: 'Hoàn thành chuyến' }],
+}

@@ -207,6 +207,61 @@ public class BookingService {
         return toDto(b, v, code, true);
     }
 
+
+    // ---------- CV61: chủ xe duyệt đơn, quản lý trạng thái + lịch sử ----------
+
+    /** Đơn của các xe do tôi sở hữu (mới nhất trước). */
+    @Transactional(readOnly = true)
+    public List<BookingDto> incoming() {
+        UUID me = SecurityUtils.current().id();
+        return bookings.findByOwner(me).stream()
+                .map(b -> toDto(b, vehicles.findById(b.getVehicleId()).orElse(null), null, false)).toList();
+    }
+
+    /** Một bước đổi trạng thái: action -> (trạng thái cũ, trạng thái mới, nội dung báo cho khách). */
+    private record Step(String from, String to, String title, String message) {}
+
+    private static final Map<String, Step> STEPS = Map.of(
+            "confirm", new Step("PENDING", "CONFIRMED", "Chủ xe đã chấp nhận đơn", "Chủ xe đã chấp nhận yêu cầu thuê"),
+            "reject", new Step("PENDING", "REJECTED", "Chủ xe đã từ chối đơn", "Chủ xe đã từ chối yêu cầu thuê"),
+            "start", new Step("CONFIRMED", "IN_PROGRESS", "Bắt đầu chuyến thuê", "Chuyến thuê đã bắt đầu, bạn đã nhận xe"),
+            "complete", new Step("IN_PROGRESS", "COMPLETED", "Chuyến thuê hoàn thành", "Chuyến thuê đã hoàn thành, cảm ơn bạn"));
+
+    /**
+     * Chủ xe (hoặc admin) đổi trạng thái đơn theo vòng đời:
+     * PENDING -confirm-> CONFIRMED | PENDING -reject-> REJECTED | CONFIRMED -start-> IN_PROGRESS | IN_PROGRESS -complete-> COMPLETED.
+     * Ghi lịch sử, ghi audit và gửi thông báo cho khách.
+     */
+    @Transactional
+    public BookingDto changeStatus(UUID id, String action, String note) {
+        Step step = STEPS.get(action);
+        if (step == null) throw AppException.badRequest("Thao tác không hợp lệ");
+        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        Ownership.requireOwnerOrAdmin(v.getOwnerId(), "đơn này");
+        if (!step.from().equals(b.getStatus())) {
+            throw AppException.conflict("Đơn đang ở trạng thái " + b.getStatus() + ", không thể thực hiện thao tác này");
+        }
+        if ("confirm".equals(action) && !b.getReturnDatetime().isAfter(LocalDateTime.now())) {
+            throw AppException.conflict("Đơn đã quá hạn, không thể chấp nhận");
+        }
+        String old = b.getStatus();
+        b.setStatus(step.to());
+        bookings.save(b);
+        UUID me = SecurityUtils.current().id();
+        String n = note == null || note.isBlank() ? null : note.trim();
+        history.save(new BookingStatusHistory(b.getId(), step.to(), me, n != null ? n : step.title()));
+        audit.log("BOOKING_STATUS_CHANGE", "booking", b.getId(), Map.of("status", old), Map.of("status", step.to()));
+
+        Notification noti = new Notification();
+        noti.setUserId(b.getCustomerId());
+        noti.setTitle(step.title());
+        noti.setMessage(step.message() + " " + vehicleName(v) + (n != null ? ". Ghi chú: " + n : "."));
+        noti.setType("BOOKING");
+        notifications.save(noti);
+        return toDto(b, v, null, true);
+    }
+
     // ---------- helpers ----------
 
     private static String orDefault(String s, String d) {

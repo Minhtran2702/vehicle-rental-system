@@ -1,0 +1,78 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Booking, BookingAction, bookingAction, incomingBookings, ownerActions, statusLabel } from '../../api/dat'
+import { errorMessage } from '../../api/client'
+import Badge from '../../components/Badge'
+import Button from '../../components/Button'
+import Spinner from '../../components/Spinner'
+import Toast from '../../components/Toast'
+import { vnd } from '../../components/CarCard'
+import { fmtTime } from './Bookings'
+
+const FILTERS = ['ALL', 'PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED']
+
+/** Chủ xe: đơn gửi tới xe của mình, chấp nhận / từ chối / giao xe / hoàn thành. */
+export default function OwnerBookings() {
+  const [items, setItems] = useState<Booking[] | null>(null)
+  const [filter, setFilter] = useState('ALL')
+  const [busyId, setBusyId] = useState('')
+  const [msg, setMsg] = useState('')
+  const [err, setErr] = useState('')
+
+  useEffect(() => { incomingBookings().then(setItems).catch((e) => setErr(errorMessage(e))) }, [])
+  if (!items) return err ? <p className="text-red-600">{err}</p> : <Spinner />
+
+  async function act(b: Booking, action: BookingAction) {
+    let note: string | undefined
+    if (action === 'reject') {
+      const r = window.prompt('Lý do từ chối (không bắt buộc):')
+      if (r === null) return
+      note = r
+    }
+    setBusyId(b.id)
+    try {
+      const nb = await bookingAction(b.id, action, note)
+      setItems((cur) => (cur ?? []).map((x) => (x.id === nb.id ? nb : x)))
+      setMsg('Đã cập nhật đơn')
+    } catch (e) { setErr(errorMessage(e)) } finally { setBusyId('') }
+  }
+
+  const shown = filter === 'ALL' ? items : items!.filter((b) => b.status === filter)
+  return (
+    <div>
+      <h1 className="mb-3 text-2xl font-extrabold text-brand-900">Đơn thuê xe của tôi (chủ xe)</h1>
+      <div className="mb-4 flex flex-wrap gap-2">
+        {FILTERS.map((f) => (
+          <button key={f} onClick={() => setFilter(f)} className={`rounded-full border px-4 py-1.5 text-sm ${filter === f ? 'border-road-500 bg-road-500 font-semibold text-brand-900' : 'bg-white text-slate-600'}`}>
+            {f === 'ALL' ? 'Tất cả' : statusLabel[f]}
+          </button>
+        ))}
+      </div>
+      {shown.length === 0 ? <p className="text-slate-600">Chưa có đơn nào.</p> : (
+        <ul className="space-y-3">
+          {shown.map((b) => (
+            <li key={b.id} className="rounded-2xl border bg-white p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <Link to={`/bookings/${b.id}`} className="font-bold text-brand-900 hover:underline">{b.vehicleName}</Link>
+                  <p className="text-sm text-slate-600">Khách: {b.customerName ?? '—'}</p>
+                  <p className="text-sm text-slate-600">{fmtTime(b.pickupDatetime)} → {fmtTime(b.returnDatetime)} · {b.totalDays} ngày</p>
+                </div>
+                <div className="text-right"><p className="font-bold">{vnd(b.totalAmount)}</p><Badge status={b.status} label={statusLabel[b.status] ?? b.status} /></div>
+              </div>
+              {(ownerActions[b.status] ?? []).length > 0 && (
+                <div className="mt-3 flex gap-2">
+                  {ownerActions[b.status].map((a) => (
+                    <Button key={a.action} variant={a.danger ? 'danger' : 'primary'} loading={busyId === b.id} onClick={() => act(b, a.action)}>{a.label}</Button>
+                  ))}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {msg && <Toast text={msg} onDone={() => setMsg('')} />}
+      {err && <Toast type="error" text={err} onDone={() => setErr('')} />}
+    </div>
+  )
+}
