@@ -211,8 +211,8 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
   Widget _specs(CatalogDetail v) {
     final items = <(IconData, String, String)>[
       (Icons.airline_seat_recline_normal, 'Số chỗ', '${v.seats} chỗ'),
-      (Icons.settings_outlined, 'Hộp số', transmissionLabel[v.transmission] ?? v.transmission),
-      (Icons.local_gas_station_outlined, 'Nhiên liệu', fuelLabel[v.fuelType] ?? v.fuelType),
+      (Icons.settings_outlined, 'Hộp số', transmissionNames[v.transmission] ?? v.transmission),
+      (Icons.local_gas_station_outlined, 'Nhiên liệu', fuelNames[v.fuelType] ?? v.fuelType),
       (Icons.calendar_today_outlined, 'Đời xe', '${v.year}'),
       (Icons.speed, 'Đã đi', '${v.mileage} km'),
       (Icons.palette_outlined, 'Màu xe', v.color ?? 'Không rõ'),

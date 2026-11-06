@@ -382,9 +382,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                   _title('Số chỗ'),
                   _chips<int>([for (final n in [2, 4, 5, 7, 16]) (n, '$n chỗ')], _seats, (v) => _seats = v),
                   _title('Hộp số'),
-                  _chips<String>([for (final e in transmissionLabel.entries) (e.key, e.value)], _trans, (v) => _trans = v),
+                  _chips<String>([for (final e in transmissionNames.entries) (e.key, e.value)], _trans, (v) => _trans = v),
                   _title('Nhiên liệu'),
-                  _chips<String>([for (final e in fuelLabel.entries) (e.key, e.value)], _fuel, (v) => _fuel = v),
+                  _chips<String>([for (final e in fuelNames.entries) (e.key, e.value)], _fuel, (v) => _fuel = v),
                   _title('Ngày thuê (chỉ hiện xe còn trống)'),
                   OutlinedButton.icon(
                     onPressed: _pickDates,

@@ -169,7 +169,11 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
         Row(children: [
           Expanded(child: TextField(controller: _coupon, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Mã giảm giá (nếu có)'))),
           const SizedBox(width: 10),
-          OutlinedButton(onPressed: _busy || _from == null || _to == null ? null : _check, child: const Text('Áp dụng')),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)), // theme đặt minimumSize rộng vô hạn, trong Row sẽ lỗi
+            onPressed: _busy || _from == null || _to == null ? null : _check,
+            child: const Text('Áp dụng'),
+          ),
         ]),
         const SizedBox(height: 16),
         if (_busy) const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())),

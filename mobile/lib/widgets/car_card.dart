@@ -56,8 +56,8 @@ class CarCard extends StatelessWidget {
                     runSpacing: 4,
                     children: [
                       _meta(Icons.airline_seat_recline_normal, '${v.seats} chỗ'),
-                      _meta(Icons.settings_outlined, transmissionLabel[v.transmission] ?? v.transmission),
-                      _meta(Icons.local_gas_station_outlined, fuelLabel[v.fuelType] ?? v.fuelType),
+                      _meta(Icons.settings_outlined, transmissionNames[v.transmission] ?? v.transmission),
+                      _meta(Icons.local_gas_station_outlined, fuelNames[v.fuelType] ?? v.fuelType),
                     ],
                   ),
                 ],

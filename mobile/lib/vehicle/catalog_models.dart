@@ -1,7 +1,7 @@
 /// Xe trong danh mục công khai (CV55): thẻ xe, chi tiết xe, bộ lọc. Khớp /api/vehicles của Back-end.
 
-const transmissionLabel = {'AUTO': 'Số tự động', 'MANUAL': 'Số sàn'};
-const fuelLabel = {'GASOLINE': 'Xăng', 'DIESEL': 'Dầu', 'ELECTRIC': 'Điện', 'HYBRID': 'Hybrid'};
+const transmissionNames = {'AUTO': 'Số tự động', 'MANUAL': 'Số sàn'};
+const fuelNames = {'GASOLINE': 'Xăng', 'DIESEL': 'Dầu', 'ELECTRIC': 'Điện', 'HYBRID': 'Hybrid'};
 
 class CatalogCard {
   final String id;
