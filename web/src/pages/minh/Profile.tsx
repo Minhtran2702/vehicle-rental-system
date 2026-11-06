@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
-import { changeAvatar, deleteAddress, getProfile, listAddresses, saveAddress, updateProfile } from '../../api/minh'
+import { deleteAddress, getProfile, listAddresses, saveAddress, updateProfile, uploadImage } from '../../api/minh'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
@@ -34,12 +34,13 @@ export default function Profile() {
 
   async function onAvatar(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
-    if (!file.type.startsWith('image/')) { setErr('Chỉ chấp nhận file ảnh'); return }
-    if (file.size > 5 * 1024 * 1024) { setErr('Ảnh tối đa 5MB'); return }
     try {
-      const url = URL.createObjectURL(file)
-      await changeAvatar(url); set('avatarUrl', url); setMsg('Đã đổi ảnh đại diện')
+      const url = await uploadImage(file)
+      const np = { ...p!, avatarUrl: url }
+      await updateProfile(np) // lưu luôn ảnh đại diện mới
+      setP(np); setMsg('Đã đổi ảnh đại diện')
     } catch (x) { setErr(errorMessage(x)) }
   }
 

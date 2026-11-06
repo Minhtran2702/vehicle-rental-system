@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  addImage, addMaintenance, deleteMaintenance, getMyVehicle, removeImage, saveFeatures, saveLocation,
+  addImage, uploadImage, addMaintenance, deleteMaintenance, getMyVehicle, removeImage, saveFeatures, saveLocation,
   setPrimaryImage, setVehicleStatus, updateVehicle,
 } from '../../api/minh'
 import { errorMessage, USE_MOCKS } from '../../api/client'
@@ -15,7 +15,7 @@ import Modal from '../../components/Modal'
 import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
 import type { MaintenanceRecord, OwnerVehicle, VehicleDraft, VehicleLocation } from '../../types/minh'
-import { FeaturePicker, ImageUrlAdd, LocationFields, VehicleInfoFields, validateDraft } from './VehicleForm'
+import { FeaturePicker, LocationFields, VehicleInfoFields, validateDraft } from './VehicleForm'
 
 const TABS = ['Thông tin', 'Hình ảnh', 'Tiện ích', 'Vị trí', 'Bảo dưỡng'] as const
 const statusLabel = { ACTIVE: 'Đang cho thuê', INACTIVE: 'Đang ẩn', MAINTENANCE: 'Đang bảo dưỡng' } as const
@@ -83,10 +83,18 @@ function InfoTab({ v, onSave }: { v: OwnerVehicle; onSave: (d: VehicleDraft) => 
 }
 
 function ImagesTab({ v, run }: { v: OwnerVehicle; run: Run }) {
-  function onFiles(e: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from<File>(e.target.files ?? []).filter((f: File) => f.type.startsWith('image/') && f.size <= 5 * 1024 * 1024)
-    files.forEach((f: File) => run(() => addImage(v.id, URL.createObjectURL(f)), 'Đã thêm ảnh'))
+  const [uploading, setUploading] = useState(false)
+  async function onFiles(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from<File>(e.target.files ?? [])
     e.target.value = ''
+    setUploading(true)
+    try {
+      for (const f of files) {
+        if (v.images.length >= 10) break
+        const url = await uploadImage(f)
+        await run(() => addImage(v.id, url), 'Đã thêm ảnh')
+      }
+    } catch (x) { run(() => Promise.reject(x), '') } finally { setUploading(false) }
   }
   return (
     <div className="rounded-xl border bg-white p-6 shadow-sm">
@@ -104,16 +112,13 @@ function ImagesTab({ v, run }: { v: OwnerVehicle; run: Run }) {
             </div>
           </div>
         ))}
-        {USE_MOCKS && v.images.length < 10 && (
+        {v.images.length < 10 && (
           <label className="flex h-40 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed text-sm text-slate-500 hover:bg-slate-50">
-            <span className="text-2xl">＋</span>Thêm ảnh
-            <input type="file" accept="image/*" multiple className="hidden" onChange={onFiles} />
+            <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Đang tải' : 'Thêm ảnh'}
+            <input type="file" accept="image/*" multiple className="hidden" disabled={uploading} onChange={onFiles} />
           </label>
         )}
       </div>
-      {!USE_MOCKS && v.images.length < 10 && (
-        <div className="mt-4"><ImageUrlAdd onAdd={(u) => run(() => addImage(v.id, u), 'Đã thêm ảnh')} /></div>
-      )}
     </div>
   )
 }

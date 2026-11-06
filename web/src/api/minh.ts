@@ -57,6 +57,15 @@ export async function updateProfile(p: Profile): Promise<Profile> {
   }
   await delay(); profile = clone(p); return clone(profile)
 }
+/** Tải một file ảnh lên server, trả về đường dẫn ảnh ("/uploads/xxx.jpg"). Chạy dữ liệu giả thì dùng link tạm của trình duyệt. */
+export async function uploadImage(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Chỉ chấp nhận file ảnh')
+  if (file.size > 5 * 1024 * 1024) throw new Error('Mỗi ảnh tối đa 5MB')
+  if (USE_MOCKS) return URL.createObjectURL(file)
+  const form = new FormData()
+  form.append('file', file)
+  return (await api.post('/api/uploads', form)).data.data.url
+}
 export async function changeAvatar(url: string): Promise<string> {
   // Upload ảnh thật cần API upload file (làm ở việc "ảnh xe"), nên tạm chưa đổi được ảnh khi chạy API thật
   if (!USE_MOCKS) throw new Error('Chưa có API tải ảnh lên, sẽ làm ở việc ảnh xe')

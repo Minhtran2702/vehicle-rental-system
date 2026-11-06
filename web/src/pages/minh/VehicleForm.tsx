@@ -1,6 +1,6 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { createVehicle, getCatalog, plateExists } from '../../api/minh'
+import { createVehicle, getCatalog, plateExists, uploadImage } from '../../api/minh'
 import type { Catalog } from '../../api/minh'
 import { errorMessage, USE_MOCKS } from '../../api/client'
 import { ALL_FEATURES } from '../../mocks/minh'
@@ -138,10 +138,18 @@ export default function VehicleForm() {
   const [loading, setLoading] = useState(false)
   const [checking, setChecking] = useState(false)
 
-  function onFiles(e: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from<File>(e.target.files ?? []).filter((f: File) => f.type.startsWith('image/') && f.size <= 5 * 1024 * 1024)
-    setImages((cur) => [...cur, ...files.map((f: File) => URL.createObjectURL(f))].slice(0, 10))
+  const [uploading, setUploading] = useState(false)
+  async function onFiles(e: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from<File>(e.target.files ?? [])
     e.target.value = ''
+    setUploading(true); setError('')
+    try {
+      for (const f of files) {
+        if (images.length >= 10) break
+        const url = await uploadImage(f)
+        setImages((cur) => [...cur, url].slice(0, 10))
+      }
+    } catch (x) { setError(errorMessage(x)) } finally { setUploading(false) }
   }
 
   async function next() {
@@ -191,7 +199,7 @@ export default function VehicleForm() {
         {step === 0 && <VehicleInfoFields d={d} set={setD} errors={errors} />}
         {step === 1 && (
           <div>
-            <p className="mb-3 text-sm text-slate-500">{USE_MOCKS ? 'Tải tối đa 10 ảnh (JPG/PNG ≤ 5MB). Ảnh đầu tiên là ảnh bìa.' : 'Tối đa 10 ảnh, dán link ảnh (chưa có tải file lên). Có thể bỏ qua, thêm ảnh sau. Ảnh đầu tiên là ảnh bìa.'}</p>
+            <p className="mb-3 text-sm text-slate-500">{USE_MOCKS ? 'Tải tối đa 10 ảnh (JPG/PNG ≤ 5MB). Ảnh đầu tiên là ảnh bìa.' : 'Tối đa 10 ảnh (JPG/PNG/WebP ≤ 5MB). Có thể bỏ qua, thêm ảnh sau. Ảnh đầu tiên là ảnh bìa.'}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {images.map((u, i) => (
                 <div key={u} className="relative">
@@ -200,16 +208,13 @@ export default function VehicleForm() {
                   <button type="button" onClick={() => setImages(images.filter((x) => x !== u))} className="absolute right-1 top-1 rounded-full bg-black/60 px-1.5 text-xs text-white">✕</button>
                 </div>
               ))}
-              {USE_MOCKS && images.length < 10 && (
+              {images.length < 10 && (
                 <label className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed text-sm text-slate-500 hover:bg-slate-50">
-                  <span className="text-2xl">＋</span>Thêm ảnh
-                  <input type="file" accept="image/*" multiple className="hidden" onChange={onFiles} />
+                  <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Đang tải' : 'Thêm ảnh'}
+                  <input type="file" accept="image/*" multiple className="hidden" disabled={uploading} onChange={onFiles} />
                 </label>
               )}
             </div>
-            {!USE_MOCKS && images.length < 10 && (
-              <div className="mt-3"><ImageUrlAdd onAdd={(u) => setImages((cur) => [...cur, u].slice(0, 10))} /></div>
-            )}
           </div>
         )}
         {step === 2 && (<div><p className="mb-3 text-sm text-slate-500">Chọn các tiện ích xe có sẵn.</p><FeaturePicker value={features} onChange={setFeatures} /></div>)}
