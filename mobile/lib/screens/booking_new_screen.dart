@@ -23,9 +23,27 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
   final _pickup = TextEditingController();
   final _return = TextEditingController();
   Availability? _avail;
+  List<BusyPeriod> _blocks = []; // lịch bận của xe, dùng để khoá ngày kín lịch trong hộp chọn ngày
   Quote? _quote;
   String? _error;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBusy();
+  }
+
+  Future<void> _loadBusy() async {
+    try {
+      final a = await BookingService.busyOf(widget.vehicleId);
+      if (mounted) setState(() => _blocks = a.busy);
+    } catch (_) {
+      // không tải được lịch thì vẫn đặt được, Back-end sẽ kiểm tra lại khi gửi
+    }
+  }
+
+  bool _fullBusy(DateTime d) => _blocks.any((b) => b.coversDay(d));
 
   @override
   void dispose() {
@@ -49,8 +67,19 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
 
   Future<void> _pick(bool isFrom) async {
     final now = DateTime.now();
-    final init = (isFrom ? _from : _to) ?? now.add(Duration(days: isFrom ? 1 : 2));
-    final date = await showDatePicker(context: context, initialDate: init, firstDate: now, lastDate: now.add(const Duration(days: 365)));
+    var init = (isFrom ? _from : _to) ?? now.add(Duration(days: isFrom ? 1 : 2));
+    // ngày mở sẵn trong hộp chọn phải là ngày còn chọn được, nên lùi tới ngày trống gần nhất
+    for (var i = 0; i < 365 && _fullBusy(init); i++) {
+      init = init.add(const Duration(days: 1));
+    }
+    final date = await showDatePicker(
+      context: context,
+      initialDate: init,
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 365)),
+      selectableDayPredicate: (d) => !_fullBusy(d),
+      helpText: 'Ngày xám là ngày xe đã kín lịch',
+    );
     if (date == null || !mounted) return;
     final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(init));
     if (time == null) return;
@@ -145,6 +174,11 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
         const SizedBox(height: 16),
         if (_busy) const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())),
         if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.danger)),
+        if (_blocks.isNotEmpty) ...[
+          const Text('Xe đã có lịch:', style: TextStyle(fontWeight: FontWeight.w600)),
+          for (final b in _blocks.take(5)) Text('${_show(b.from)} → ${_show(b.to)}', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          const SizedBox(height: 12),
+        ],
         if (_avail != null && !_avail!.available)
           Text(_avail!.reason ?? 'Xe không trống trong khoảng thời gian này', style: const TextStyle(color: AppColors.danger)),
         if (q != null)

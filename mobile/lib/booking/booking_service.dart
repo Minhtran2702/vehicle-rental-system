@@ -39,6 +39,12 @@ class BookingService {
     await _dio.post('/api/bookings/$id/cancel', data: {'note': null});
   }
 
+  /// Chỉ lấy lịch bận của xe (không kiểm tra khoảng giờ cụ thể).
+  static Future<Availability> busyOf(String vehicleId) async {
+    final res = await _dio.get('/api/bookings/availability', queryParameters: {'vehicleId': vehicleId});
+    return Availability.fromJson(res.data['data']);
+  }
+
   static Future<Availability> availability(String vehicleId, String from, String to) async {
     final res = await _dio.get('/api/bookings/availability', queryParameters: {'vehicleId': vehicleId, 'from': from, 'to': to});
     return Availability.fromJson(res.data['data']);

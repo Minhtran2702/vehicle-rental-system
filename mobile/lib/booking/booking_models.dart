@@ -118,6 +118,27 @@ class Quote {
 class Availability {
   final bool available;
   final String? reason;
-  const Availability({required this.available, this.reason});
-  factory Availability.fromJson(Map<String, dynamic> j) => Availability(available: j['available'] == true, reason: j['reason']);
+  final List<BusyPeriod> busy; // các khoảng xe đã có người đặt
+  const Availability({required this.available, this.reason, this.busy = const []});
+  factory Availability.fromJson(Map<String, dynamic> j) => Availability(
+        available: j['available'] == true,
+        reason: j['reason'],
+        busy: ((j['busy'] as List?) ?? [])
+            .map((e) => BusyPeriod(DateTime.parse((e as Map<String, dynamic>)['from'] as String), DateTime.parse(e['to'] as String)))
+            .toList(),
+      );
+}
+
+/// Một khoảng giờ xe đã bị giữ bởi đơn khác.
+class BusyPeriod {
+  final DateTime from;
+  final DateTime to;
+  const BusyPeriod(this.from, this.to);
+
+  /// Đơn phủ kín cả ngày [day 00:00, day+1 00:00) thì ngày đó không còn chọn được.
+  bool coversDay(DateTime day) {
+    final d0 = DateTime(day.year, day.month, day.day);
+    final d1 = d0.add(const Duration(days: 1));
+    return !from.isAfter(d0) && !to.isBefore(d1);
+  }
 }

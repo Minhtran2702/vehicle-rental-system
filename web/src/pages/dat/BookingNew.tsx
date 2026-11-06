@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Availability, Quote, checkAvailability, createBooking, getQuote } from '../../api/dat'
 import { errorMessage } from '../../api/client'
+import BusyCalendar from '../../components/BusyCalendar'
 import Button from '../../components/Button'
 import Toast from '../../components/Toast'
 import { vnd } from '../../components/CarCard'
@@ -39,6 +40,14 @@ export default function BookingNew() {
     return () => { alive = false }
   }, [vehicleId, from, to, appliedCoupon])
 
+  /** Chọn ngày trên lịch: giữ giờ đã nhập, chưa có giờ thì mặc định nhận 08:00, trả 08:00 (cùng ngày thì 20:00). */
+  function pickDays(f: string, t: string) {
+    const ft = from.slice(11, 16) || '08:00'
+    setFrom(`${f}T${ft}`)
+    if (!t) { setTo(''); return }
+    setTo(`${t}T${to.slice(11, 16) || (t === f ? '20:00' : ft)}`)
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (!vehicleId) return
@@ -57,6 +66,7 @@ export default function BookingNew() {
       <h1 className="mb-4 text-2xl font-extrabold text-brand-900">Đặt xe</h1>
       <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
         <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-white p-5">
+          <BusyCalendar busy={avail?.busy ?? []} from={from.slice(0, 10)} to={to.slice(0, 10)} onChange={pickDays} />
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Nhận xe lúc</span>
               <input type="datetime-local" required value={from} onChange={(e) => setFrom(e.target.value)} className={input} /></label>
