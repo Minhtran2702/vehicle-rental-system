@@ -30,6 +30,8 @@ export default function Notifications() {
     }
     // Thông báo về đơn / thanh toán thì nhảy thẳng tới đơn đó
     if (n.refId && (n.type === 'BOOKING' || n.type === 'PAYMENT')) nav(`/bookings/${n.refId}`)
+    // Thông báo có đánh giá mới thì nhảy tới xe (thông báo cũ chưa có xe thì tới trang Đánh giá)
+    else if (n.type === 'REVIEW') nav(n.refId ? `/vehicles/${n.refId}` : '/reviews')
   }
   async function readAll() {
     try { await markAllRead(); setItems((c) => (c ?? []).map((x) => ({ ...x, read: true }))); changed() } catch (e) { setErr(errorMessage(e)) }

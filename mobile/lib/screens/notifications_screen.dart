@@ -42,6 +42,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
     if (n.refId != null && (n.type == 'BOOKING' || n.type == 'PAYMENT') && mounted) {
       await context.push('/me/bookings/${n.refId}');
+    } else if (n.type == 'REVIEW' && mounted) {
+      // có đánh giá mới: mở xe được đánh giá (thông báo cũ chưa có xe thì mở trang Đánh giá)
+      await context.push(n.refId != null ? '/vehicles/${n.refId}' : '/me/reviews');
     }
     _load();
   }

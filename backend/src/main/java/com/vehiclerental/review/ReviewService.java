@@ -110,6 +110,7 @@ public class ReviewService {
         n.setTitle("Xe của bạn có đánh giá mới");
         n.setMessage("Xe " + name(v) + " vừa nhận " + req.rating() + " sao.");
         n.setType("REVIEW");
+        n.setRefId(v.getId().toString()); // bấm thông báo thì nhảy tới xe được đánh giá
         notifications.save(n);
         return toDto(r);
     }
