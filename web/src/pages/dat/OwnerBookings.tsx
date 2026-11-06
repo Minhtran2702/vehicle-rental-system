@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { Booking, BookingAction, Earnings, bookingAction, getEarnings, incomingBookings, ownerActions, statusLabel } from '../../api/dat'
 import { errorMessage } from '../../api/client'
 import Badge from '../../components/Badge'
@@ -13,6 +13,7 @@ const FILTERS = ['ALL', 'PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'REJ
 
 /** Chủ xe: đơn gửi tới xe của mình, chấp nhận / từ chối / giao xe / hoàn thành. */
 export default function OwnerBookings() {
+  const navigate = useNavigate()
   const [items, setItems] = useState<Booking[] | null>(null)
   const [filter, setFilter] = useState('ALL')
   const [busyId, setBusyId] = useState('')
@@ -61,17 +62,17 @@ export default function OwnerBookings() {
       {shown.length === 0 ? <p className="text-slate-600">Chưa có đơn nào.</p> : (
         <ul className="space-y-3">
           {shown.map((b) => (
-            <li key={b.id} className="rounded-2xl border bg-white p-4">
+            <li key={b.id} onClick={() => navigate(`/bookings/${b.id}`)} className="cursor-pointer rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:border-road-500 hover:shadow">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <Link to={`/bookings/${b.id}`} className="font-bold text-brand-900 hover:underline">{b.vehicleName}</Link>
+                  <p className="font-bold text-brand-900">{b.vehicleName}</p>
                   <p className="text-sm text-slate-600">Khách: {b.customerName ?? '—'}</p>
                   <p className="text-sm text-slate-600">{fmtTime(b.pickupDatetime)} → {fmtTime(b.returnDatetime)} · {b.totalDays} ngày</p>
                 </div>
                 <div className="text-right"><p className="font-bold">{vnd(b.totalAmount)}</p><Badge status={b.status} label={statusLabel[b.status] ?? b.status} /></div>
               </div>
               {(ownerActions[b.status] ?? []).length > 0 && (
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
                   {ownerActions[b.status].map((a) => (
                     <Button key={a.action} variant={a.danger ? 'danger' : 'primary'} loading={busyId === b.id} onClick={() => act(b, a.action)}>{a.label}</Button>
                   ))}
