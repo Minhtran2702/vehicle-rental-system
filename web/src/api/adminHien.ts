@@ -66,10 +66,3 @@ export async function sendBroadcast(title: string, message: string): Promise<Bro
 export async function broadcastHistory(): Promise<Broadcast[]> {
   return (await api.get<ApiResponse<Broadcast[]>>('/api/admin/notifications')).data.data
 }
-
-export async function getSettings(): Promise<{ commissionPercent: number }> {
-  return (await api.get<ApiResponse<{ commissionPercent: number }>>('/api/admin/settings')).data.data
-}
-export async function saveSettings(commissionPercent: number): Promise<{ commissionPercent: number }> {
-  return (await api.put<ApiResponse<{ commissionPercent: number }>>('/api/admin/settings', { commissionPercent })).data.data
-}

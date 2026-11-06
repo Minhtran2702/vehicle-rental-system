@@ -8,7 +8,6 @@ const items = [
   { to: '/admin/reviews', label: 'Đánh giá' },
   { to: '/admin/coupons', label: 'Coupon' },
   { to: '/admin/notifications', label: 'Thông báo' },
-  { to: '/admin/settings', label: 'Cài đặt' },
 ]
 
 /** Khung riêng cho Admin: thanh bên trái. Thêm mục mới vào mảng items. */

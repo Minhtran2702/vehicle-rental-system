@@ -39,10 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PaymentService {
 
-    /** Tỉ lệ hoa hồng (0.10 = 10%), admin chỉnh được ở mục Cài đặt. */
-    static volatile BigDecimal COMMISSION_RATE = new BigDecimal("0.10");
-
-    public static void setCommissionRate(BigDecimal rate) { COMMISSION_RATE = rate; }
+    static final BigDecimal COMMISSION_RATE = new BigDecimal("0.10");
 
     private final PaymentRepository payments;
     private final PaymentMethodRepository methods;
