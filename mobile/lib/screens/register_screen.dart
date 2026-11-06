@@ -86,6 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _email.text.trim(),
         phone: _phone.text.trim(),
         password: _password.text,
+        phoneIdToken: PhoneOtp.idToken,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đăng ký thành công, hãy đăng nhập')));

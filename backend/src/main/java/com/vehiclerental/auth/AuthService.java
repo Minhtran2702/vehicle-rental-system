@@ -33,9 +33,10 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final JwtService jwt;
     private final AuditService audit;
+    private final FirebasePhoneVerifier phoneVerifier;
 
     public AuthService(UserRepository users, RoleRepository roles, UserProfileRepository profiles,
-                       RefreshTokenRepository refreshTokens, PasswordEncoder encoder, JwtService jwt, AuditService audit) {
+                       RefreshTokenRepository refreshTokens, PasswordEncoder encoder, JwtService jwt, AuditService audit, FirebasePhoneVerifier phoneVerifier) {
         this.users = users;
         this.roles = roles;
         this.profiles = profiles;
@@ -43,6 +44,7 @@ public class AuthService {
         this.encoder = encoder;
         this.jwt = jwt;
         this.audit = audit;
+        this.phoneVerifier = phoneVerifier;
     }
 
     /** Kiểm tra email và số điện thoại chưa ai dùng. Trùng thì báo lỗi 409. */
@@ -63,6 +65,13 @@ public class AuthService {
     public UserDto register(RegisterRequest req) {
         String email = req.email().trim().toLowerCase();
         checkAvailable(email, req.phone());
+        if (req.phoneIdToken() != null && !req.phoneIdToken().isBlank()) {
+            // đã nhập OTP: số xác minh phải đúng là số đăng ký
+            String verified = FirebasePhoneVerifier.toLocal(phoneVerifier.verifiedPhone(req.phoneIdToken().trim()));
+            if (req.phone() == null || !verified.equals(req.phone().trim())) {
+                throw AppException.badRequest("Số điện thoại đã xác minh không khớp với số đăng ký");
+            }
+        }
         Role role = roles.findByName("CUSTOMER").orElseThrow(() -> new IllegalStateException("Thiếu vai trò CUSTOMER trong CSDL"));
         User u = new User();
         u.setRole(role);

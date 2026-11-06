@@ -30,6 +30,9 @@ app:
     access-minutes: ${JWT_ACCESS_MINUTES:30}
     refresh-days: ${JWT_REFRESH_DAYS:7}
   upload-dir: ${UPLOAD_DIR:./uploads}
+  firebase:
+    project-id: ${FIREBASE_PROJECT_ID:}         # id project Firebase; để trống = chưa bật OTP thật
+    dev-mode: ${FIREBASE_DEV_MODE:false}        # true: nhận token dạng "dev:+84909123456" để test Postman, KHÔNG dùng khi triển khai
   cors:
     allowed-origins: http://localhost:5173,http://localhost:3000
 

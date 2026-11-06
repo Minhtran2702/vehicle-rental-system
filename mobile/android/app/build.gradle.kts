@@ -4,6 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Chỉ bật Firebase khi đã có file google-services.json (tải từ Firebase Console, đặt cạnh file này), chưa có thì app vẫn build bình thường
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.example.vehicle_rental_app"
     compileSdk = flutter.compileSdkVersion
