@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { AdminVehicle, PageOf, listAdminVehicles, setVehicleStatus } from '../../api/adminHien'
 import { errorMessage } from '../../api/client'
 import { vnd } from '../../components/CarCard'
+import ReasonModal from '../../components/ReasonModal'
 import Pagination from '../../components/Pagination'
 import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
@@ -24,6 +25,7 @@ export default function AdminVehicles() {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
   const [busyId, setBusyId] = useState('')
+  const [hideTarget, setHideTarget] = useState<AdminVehicle | null>(null)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
 
@@ -33,15 +35,19 @@ export default function AdminVehicles() {
 
   function submit(e: FormEvent) { e.preventDefault(); setPage(0); setAppliedQ(q.trim()) }
 
-  async function toggle(v: AdminVehicle) {
-    const hide = v.status !== 'HIDDEN'
-    if (hide && !window.confirm(`Ẩn xe ${v.name}? Xe sẽ biến khỏi danh sách cho thuê và chủ xe không tự hiện lại được.`)) return
+  async function apply(v: AdminVehicle, hide: boolean, reason?: string) {
     setBusyId(v.id)
     try {
-      const nv = await setVehicleStatus(v.id, hide ? 'HIDDEN' : 'ACTIVE')
+      const nv = await setVehicleStatus(v.id, hide ? 'HIDDEN' : 'ACTIVE', reason)
       setData((d) => d && { ...d, items: d.items.map((x) => (x.id === nv.id ? nv : x)) })
       setMsg(hide ? 'Đã ẩn xe' : 'Đã hiện lại xe')
     } catch (x) { setErr(errorMessage(x)) } finally { setBusyId('') }
+  }
+
+  // Ẩn thì hỏi lý do trước; hiện lại thì làm luôn
+  function toggle(v: AdminVehicle) {
+    if (v.status !== 'HIDDEN') setHideTarget(v)
+    else apply(v, false)
   }
 
   return (
@@ -91,6 +97,9 @@ export default function AdminVehicles() {
         </ul>
       )}
       <Pagination page={data?.page ?? 0} totalPages={data?.totalPages ?? 0} onChange={setPage} />
+      <ReasonModal open={!!hideTarget} title={`Ẩn xe ${hideTarget?.name ?? ''}`} hint="Xe sẽ biến khỏi danh sách cho thuê, chủ xe không tự hiện lại được. Lý do sẽ được gửi cho chủ xe."
+        confirmText="Ẩn xe" onClose={() => setHideTarget(null)}
+        onConfirm={async (r) => { const t = hideTarget!; setHideTarget(null); await apply(t, true, r) }} />
       {msg && <Toast text={msg} onDone={() => setMsg('')} />}
       {err && data && <Toast type="error" text={err} onDone={() => setErr('')} />}
     </div>

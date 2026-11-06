@@ -30,6 +30,6 @@ public class AdminVehicleController {
 
     @PutMapping("/{id}/status")
     public ApiResponse<VehicleRow> setStatus(@PathVariable UUID id, @RequestBody Map<String, String> body) {
-        return ApiResponse.ok(service.setStatus(id, body.get("status")));
+        return ApiResponse.ok(service.setStatus(id, body.get("status"), body.get("reason")));
     }
 }

@@ -51,20 +51,23 @@ public class AdminVehicleService {
 
     /** Chỉ cho HIDDEN (ẩn) hoặc ACTIVE (hiện lại). Báo cho chủ xe biết. */
     @Transactional
-    public VehicleRow setStatus(UUID id, String status) {
+    public VehicleRow setStatus(UUID id, String status, String reason) {
         String s = status == null ? "" : status.trim().toUpperCase();
         if (!s.equals("ACTIVE") && !s.equals("HIDDEN")) throw AppException.badRequest("Trạng thái chỉ có thể là ACTIVE hoặc HIDDEN");
+        String why = reason == null ? "" : reason.trim();
+        if (s.equals("HIDDEN") && why.isEmpty()) throw AppException.badRequest("Vui lòng nhập lý do ẩn xe");
+        if (why.length() > 300) throw AppException.badRequest("Lý do tối đa 300 ký tự");
         Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
         if (s.equals("ACTIVE") && images.countByVehicleId(id) == 0) throw AppException.badRequest("Xe chưa có ảnh nên chưa thể hiện lại");
         String old = v.getStatus();
         if (!old.equals(s)) {
             v.setStatus(s);
             vehicles.save(v);
-            audit.log("VEHICLE_STATUS_CHANGE", "vehicle", id, Map.of("status", old), Map.of("status", s));
+            audit.log("VEHICLE_STATUS_CHANGE", "vehicle", id, Map.of("status", old), Map.of("status", s, "reason", why));
             Notification n = new Notification();
             n.setUserId(v.getOwnerId());
             n.setTitle(s.equals("HIDDEN") ? "Xe của bạn đã bị ẩn" : "Xe của bạn đã được hiện lại");
-            n.setMessage("Xe " + v.getBrand().getName() + " " + v.getModel() + (s.equals("HIDDEN") ? " đã bị quản trị viên ẩn khỏi danh sách cho thuê." : " đã được hiện lại trong danh sách cho thuê."));
+            n.setMessage("Xe " + v.getBrand().getName() + " " + v.getModel() + (s.equals("HIDDEN") ? " đã bị quản trị viên ẩn khỏi danh sách cho thuê. Lý do: " + why : " đã được hiện lại trong danh sách cho thuê."));
             n.setType("SYSTEM");
             notifications.save(n);
         }

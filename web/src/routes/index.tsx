@@ -11,6 +11,7 @@ import AdminUsers from '../pages/hien/AdminUsers'
 import AdminUserDetail from '../pages/hien/AdminUserDetail'
 import AdminVehicles from '../pages/hien/AdminVehicles'
 import AdminReviews from '../pages/hien/AdminReviews'
+import AdminReports from '../pages/hien/AdminReports'
 import AdminNotifications from '../pages/hien/AdminNotifications'
 import BookingReceipt from '../pages/dat/BookingReceipt'
 import BookingNew from '../pages/dat/BookingNew'
@@ -76,6 +77,7 @@ export const router = createBrowserRouter([
       { path: 'coupons', element: <AdminCoupons /> },
       { path: 'vehicles', element: <AdminVehicles /> },
       { path: 'reviews', element: <AdminReviews /> },
+      { path: 'reports', element: <AdminReports /> },
       { path: 'notifications', element: <AdminNotifications /> },
       // --- Trang của Admin: thêm ở đây (đường dẫn con, ví dụ { path: 'users', element: <Users /> }) ---
     ] }],

@@ -34,7 +34,7 @@ public class AdminUserService {
     public record UserDetail(UUID id, String fullName, String email, String phone, String role, String status, boolean emailVerified,
                              LocalDateTime createdAt, String avatarUrl, java.time.LocalDate dateOfBirth, String gender, String bio,
                              String idCardNumber, String driverLicenseNumber,
-                             int rentedBookings, int ownerBookings, int reviewsWritten, List<OwnedVehicle> vehicles) {}
+                             int rentedBookings, int ownerBookings, int reviewsWritten, List<OwnedVehicle> vehicles, String lockReason) {}
 
     private final UserRepository users;
     private final AuditService audit;
@@ -64,7 +64,7 @@ public class AdminUserService {
                 u.getCreatedAt(), p == null ? null : p.getAvatarUrl(), p == null ? null : p.getDateOfBirth(), p == null ? null : p.getGender(),
                 p == null ? null : p.getBio(), p == null ? null : p.getIdCardNumber(), p == null ? null : p.getDriverLicenseNumber(),
                 bookings.findByCustomerIdOrderByCreatedAtDesc(id).size(), bookings.findByOwner(id).size(),
-                reviews.findByCustomerIdOrderByCreatedAtDesc(id).size(), owned);
+                reviews.findByCustomerIdOrderByCreatedAtDesc(id).size(), owned, u.getLockReason());
     }
 
     /** q: tên, email hoặc số điện thoại chứa chuỗi này. role: CUSTOMER | ADMIN. status: ACTIVE | LOCKED. */
@@ -87,17 +87,21 @@ public class AdminUserService {
 
     /** Đổi trạng thái: LOCKED (không đăng nhập được) hoặc ACTIVE. Không được tự khoá mình hay khoá admin khác. */
     @Transactional
-    public UserRow setStatus(UUID id, String status) {
+    public UserRow setStatus(UUID id, String status, String reason) {
         String s = status == null ? "" : status.trim().toUpperCase();
         if (!s.equals("ACTIVE") && !s.equals("LOCKED")) throw AppException.badRequest("Trạng thái chỉ có thể là ACTIVE hoặc LOCKED");
         User u = users.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
         if (u.getId().equals(SecurityUtils.current().id())) throw AppException.badRequest("Bạn không thể tự khoá tài khoản của mình");
         if (s.equals("LOCKED") && "ADMIN".equals(u.getRole().getName())) throw AppException.badRequest("Không thể khoá tài khoản admin");
+        String why = reason == null ? "" : reason.trim();
+        if (s.equals("LOCKED") && why.isEmpty()) throw AppException.badRequest("Vui lòng nhập lý do khoá tài khoản");
+        if (why.length() > 300) throw AppException.badRequest("Lý do tối đa 300 ký tự");
         String old = u.getStatus();
         u.setStatus(s);
+        u.setLockReason(s.equals("LOCKED") ? why : null);
         u.setUpdatedAt(LocalDateTime.now());
         users.save(u);
-        audit.log("USER_STATUS_CHANGE", "user", u.getId(), Map.of("status", old), Map.of("status", s));
+        audit.log("USER_STATUS_CHANGE", "user", u.getId(), Map.of("status", old), Map.of("status", s, "reason", why));
         return toRow(u);
     }
 

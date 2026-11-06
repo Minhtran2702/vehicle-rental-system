@@ -6,6 +6,7 @@ const items = [
   { to: '/admin/bookings', label: 'Đơn đặt xe' },
   { to: '/admin/vehicles', label: 'Xe' },
   { to: '/admin/reviews', label: 'Đánh giá' },
+  { to: '/admin/reports', label: 'Báo cáo xe' },
   { to: '/admin/coupons', label: 'Coupon' },
   { to: '/admin/notifications', label: 'Thông báo' },
 ]

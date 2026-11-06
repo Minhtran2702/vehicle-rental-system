@@ -4,6 +4,7 @@ import { UserDetail, getUserDetail, setUserStatus } from '../../api/adminHien'
 import { errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import Spinner from '../../components/Spinner'
+import ReasonModal from '../../components/ReasonModal'
 import Toast from '../../components/Toast'
 
 const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('vi-VN') : '—')
@@ -23,16 +24,22 @@ export default function AdminUserDetail() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
+  const [askLock, setAskLock] = useState(false)
 
   useEffect(() => { getUserDetail(id).then(setU).catch((e) => setErr(errorMessage(e))) }, [id])
 
-  async function toggle() {
+  async function apply(lock: boolean, reason?: string) {
     if (!u) return
-    const lock = u.status === 'ACTIVE'
-    if (lock && !window.confirm(`Khoá tài khoản ${u.email}? Người này sẽ không đăng nhập được nữa.`)) return
     setBusy(true)
-    try { const r = await setUserStatus(u.id, lock ? 'LOCKED' : 'ACTIVE'); setU({ ...u, status: r.status }); setMsg(lock ? 'Đã khoá tài khoản' : 'Đã mở khoá tài khoản') }
+    try { const r = await setUserStatus(u.id, lock ? 'LOCKED' : 'ACTIVE', reason); setU({ ...u, status: r.status, lockReason: lock ? reason ?? null : null }); setMsg(lock ? 'Đã khoá tài khoản' : 'Đã mở khoá tài khoản') }
     catch (x) { setErr(errorMessage(x)) } finally { setBusy(false) }
+  }
+
+  // Khoá thì hỏi lý do trước; mở khoá thì làm luôn
+  function toggle() {
+    if (!u) return
+    if (u.status === 'ACTIVE') setAskLock(true)
+    else apply(false)
   }
 
   if (!u) return <div className="mx-auto max-w-4xl">{err ? <p className="text-red-600">{err}</p> : <Spinner />}</div>
@@ -52,6 +59,7 @@ export default function AdminUserDetail() {
             {u.fullName}
             {u.role === 'ADMIN' && <span className="rounded-md bg-brand-900 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Admin</span>}
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${locked ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>{locked ? 'Bị khoá' : 'Hoạt động'}</span>
+            {locked && u.lockReason && <span className="text-xs text-red-600">Lý do: {u.lockReason}</span>}
           </h1>
           <p className="text-slate-500">{u.email}</p>
           {u.bio && <p className="mt-2 text-sm text-slate-600">{u.bio}</p>}
@@ -95,6 +103,9 @@ export default function AdminUserDetail() {
           )}
         </section>
       </div>
+      <ReasonModal open={askLock} title={`Khoá tài khoản ${u.email}`} hint="Người này sẽ không đăng nhập được nữa. Lý do sẽ hiện cho họ khi đăng nhập."
+        confirmText="Khoá tài khoản" onClose={() => setAskLock(false)}
+        onConfirm={async (r) => { setAskLock(false); await apply(true, r) }} />
       {msg && <Toast text={msg} onDone={() => setMsg('')} />}
       {err && <Toast type="error" text={err} onDone={() => setErr('')} />}
     </div>

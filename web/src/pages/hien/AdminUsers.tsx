@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { UserPage, UserRow, listUsers, setUserStatus } from '../../api/adminHien'
 import { errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
+import ReasonModal from '../../components/ReasonModal'
 import Pagination from '../../components/Pagination'
 import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
@@ -26,6 +27,7 @@ export default function AdminUsers() {
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
   const [busyId, setBusyId] = useState('')
+  const [lockTarget, setLockTarget] = useState<UserRow | null>(null)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const [appliedQ, setAppliedQ] = useState('') // chỉ đổi khi bấm Tìm / Enter, để gõ chữ không gọi API liên tục
@@ -39,15 +41,19 @@ export default function AdminUsers() {
     setPage(0); setAppliedQ(q.trim())
   }
 
-  async function toggle(u: UserRow) {
-    const lock = u.status === 'ACTIVE'
-    if (lock && !window.confirm(`Khoá tài khoản ${u.email}? Người này sẽ không đăng nhập được nữa.`)) return
+  async function apply(u: UserRow, lock: boolean, reason?: string) {
     setBusyId(u.id)
     try {
-      const nu = await setUserStatus(u.id, lock ? 'LOCKED' : 'ACTIVE')
+      const nu = await setUserStatus(u.id, lock ? 'LOCKED' : 'ACTIVE', reason)
       setData((d) => d && { ...d, items: d.items.map((x) => (x.id === nu.id ? nu : x)) })
       setMsg(lock ? 'Đã khoá tài khoản' : 'Đã mở khoá tài khoản')
     } catch (x) { setErr(errorMessage(x)) } finally { setBusyId('') }
+  }
+
+  // Khoá thì hỏi lý do trước; mở khoá thì làm luôn
+  function toggle(u: UserRow) {
+    if (u.status === 'ACTIVE') setLockTarget(u)
+    else apply(u, false)
   }
 
   return (
@@ -109,6 +115,9 @@ export default function AdminUsers() {
         </ul>
       )}
       <Pagination page={data?.page ?? 0} totalPages={data?.totalPages ?? 0} onChange={setPage} />
+      <ReasonModal open={!!lockTarget} title={`Khoá tài khoản ${lockTarget?.email ?? ''}`} hint="Người này sẽ không đăng nhập được nữa. Lý do sẽ hiện cho họ khi đăng nhập."
+        confirmText="Khoá tài khoản" onClose={() => setLockTarget(null)}
+        onConfirm={async (r) => { const t = lockTarget!; setLockTarget(null); await apply(t, true, r) }} />
       {msg && <Toast text={msg} onDone={() => setMsg('')} />}
       {err && data && <Toast type="error" text={err} onDone={() => setErr('')} />}
     </div>

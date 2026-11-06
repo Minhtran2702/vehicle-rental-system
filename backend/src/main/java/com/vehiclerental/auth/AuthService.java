@@ -136,7 +136,10 @@ public class AuthService {
         if (u == null || !encoder.matches(req.password(), u.getPasswordHash())) {
             throw AppException.unauthorized("Sai email hoặc mật khẩu");
         }
-        if (!"ACTIVE".equals(u.getStatus())) throw AppException.forbidden("Tài khoản đã bị khóa");
+        if (!"ACTIVE".equals(u.getStatus())) {
+            String why = u.getLockReason();
+            throw AppException.forbidden("Tài khoản đã bị khóa" + (why == null || why.isBlank() ? "" : ". Lý do: " + why));
+        }
         return new AuthResponse(toDto(u), jwt.createAccessToken(u), newRefreshToken(u.getId()));
     }
 

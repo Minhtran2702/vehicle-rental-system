@@ -28,6 +28,9 @@ public class User {
     @Column(name = "status", nullable = false, length = 20)
     private String status;
 
+    @Column(name = "lock_reason", length = 300)
+    private String lockReason;
+
     @Column(name = "email_verified")
     private boolean emailVerified;
 
@@ -68,6 +71,8 @@ public class User {
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 
+    public String getLockReason() { return lockReason; }
+    public void setLockReason(String lockReason) { this.lockReason = lockReason; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 

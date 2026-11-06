@@ -25,8 +25,8 @@ export async function listUsers(p: { q?: string; role?: string; status?: string;
   if (p.status) params.status = p.status
   return (await api.get<ApiResponse<UserPage>>('/api/admin/users', { params })).data.data
 }
-export async function setUserStatus(id: string, status: 'ACTIVE' | 'LOCKED'): Promise<UserRow> {
-  return (await api.put<ApiResponse<UserRow>>(`/api/admin/users/${id}/status`, { status })).data.data
+export async function setUserStatus(id: string, status: 'ACTIVE' | 'LOCKED', reason?: string): Promise<UserRow> {
+  return (await api.put<ApiResponse<UserRow>>(`/api/admin/users/${id}/status`, { status, reason })).data.data
 }
 
 // ---- Admin: đánh giá, xe, thông báo hệ thống, cài đặt ----
@@ -55,8 +55,8 @@ export async function listAdminVehicles(p: { q?: string; status?: string; page: 
   if (p.status) params.status = p.status
   return (await api.get<ApiResponse<PageOf<AdminVehicle>>>('/api/admin/vehicles', { params })).data.data
 }
-export async function setVehicleStatus(id: string, status: 'ACTIVE' | 'HIDDEN'): Promise<AdminVehicle> {
-  return (await api.put<ApiResponse<AdminVehicle>>(`/api/admin/vehicles/${id}/status`, { status })).data.data
+export async function setVehicleStatus(id: string, status: 'ACTIVE' | 'HIDDEN', reason?: string): Promise<AdminVehicle> {
+  return (await api.put<ApiResponse<AdminVehicle>>(`/api/admin/vehicles/${id}/status`, { status, reason })).data.data
 }
 
 export interface Broadcast { title: string; message: string; sentAt: string; recipients: number }
@@ -71,8 +71,30 @@ export interface OwnedVehicle { id: string; name: string; licensePlate: string; 
 export interface UserDetail extends UserRow {
   avatarUrl: string | null; dateOfBirth: string | null; gender: string | null; bio: string | null
   idCardNumber: string | null; driverLicenseNumber: string | null
-  rentedBookings: number; ownerBookings: number; reviewsWritten: number; vehicles: OwnedVehicle[]
+  rentedBookings: number; ownerBookings: number; reviewsWritten: number; vehicles: OwnedVehicle[]; lockReason: string | null
 }
 export async function getUserDetail(id: string): Promise<UserDetail> {
   return (await api.get<ApiResponse<UserDetail>>(`/api/admin/users/${id}`)).data.data
+}
+
+// Báo cáo xe vi phạm
+export interface VehicleReportRow {
+  id: string; vehicleId: string; vehicleName: string; vehicleStatus: string | null; ownerName: string | null
+  reporterName: string | null; reporterEmail: string | null; reason: string; description: string | null
+  status: 'PENDING' | 'RESOLVED' | 'DISMISSED'; adminNote: string | null; createdAt: string; handledAt: string | null
+}
+export const REPORT_REASONS: Record<string, string> = {
+  FAKE_INFO: 'Thông tin / hình ảnh không đúng thực tế', SCAM: 'Có dấu hiệu lừa đảo', UNSAFE: 'Xe không an toàn',
+  WRONG_PRICE: 'Giá không đúng như đăng', OTHER: 'Lý do khác',
+}
+export async function reportVehicle(vehicleId: string, reason: string, description: string): Promise<void> {
+  await api.post(`/api/vehicles/${vehicleId}/reports`, { reason, description })
+}
+export async function listReports(p: { status?: string; page: number }): Promise<PageOf<VehicleReportRow>> {
+  const params: Record<string, string | number> = { page: p.page, size: 10 }
+  if (p.status) params.status = p.status
+  return (await api.get<ApiResponse<PageOf<VehicleReportRow>>>('/api/admin/reports', { params })).data.data
+}
+export async function handleReport(id: string, action: 'HIDE_VEHICLE' | 'RESOLVE' | 'DISMISS', note: string): Promise<VehicleReportRow> {
+  return (await api.put<ApiResponse<VehicleReportRow>>(`/api/admin/reports/${id}`, { action, note })).data.data
 }
