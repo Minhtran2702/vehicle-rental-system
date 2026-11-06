@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../booking/booking_models.dart';
 import '../booking/booking_service.dart';
@@ -24,15 +27,23 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
   String _method = 'CASH';
   String? _error;
   bool _busy = false;
+  Timer? _poll; // tự tải lại định kỳ để thấy ngay khi chủ xe duyệt / hoàn thành đơn
 
   @override
   void initState() {
     super.initState();
     NotificationService.markBookingRead(widget.bookingId);
     _load();
+    _poll = Timer.periodic(const Duration(seconds: 5), (_) => _load(silent: true));
   }
 
-  Future<void> _load() async {
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load({bool silent = false}) async {
     try {
       final b = await BookingService.get(widget.bookingId);
       final pays = await BookingService.payments(widget.bookingId);
@@ -43,7 +54,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         if (methods.isNotEmpty && !methods.any((m) => m.code == _method)) _method = methods.first.code;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = errorMessage(e));
+      // tải ngầm bị lỗi thì giữ nguyên màn hình đang có
+      if (mounted && (!silent || _b == null)) setState(() => _error = errorMessage(e));
     }
   }
 
@@ -91,7 +103,18 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('Chi tiết đơn')), body: _body());
+    return Scaffold(
+      appBar: AppBar(
+        // Nút quay lại: có màn trước thì lùi, không thì về danh sách đơn (vd. vừa đặt xe xong)
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Quay lại',
+          onPressed: () => context.canPop() ? context.pop() : context.go('/bookings'),
+        ),
+        title: const Text('Chi tiết đơn'),
+      ),
+      body: _body(),
+    );
   }
 
   Widget _row(String l, String v, {bool bold = false}) => Padding(
@@ -116,7 +139,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     if (b == null) return const Center(child: CircularProgressIndicator());
     final canPay = (b.status == 'CONFIRMED' || b.status == 'IN_PROGRESS') && _pays.isEmpty;
     final canCancel = b.status == 'PENDING' || b.status == 'CONFIRMED';
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return RefreshIndicator(onRefresh: _load, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
       _card([
         Row(children: [
           Expanded(child: Text(b.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18))),
@@ -192,6 +215,6 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               child: Text('${bookingStatusLabel[h.status] ?? h.status} · ${fmtTime(h.at)}${h.note != null ? '\n${h.note}' : ''}', style: const TextStyle(fontSize: 13)),
             ),
         ]),
-    ]);
+    ]));
   }
 }
