@@ -1,5 +1,8 @@
 /// Dữ liệu đơn đặt xe, thanh toán (khớp API của Back-end: /api/bookings, /api/payments).
 int _int(dynamic v) => v == null ? 0 : (v as num).round();
+double _days(dynamic v) => v == null ? 0 : (v as num).toDouble();
+/// "1" thay vì "1.0", "1.5" giữ nguyên.
+String daysText(double d) => d == d.roundToDouble() ? d.toInt().toString() : d.toString();
 
 class BookingHistory {
   final String status;
@@ -14,7 +17,8 @@ class BookingHistory {
 class Booking {
   final String id, vehicleId, vehicleName, customerId, pickupDatetime, returnDatetime, pickupLocation, returnLocation, status;
   final String? imageUrl, couponCode, customerName;
-  final int totalDays, subtotal, discount, tax, totalAmount;
+  final int subtotal, discount, tax, totalAmount;
+  final double totalDays; // có thể là 0.5, 1, 1.5...
   final int? securityDeposit;
   final List<BookingHistory> history;
 
@@ -39,7 +43,7 @@ class Booking {
         imageUrl: j['imageUrl'],
         couponCode: j['couponCode'],
         customerName: j['customerName'],
-        totalDays: _int(j['totalDays']),
+        totalDays: _days(j['totalDays']),
         subtotal: _int(j['subtotal']),
         discount: _int(j['discount']),
         tax: _int(j['tax']),
@@ -97,14 +101,15 @@ String fmtTime(String iso) {
 /// Báo giá trước khi đặt (POST /api/bookings/quote).
 class Quote {
   final String vehicleName;
-  final int pricePerDay, totalDays, subtotal, discount, tax, totalAmount, securityDeposit;
+  final int pricePerDay, subtotal, discount, tax, totalAmount, securityDeposit;
+  final double totalDays;
   final String? couponCode;
   const Quote({required this.vehicleName, required this.pricePerDay, required this.totalDays, required this.subtotal,
       required this.discount, required this.tax, required this.totalAmount, required this.securityDeposit, this.couponCode});
   factory Quote.fromJson(Map<String, dynamic> j) => Quote(
         vehicleName: j['vehicleName'] ?? '',
         pricePerDay: _int(j['pricePerDay']),
-        totalDays: _int(j['totalDays']),
+        totalDays: _days(j['totalDays']),
         subtotal: _int(j['subtotal']),
         discount: _int(j['discount']),
         tax: _int(j['tax']),

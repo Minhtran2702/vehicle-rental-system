@@ -35,8 +35,8 @@ public class Booking {
     @Column(name = "return_location", nullable = false)
     private String returnLocation;
 
-    @Column(name = "total_days", nullable = false)
-    private Integer totalDays;
+    @Column(name = "total_days", nullable = false, precision = 5, scale = 1)
+    private BigDecimal totalDays;
 
     @Column(name = "subtotal", nullable = false, precision = 12, scale = 2)
     private BigDecimal subtotal;
@@ -84,8 +84,8 @@ public class Booking {
     public void setPickupLocation(String v) { this.pickupLocation = v; }
     public String getReturnLocation() { return returnLocation; }
     public void setReturnLocation(String v) { this.returnLocation = v; }
-    public Integer getTotalDays() { return totalDays; }
-    public void setTotalDays(Integer v) { this.totalDays = v; }
+    public BigDecimal getTotalDays() { return totalDays; }
+    public void setTotalDays(BigDecimal v) { this.totalDays = v; }
     public BigDecimal getSubtotal() { return subtotal; }
     public void setSubtotal(BigDecimal v) { this.subtotal = v; }
     public BigDecimal getDiscount() { return discount; }

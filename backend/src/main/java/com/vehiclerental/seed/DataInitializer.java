@@ -189,7 +189,7 @@ public class DataInitializer implements CommandLineRunner {
         b.setReturnDatetime(to.withNano(0));
         b.setPickupLocation("Quận 1, TP. Hồ Chí Minh");
         b.setReturnLocation("Quận 1, TP. Hồ Chí Minh");
-        b.setTotalDays(days);
+        b.setTotalDays(BigDecimal.valueOf(days));
         b.setSubtotal(subtotal);
         b.setDiscount(discount);
         b.setTax(tax);

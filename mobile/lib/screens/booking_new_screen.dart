@@ -192,7 +192,7 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(q.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
-              _row('${vnd(q.pricePerDay)} × ${q.totalDays} ngày', vnd(q.subtotal)),
+              _row('${vnd(q.pricePerDay)} × ${daysText(q.totalDays)} ngày', vnd(q.subtotal)),
               if (q.discount > 0) _row('Giảm giá${q.couponCode != null ? ' (${q.couponCode})' : ''}', '-${vnd(q.discount)}'),
               _row('Thuế VAT 10%', vnd(q.tax)),
               _row('Tổng cộng', vnd(q.totalAmount), bold: true),

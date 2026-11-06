@@ -29,7 +29,7 @@ public final class PaymentDtos {
     public record Receipt(String receiptNo, LocalDateTime paidAt, UUID bookingId, String vehicleName, String licensePlate,
                           String customerName, String customerEmail, String ownerName,
                           LocalDateTime pickupDatetime, LocalDateTime returnDatetime, String pickupLocation, String returnLocation,
-                          int totalDays, BigDecimal pricePerDay, BigDecimal subtotal, BigDecimal discount, String couponCode, BigDecimal tax,
+                          BigDecimal totalDays, BigDecimal pricePerDay, BigDecimal subtotal, BigDecimal discount, String couponCode, BigDecimal tax,
                           BigDecimal totalAmount, BigDecimal refundAmount, BigDecimal securityDeposit, String methodName, String status) {
     }
 }

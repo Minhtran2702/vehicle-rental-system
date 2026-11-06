@@ -130,7 +130,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         Text(b.returnLocation, style: const TextStyle(color: AppColors.muted)),
       ]),
       _card([
-        _row('Giá thuê (${b.totalDays} ngày)', vnd(b.subtotal)),
+        _row('Giá thuê (${daysText(b.totalDays)} ngày)', vnd(b.subtotal)),
         if (b.discount > 0) _row('Giảm giá${b.couponCode != null ? ' (${b.couponCode})' : ''}', '-${vnd(b.discount)}'),
         _row('Thuế VAT 10%', vnd(b.tax)),
         _row('Tổng cộng', vnd(b.totalAmount), bold: true),

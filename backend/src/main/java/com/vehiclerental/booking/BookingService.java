@@ -114,8 +114,10 @@ public class BookingService {
     private Priced price(Vehicle v, LocalDateTime from, LocalDateTime to, String couponCode) {
         if (!to.isAfter(from)) throw AppException.badRequest("Giờ trả xe phải sau giờ nhận xe");
         long minutes = Duration.between(from, to).toMinutes();
-        int days = (int) Math.max(1, (minutes + 1439) / 1440);
-        BigDecimal subtotal = v.getPricePerDay().multiply(BigDecimal.valueOf(days)).setScale(0, RoundingMode.HALF_UP);
+        // tinh theo nua ngay: toi 12 tieng = 0.5 ngay, 24 tieng = 1 ngay, 36 tieng = 1.5 ngay (lam tron len theo moi 12 tieng)
+        long halfDays = Math.max(1, (minutes + 719) / 720);
+        BigDecimal days = BigDecimal.valueOf(halfDays).divide(BigDecimal.valueOf(2), 1, RoundingMode.UNNECESSARY);
+        BigDecimal subtotal = v.getPricePerDay().multiply(days).setScale(0, RoundingMode.HALF_UP);
 
         Coupon coupon = null;
         BigDecimal discount = BigDecimal.ZERO;
