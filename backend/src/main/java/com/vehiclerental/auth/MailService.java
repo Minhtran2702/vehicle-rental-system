@@ -15,10 +15,13 @@ public class MailService {
 
     private final JavaMailSender sender;
     private final String from;
+    private final String fromName;
 
-    public MailService(JavaMailSender sender, @Value("${spring.mail.username:}") String from) {
+    public MailService(JavaMailSender sender, @Value("${spring.mail.username:}") String from,
+                       @Value("${app.mail.from-name:Vehicle Rental}") String fromName) {
         this.sender = sender;
         this.from = from;
+        this.fromName = fromName;
     }
 
     public boolean enabled() {
@@ -29,7 +32,7 @@ public class MailService {
     public boolean sendCode(String to, String code) {
         if (!enabled()) return false;
         SimpleMailMessage m = new SimpleMailMessage();
-        m.setFrom(from);
+        m.setFrom(fromName == null || fromName.isBlank() ? from : fromName + " <" + from + ">");
         m.setTo(to);
         m.setSubject("Mã xác minh tài khoản Vehicle Rental: " + code);
         m.setText("Xin chào,\n\nMã xác minh email của bạn là: " + code
