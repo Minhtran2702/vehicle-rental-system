@@ -102,6 +102,7 @@ export default function VehicleDetail() {
             <h2 className="mb-2 text-lg font-bold text-brand-900">Vị trí nhận xe</h2>
             {loc ? (
               <>
+                {loc.address && <p className="mb-2 text-slate-700">{loc.address}</p>}
                 <iframe title="Vị trí xe" src={mapSrc} className="h-64 w-full rounded-2xl border" loading="lazy" />
                 <a href={`https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-brand-600 hover:underline">Mở bằng Google Maps</a>
               </>

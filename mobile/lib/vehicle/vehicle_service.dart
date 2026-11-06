@@ -104,7 +104,7 @@ class VehicleService {
       'vehicle': input.toJson(),
       'imageUrls': imageUrls,
       'features': features,
-      'location': location == null ? null : {'latitude': location.latitude, 'longitude': location.longitude},
+      'location': location == null ? null : {'latitude': location.latitude, 'longitude': location.longitude, 'address': location.address},
     })));
   }
 
@@ -178,7 +178,7 @@ class VehicleService {
       return _find(id)..location = loc;
     }
     return _call(() async => _detail(await ApiClient.instance.dio.put('/api/owner/vehicles/$id/location',
-        data: {'latitude': loc.latitude, 'longitude': loc.longitude})));
+        data: {'latitude': loc.latitude, 'longitude': loc.longitude, 'address': loc.address})));
   }
 
   // ---- hàm phụ ----

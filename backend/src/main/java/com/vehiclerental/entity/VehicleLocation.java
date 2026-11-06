@@ -23,6 +23,9 @@ public class VehicleLocation {
     @Column(name = "longitude", nullable = false, precision = 10, scale = 7)
     private BigDecimal longitude;
 
+    @Column(name = "address", length = 300)
+    private String address;
+
     @Column(name = "speed", nullable = false, precision = 6, scale = 2)
     private BigDecimal speed;
 
@@ -57,6 +60,9 @@ public class VehicleLocation {
 
     public BigDecimal getLongitude() { return longitude; }
     public void setLongitude(BigDecimal longitude) { this.longitude = longitude; }
+
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 
     public BigDecimal getSpeed() { return speed; }
     public void setSpeed(BigDecimal speed) { this.speed = speed; }

@@ -138,7 +138,7 @@ const fromDetail = (d: any, maintenance: MaintenanceRecord[] = []): OwnerVehicle
   description: d.description ?? '', status: d.status,
   images: (d.images ?? []).map((i: any) => ({ id: i.id, url: i.imageUrl, isPrimary: i.primaryImage })),
   features: d.features ?? [],
-  location: d.location ? { ...DEFAULT_LOC, lat: Number(d.location.latitude), lng: Number(d.location.longitude) } : { ...DEFAULT_LOC },
+  location: d.location ? { ...DEFAULT_LOC, address: d.location.address ?? '', lat: Number(d.location.latitude), lng: Number(d.location.longitude) } : { ...DEFAULT_LOC },
   maintenance,
 })
 /** Dòng trong danh sách "Xe của tôi" (VehicleSummary): chưa đủ chi tiết, chỉ đủ để hiện thẻ xe. */
@@ -174,7 +174,7 @@ export async function createVehicle(
 ): Promise<OwnerVehicle> {
   if (!USE_MOCKS) {
     const res = await api.post('/api/owner/vehicles', {
-      vehicle: toRequest(d), imageUrls: images, features, location: { latitude: location.lat, longitude: location.lng },
+      vehicle: toRequest(d), imageUrls: images, features, location: { latitude: location.lat, longitude: location.lng, address: location.address },
     })
     return fromDetail(res.data.data)
   }
@@ -238,7 +238,7 @@ export async function plateExists(plate: string, excludeId?: string): Promise<bo
 }
 
 export async function saveLocation(id: string, loc: VehicleLocation) {
-  if (!USE_MOCKS) { await api.put(`/api/owner/vehicles/${id}/location`, { latitude: loc.lat, longitude: loc.lng }); return getMyVehicle(id) }
+  if (!USE_MOCKS) { await api.put(`/api/owner/vehicles/${id}/location`, { latitude: loc.lat, longitude: loc.lng, address: loc.address }); return getMyVehicle(id) }
   await delay(); return mutate(id, (v) => { v.location = loc })
 }
 export async function addMaintenance(id: string, m: Omit<MaintenanceRecord, 'id'>) {

@@ -80,6 +80,7 @@ class CatalogDetail {
   final List<String> features;
   final double? latitude;
   final double? longitude;
+  final String? address;
   final String? ownerId;
   final String? ownerName;
 
@@ -103,6 +104,7 @@ class CatalogDetail {
     this.features = const [],
     this.latitude,
     this.longitude,
+    this.address,
     this.ownerId,
     this.ownerName,
   });
@@ -130,6 +132,7 @@ class CatalogDetail {
       features: ((j['features'] as List?) ?? []).map((e) => e as String).toList(),
       latitude: (loc?['latitude'] as num?)?.toDouble(),
       longitude: (loc?['longitude'] as num?)?.toDouble(),
+      address: loc?['address'] as String?,
       ownerId: owner?['id'] as String?,
       ownerName: owner?['name'] as String?,
     );

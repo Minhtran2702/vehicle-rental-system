@@ -12,7 +12,7 @@ public final class VehicleDtos {
 
     public record ImageDto(Long id, String imageUrl, boolean primaryImage, int displayOrder) {}
 
-    public record LocationDto(BigDecimal latitude, BigDecimal longitude, LocalDateTime lastUpdated) {}
+    public record LocationDto(BigDecimal latitude, BigDecimal longitude, String address, LocalDateTime lastUpdated) {}
 
     public record MaintenanceDto(Long id, String maintenanceType, String description, BigDecimal cost,
                                  LocalDate performedDate, LocalDate nextDueDate, LocalDateTime createdAt) {}

@@ -111,6 +111,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     final form = GlobalKey<FormState>();
     final lat = TextEditingController(text: cur?.latitude.toString() ?? '');
     final lng = TextEditingController(text: cur?.longitude.toString() ?? '');
+    final addr = TextEditingController(text: cur?.address ?? '');
     double? parse(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
     String? gps; // chữ trên nút GPS: trạng thái đang lấy / kết quả
     // Xin quyền rồi đọc toạ độ hiện tại điền vào 2 ô; trả về dòng thông báo cho nút.
@@ -151,6 +152,11 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             ),
             const SizedBox(height: 10),
             TextFormField(
+              controller: addr,
+              maxLength: 300,
+              decoration: const InputDecoration(labelText: 'Địa chỉ nhận xe (số nhà, tên đường)'),
+            ),
+            TextFormField(
               controller: lat,
               keyboardType: kb,
               decoration: const InputDecoration(labelText: 'Vĩ độ (-90 đến 90)'),
@@ -179,7 +185,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Huỷ')),
           TextButton(
             onPressed: () {
-              if (form.currentState!.validate()) Navigator.pop(ctx, VehicleLocation(parse(lat.text)!, parse(lng.text)!));
+              if (form.currentState!.validate()) Navigator.pop(ctx, VehicleLocation(parse(lat.text)!, parse(lng.text)!, addr.text.trim().isEmpty ? null : addr.text.trim()));
             },
             child: const Text('Lưu'),
           ),
@@ -267,7 +273,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
               Text(
                 v.location == null
                     ? 'Chưa đặt vị trí'
-                    : 'Vĩ độ ${v.location!.latitude.toStringAsFixed(5)}, kinh độ ${v.location!.longitude.toStringAsFixed(5)}',
+                    : ((v.location!.address ?? '').isNotEmpty
+                        ? v.location!.address!
+                        : 'Vĩ độ ${v.location!.latitude.toStringAsFixed(5)}, kinh độ ${v.location!.longitude.toStringAsFixed(5)}'),
                 style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 20),

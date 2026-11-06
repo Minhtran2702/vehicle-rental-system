@@ -315,6 +315,7 @@ public class OwnerVehicleService {
         });
         l.setLatitude(req.latitude());
         l.setLongitude(req.longitude());
+        l.setAddress(req.address() == null || req.address().isBlank() ? null : req.address().trim());
         l.setLastUpdated(LocalDateTime.now());
         locations.save(l);
     }
@@ -343,7 +344,7 @@ public class OwnerVehicleService {
                 .map(i -> new ImageDto(i.getId(), i.getImageUrl(), i.isPrimaryImage(), i.getDisplayOrder())).toList();
         List<String> feats = features.findByVehicleIdOrderByIdAsc(v.getId()).stream().map(VehicleFeature::getFeatureName).toList();
         LocationDto loc = locations.findByVehicleId(v.getId())
-                .map(l -> new LocationDto(l.getLatitude(), l.getLongitude(), l.getLastUpdated())).orElse(null);
+                .map(l -> new LocationDto(l.getLatitude(), l.getLongitude(), l.getAddress(), l.getLastUpdated())).orElse(null);
         return new VehicleDetail(v.getId(), v.getOwnerId(), v.getBrand().getId(), v.getBrand().getName(), v.getCategory().getId(),
                 v.getCategory().getName(), v.getModel(), v.getBrand().getName() + " " + v.getModel(), v.getLicensePlate(), v.getColor(),
                 v.getTransmission(), v.getFuelType(), v.getSeats(), v.getYear(), v.getMileage(), v.getPricePerDay(),

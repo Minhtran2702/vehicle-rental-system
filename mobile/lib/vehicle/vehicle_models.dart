@@ -24,10 +24,11 @@ class VehicleImage {
 class VehicleLocation {
   final double latitude;
   final double longitude;
-  const VehicleLocation(this.latitude, this.longitude);
+  final String? address; // địa chỉ chữ (số nhà, tên đường)
+  const VehicleLocation(this.latitude, this.longitude, [this.address]);
 
   factory VehicleLocation.fromJson(Map<String, dynamic> j) =>
-      VehicleLocation((j['latitude'] as num).toDouble(), (j['longitude'] as num).toDouble());
+      VehicleLocation((j['latitude'] as num).toDouble(), (j['longitude'] as num).toDouble(), j['address'] as String?);
 }
 
 /// Xe trong danh sách "Xe của tôi" (khớp VehicleSummary của Back-end).

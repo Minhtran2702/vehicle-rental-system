@@ -15,7 +15,7 @@ export interface VehicleDetail {
   color: string | null; transmission: string; fuelType: string; seats: number; year: number; mileage: number
   pricePerDay: number; securityDeposit: number; description: string | null; status: string
   rating: number; reviewCount: number; images: VehicleImage[]; features: string[]
-  location: { latitude: number; longitude: number; lastUpdated: string } | null
+  location: { latitude: number; longitude: number; address?: string | null; lastUpdated: string } | null
   owner: { id: string; name: string; avatarUrl: string | null } | null
 }
 export interface VehicleReview { id: string; customerName: string; rating: number; comment: string | null; createdAt: string }

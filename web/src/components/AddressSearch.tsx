@@ -6,7 +6,7 @@ type Place = { name: string; lat?: number; lng?: number; placeId?: string }
 
 // Ô tìm địa chỉ: gõ địa chỉ rồi Enter hoặc bấm Tìm, chọn một kết quả thì gọi onPick(lat, lng).
 // Dùng Nominatim (dịch vụ tìm địa điểm miễn phí của OpenStreetMap), ưu tiên kết quả ở Việt Nam.
-export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: number) => void }) {
+export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: number, name: string) => void }) {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const [results, setResults] = useState<Place[]>([])
@@ -22,7 +22,7 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
         if (!loc) { setMsg('Không lấy được toạ độ của địa chỉ này'); return }
         lat = loc.lat; lng = loc.lng
       }
-      if (lat !== undefined && lng !== undefined) onPick(Math.round(lat * 1e6) / 1e6, Math.round(lng * 1e6) / 1e6)
+      if (lat !== undefined && lng !== undefined) onPick(Math.round(lat * 1e6) / 1e6, Math.round(lng * 1e6) / 1e6, p.name)
     } catch {
       setMsg('Không lấy được toạ độ lúc này, hãy bấm thẳng lên bản đồ')
     }

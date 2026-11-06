@@ -103,15 +103,14 @@ export function LocationFields({ loc, set }: { loc: VehicleLocation; set: (l: Ve
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-3">
-        {USE_MOCKS && <Input label="Địa chỉ nhận xe" value={loc.address} onChange={(e) => set({ ...loc, address: e.target.value })} />}
         {USE_MOCKS && <Input label="Tỉnh / Thành phố" value={loc.city} onChange={(e) => set({ ...loc, city: e.target.value })} />}
-        <AddressSearch onPick={(lat, lng) => set({ ...loc, lat, lng })} />
+        <AddressSearch onPick={(lat, lng, name) => set({ ...loc, lat, lng, address: name })} />
+        <Input label="Địa chỉ nhận xe (số nhà, tên đường)" value={loc.address} maxLength={300} onChange={(e) => set({ ...loc, address: e.target.value })} />
         <div className="grid grid-cols-2 gap-3">
           <Input label="Vĩ độ" type="number" step="0.0001" value={loc.lat} onChange={(e) => set({ ...loc, lat: Number(e.target.value) })} />
           <Input label="Kinh độ" type="number" step="0.0001" value={loc.lng} onChange={(e) => set({ ...loc, lng: Number(e.target.value) })} />
         </div>
         {USE_MOCKS && <Textarea label="Ghi chú nhận / trả xe" value={loc.pickupNote} onChange={(e) => set({ ...loc, pickupNote: e.target.value })} />}
-        {!USE_MOCKS && <p className="text-xs text-slate-500">Hệ thống hiện lưu toạ độ (vĩ độ, kinh độ) của chỗ nhận xe.</p>}
       </div>
       <MapPicker lat={loc.lat} lng={loc.lng} onChange={(lat, lng) => set({ ...loc, lat, lng })} />
     </div>

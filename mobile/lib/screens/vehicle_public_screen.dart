@@ -244,45 +244,16 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
     );
   }
 
-  /// Bản đồ: một ô bản đồ OpenStreetMap (256x256) có ghim đúng vị trí xe, cộng toạ độ bên dưới.
+  /// Vị trí nhận xe: chỉ hiện địa chỉ chữ (số nhà, tên đường) do chủ xe nhập.
   Widget _location(CatalogDetail v) {
-    final lat = v.latitude;
-    final lng = v.longitude;
-    if (lat == null || lng == null) {
-      return const Text('Chủ xe chưa cập nhật vị trí. Bạn có thể hẹn nơi nhận xe với chủ xe khi đặt.', style: TextStyle(color: AppColors.muted));
+    final addr = v.address?.trim() ?? '';
+    if (addr.isEmpty) {
+      return const Text('Chủ xe chưa cập nhật địa chỉ. Bạn có thể hẹn nơi nhận xe với chủ xe khi đặt.', style: TextStyle(color: AppColors.muted));
     }
-    const zoom = 16;
-    final n = math.pow(2, zoom).toDouble();
-    final xf = (lng + 180) / 360 * n;
-    final latRad = lat * math.pi / 180;
-    final yf = (1 - math.log(math.tan(latRad) + 1 / math.cos(latRad)) / math.pi) / 2 * n;
-    final tx = xf.floor();
-    final ty = yf.floor();
-    final px = (xf - tx) * 256;
-    final py = (yf - ty) * 256;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Center(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: SizedBox(
-            width: 256,
-            height: 256,
-            child: Stack(children: [
-              Image.network(
-                'https://tile.openstreetmap.org/$zoom/$tx/$ty.png',
-                headers: const {'User-Agent': 'VehicleRentalSystem/1.0 (student project; trannhutminh2702@gmail.com)'},
-                width: 256,
-                height: 256,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.brandSoft, child: Center(child: Icon(Icons.map_outlined, size: 48, color: AppColors.brand))),
-              ),
-              Positioned(left: px - 14, top: py - 28, child: const Icon(Icons.location_on, size: 28, color: AppColors.danger)),
-            ]),
-          ),
-        ),
-      ),
-      const SizedBox(height: 8),
-      Text('Toạ độ: ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Icon(Icons.location_on_outlined, color: AppColors.brand),
+      const SizedBox(width: 8),
+      Expanded(child: Text(addr, style: const TextStyle(color: AppColors.ink, height: 1.4))),
     ]);
   }
 

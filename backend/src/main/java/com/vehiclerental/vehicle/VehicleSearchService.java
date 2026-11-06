@@ -82,7 +82,7 @@ public class VehicleSearchService {
                 .map(i -> new ImageDto(i.getId(), i.getImageUrl(), i.isPrimaryImage(), i.getDisplayOrder())).toList();
         List<String> feats = features.findByVehicleIdOrderByIdAsc(v.getId()).stream().map(VehicleFeature::getFeatureName).toList();
         LocationDto loc = locations.findByVehicleId(v.getId())
-                .map(l -> new LocationDto(l.getLatitude(), l.getLongitude(), l.getLastUpdated())).orElse(null);
+                .map(l -> new LocationDto(l.getLatitude(), l.getLongitude(), l.getAddress(), l.getLastUpdated())).orElse(null);
         Owner owner = users.findById(v.getOwnerId())
                 .map(u -> new Owner(u.getId(), u.getFullName(), profiles.findByUserId(u.getId()).map(p -> p.getAvatarUrl()).orElse(null)))
                 .orElse(null);
