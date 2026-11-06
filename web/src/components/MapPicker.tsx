@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { hasGoogleMaps } from '../lib/googleMaps'
 import GoogleMapPicker from './GoogleMapPicker'
+import GoongMapPicker from './GoongMapPicker'
+import { hasGoongMap } from '../lib/goong'
 
 // Bản đồ chọn vị trí: bấm lên bản đồ hoặc kéo ghim để đổi toạ độ.
 // Leaflet nạp từ CDN lúc cần dùng, nên không phải cài thêm thư viện.
@@ -84,7 +86,8 @@ function LeafletMapPicker({ lat, lng, onChange }: { lat: number; lng: number; on
   )
 }
 
-// Có VITE_GOOGLE_MAPS_KEY thì dùng Google Maps, chưa có thì dùng OpenStreetMap
+// Ưu tiên Goong (có VITE_GOONG_MAPTILES_KEY), rồi Google (VITE_GOOGLE_MAPS_KEY), chưa có key nào thì dùng OpenStreetMap
 export default function MapPicker(props: { lat: number; lng: number; onChange: (lat: number, lng: number) => void }) {
+  if (hasGoongMap) return <GoongMapPicker {...props} />
   return hasGoogleMaps ? <GoogleMapPicker {...props} /> : <LeafletMapPicker {...props} />
 }

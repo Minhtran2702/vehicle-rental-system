@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { geocodeGoogle, hasGoogleMaps } from '../lib/googleMaps'
+import { goongAutocomplete, goongPlaceLatLng, hasGoongSearch } from '../lib/goong'
 
-type Place = { name: string; lat: number; lng: number }
+type Place = { name: string; lat?: number; lng?: number; placeId?: string }
 
 // Ô tìm địa chỉ: gõ địa chỉ rồi Enter hoặc bấm Tìm, chọn một kết quả thì gọi onPick(lat, lng).
 // Dùng Nominatim (dịch vụ tìm địa điểm miễn phí của OpenStreetMap), ưu tiên kết quả ở Việt Nam.
@@ -11,10 +12,20 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
   const [results, setResults] = useState<Place[]>([])
   const [msg, setMsg] = useState('')
 
-  function choose(p: Place) {
+  async function choose(p: Place) {
     setResults([])
     setMsg('Đã chọn: ' + p.name)
-    onPick(Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6)
+    try {
+      let { lat, lng } = p
+      if ((lat === undefined || lng === undefined) && p.placeId) {
+        const loc = await goongPlaceLatLng(p.placeId) // Goong chỉ trả toạ độ khi chọn một địa chỉ cụ thể
+        if (!loc) { setMsg('Không lấy được toạ độ của địa chỉ này'); return }
+        lat = loc.lat; lng = loc.lng
+      }
+      if (lat !== undefined && lng !== undefined) onPick(Math.round(lat * 1e6) / 1e6, Math.round(lng * 1e6) / 1e6)
+    } catch {
+      setMsg('Không lấy được toạ độ lúc này, hãy bấm thẳng lên bản đồ')
+    }
   }
 
   async function search() {
@@ -23,7 +34,9 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
     setBusy(true); setMsg(''); setResults([])
     try {
       let list: Place[]
-      if (hasGoogleMaps) {
+      if (hasGoongSearch) {
+        list = (await goongAutocomplete(text)).map((g) => ({ name: g.description, placeId: g.placeId }))
+      } else if (hasGoogleMaps) {
         list = await geocodeGoogle(text)
       } else {
         const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=vn&accept-language=vi&q=${encodeURIComponent(text)}`
