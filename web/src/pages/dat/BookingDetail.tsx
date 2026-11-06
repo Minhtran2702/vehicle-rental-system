@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Booking, CancelPreview, PayMethod, Payment, bookingPayments, cancelBooking, cancelPreview, getBooking, listPayMethods, payBooking, statusLabel } from '../../api/dat'
+import { Booking, BookingAction, CancelPreview, PayMethod, Payment, bookingAction, bookingPayments, cancelBooking, cancelPreview, getBooking, listPayMethods, ownerActions, payBooking, statusLabel } from '../../api/dat'
 import { useAuth } from '../../auth/AuthContext'
 import Button from '../../components/Button'
 import Toast from '../../components/Toast'
@@ -22,6 +22,7 @@ export default function BookingDetail() {
   const [msg, setMsg] = useState('')
   const [cancelInfo, setCancelInfo] = useState<CancelPreview | null>(null)
   const [cancelling, setCancelling] = useState(false)
+  const [acting, setActing] = useState(false)
   useEffect(() => {
     if (!id) return
     getBooking(id).then(setB).catch((e) => setErr(errorMessage(e)))
@@ -40,7 +41,23 @@ export default function BookingDetail() {
     catch (e) { setErr(errorMessage(e)) } finally { setPaying(false) }
   }
 
-  const canCancel = ['PENDING', 'CONFIRMED'].includes(b.status)
+  // Khách (người đặt) được huỷ đơn; chủ xe thì thấy nút chấp nhận / từ chối / giao xe / hoàn thành
+  const isCustomer = user?.id === b.customerId
+  const canCancel = isCustomer && ['PENDING', 'CONFIRMED'].includes(b.status)
+  const actions = !isCustomer ? ownerActions[b.status] ?? [] : []
+
+  async function act(action: BookingAction) {
+    if (!id) return
+    let note: string | undefined
+    if (action === 'reject') {
+      const r = window.prompt('Lý do từ chối (không bắt buộc):')
+      if (r === null) return
+      note = r
+    }
+    setActing(true)
+    try { setB(await bookingAction(id, action, note)); setPays(await bookingPayments(id)); setMsg('Đã cập nhật đơn') }
+    catch (e) { setErr(errorMessage(e)) } finally { setActing(false) }
+  }
 
   async function openCancel() {
     if (!id) return
@@ -93,6 +110,16 @@ export default function BookingDetail() {
           </div>
         )}
       </section>
+      {actions.length > 0 && (
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-road-500 bg-white p-5 text-sm">
+          <p className="text-slate-600">{b.status === 'PENDING' ? 'Khách đang chờ bạn chấp nhận đơn này.' : 'Cập nhật trạng thái đơn.'}</p>
+          <div className="flex gap-2">
+            {actions.map((a) => (
+              <Button key={a.action} variant={a.danger ? 'danger' : 'primary'} loading={acting} onClick={() => act(a.action)}>{a.label}</Button>
+            ))}
+          </div>
+        </section>
+      )}
       {canCancel && (
         <section className="rounded-2xl border border-red-200 bg-white p-5 text-sm">
           {!cancelInfo ? (
