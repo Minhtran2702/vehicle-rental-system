@@ -12,7 +12,6 @@ import 'screens/admin_bookings_screen.dart';
 import 'screens/admin_coupons_screen.dart';
 import 'screens/admin_home_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/audit_logs_screen.dart';
 import 'screens/booking_detail_screen.dart';
 import 'screens/favorites_screen.dart';
 import 'screens/admin_stats_screen.dart';
@@ -73,7 +72,6 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(path: '/admin/users', builder: (_, __) => const AdminUsersScreen()),
       GoRoute(path: '/admin/bookings', builder: (_, __) => const AdminBookingsScreen()),
       GoRoute(path: '/admin/coupons', builder: (_, __) => const AdminCouponsScreen()),
-      GoRoute(path: '/admin/audit', builder: (_, __) => const AuditLogsScreen()),
       // --- Màn hình Admin: thêm ở đây ---
 
       StatefulShellRoute.indexedStack(

@@ -5,7 +5,6 @@ const items = [
   { to: '/admin/users', label: 'Người dùng' },
   { to: '/admin/bookings', label: 'Đơn đặt xe' },
   { to: '/admin/coupons', label: 'Coupon' },
-  { to: '/admin/audit', label: 'Nhật ký audit' },
 ]
 
 /** Khung riêng cho Admin: thanh bên trái. Thêm mục mới vào mảng items. */

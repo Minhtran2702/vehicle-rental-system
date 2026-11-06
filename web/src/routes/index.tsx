@@ -17,7 +17,6 @@ import Notifications from '../pages/dat/Notifications'
 import Home from '../pages/Home'
 import Login from '../pages/Login'
 import { Forbidden, NotFound } from '../pages/NotFound'
-import AuditLogs from '../pages/minh/AuditLogs'
 import MyVehicles from '../pages/minh/MyVehicles'
 import Profile from '../pages/minh/Profile'
 import Register from '../pages/minh/Register'
@@ -66,7 +65,6 @@ export const router = createBrowserRouter([
     children: [{ element: <AdminLayout />, children: [
       { index: true, element: <AdminDashboard /> },
       { path: 'users', element: <AdminUsers /> },
-      { path: 'audit', element: <AuditLogs /> },
       { path: 'bookings', element: <AdminBookings /> },
       { path: 'coupons', element: <AdminCoupons /> },
       // --- Trang của Admin: thêm ở đây (đường dẫn con, ví dụ { path: 'users', element: <Users /> }) ---

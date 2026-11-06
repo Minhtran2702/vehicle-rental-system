@@ -51,13 +51,6 @@ class AdminHomeScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/admin/coupons'),
           ),
-          ListTile(
-            leading: const Icon(Icons.history),
-            title: const Text('Nhật ký audit'),
-            subtitle: const Text('Các thao tác nhạy cảm trong hệ thống'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/admin/audit'),
-          ),
         ],
       ),
     );

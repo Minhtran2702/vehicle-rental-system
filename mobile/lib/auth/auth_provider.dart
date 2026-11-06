@@ -33,6 +33,8 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  static const _adminWebOnly = 'Tài khoản quản trị chỉ đăng nhập được trên web';
+
   Future<AuthUser> login(String email, String password) async {
     AuthUser u;
     if (AppConfig.useMocks) {
@@ -40,13 +42,15 @@ class AuthProvider extends ChangeNotifier {
       final found = [...mockUsers, ..._registered].where((m) => m.user.email == email && m.password == password);
       if (found.isEmpty) throw Exception('Sai email hoặc mật khẩu');
       u = found.first.user;
+      if (u.isAdmin) throw Exception(_adminWebOnly);
       await TokenStore.saveTokens('mock-access-${u.id}', 'mock-refresh-${u.id}');
     } else {
       try {
         final res = await ApiClient.instance.dio.post('/api/auth/login', data: {'email': email, 'password': password});
         final data = res.data['data'];
-        await TokenStore.saveTokens(data['accessToken'], data['refreshToken']);
         u = AuthUser.fromJson(data['user'] as Map<String, dynamic>);
+        if (u.isAdmin) throw Exception(_adminWebOnly);
+        await TokenStore.saveTokens(data['accessToken'], data['refreshToken']);
       } on DioException catch (e) {
         throw Exception(errorMessage(e));
       }
