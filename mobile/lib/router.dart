@@ -15,6 +15,8 @@ import 'screens/home_screen.dart';
 import 'screens/audit_logs_screen.dart';
 import 'screens/booking_detail_screen.dart';
 import 'screens/favorites_screen.dart';
+import 'screens/admin_stats_screen.dart';
+import 'screens/admin_users_screen.dart';
 import 'screens/booking_new_screen.dart';
 import 'screens/bookings_screen.dart';
 import 'screens/login_screen.dart';
@@ -67,6 +69,8 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(path: '/me/vehicles/:id/maintenance', builder: (_, s) => MaintenanceScreen(vehicleId: s.pathParameters['id']!)),
 
       GoRoute(path: '/admin', builder: (_, __) => const AdminHomeScreen()),
+      GoRoute(path: '/admin/stats', builder: (_, __) => const AdminStatsScreen()),
+      GoRoute(path: '/admin/users', builder: (_, __) => const AdminUsersScreen()),
       GoRoute(path: '/admin/bookings', builder: (_, __) => const AdminBookingsScreen()),
       GoRoute(path: '/admin/coupons', builder: (_, __) => const AdminCouponsScreen()),
       GoRoute(path: '/admin/audit', builder: (_, __) => const AuditLogsScreen()),

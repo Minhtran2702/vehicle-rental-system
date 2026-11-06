@@ -6,6 +6,8 @@ import BookingDetail from '../pages/dat/BookingDetail'
 import VehicleDetail from '../pages/hien/VehicleDetail'
 import Vehicles from '../pages/hien/Vehicles'
 import Favorites from '../pages/hien/Favorites'
+import AdminDashboard from '../pages/hien/AdminDashboard'
+import AdminUsers from '../pages/hien/AdminUsers'
 import BookingReceipt from '../pages/dat/BookingReceipt'
 import BookingNew from '../pages/dat/BookingNew'
 import AdminBookings from '../pages/dat/AdminBookings'
@@ -62,8 +64,8 @@ export const router = createBrowserRouter([
     path: '/admin',
     element: <RequireAuth roles={['ADMIN']} />,
     children: [{ element: <AdminLayout />, children: [
-      // Tạm: chưa có trang Thống kê (CV63 của Hiển). Khi có thì thay dòng index này bằng <Dashboard />
-      { index: true, element: <Navigate to="/admin/bookings" replace /> },
+      { index: true, element: <AdminDashboard /> },
+      { path: 'users', element: <AdminUsers /> },
       { path: 'audit', element: <AuditLogs /> },
       { path: 'bookings', element: <AdminBookings /> },
       { path: 'coupons', element: <AdminCoupons /> },

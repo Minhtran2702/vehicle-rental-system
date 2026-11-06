@@ -23,8 +23,20 @@ class AdminHomeScreen extends StatelessWidget {
       ),
       body: ListView(
         children: [
-          const ListTile(leading: Icon(Icons.bar_chart), title: Text('Thống kê'), subtitle: Text('Đang phát triển')),
-          const ListTile(leading: Icon(Icons.people), title: Text('Người dùng'), subtitle: Text('Đang phát triển')),
+          ListTile(
+            leading: const Icon(Icons.bar_chart),
+            title: const Text('Thống kê'),
+            subtitle: const Text('Người dùng, xe, đơn, doanh thu'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/admin/stats'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.people),
+            title: const Text('Người dùng'),
+            subtitle: const Text('Tìm kiếm, khoá / mở khoá tài khoản'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/admin/users'),
+          ),
           const ListTile(leading: Icon(Icons.directions_car), title: Text('Xe'), subtitle: Text('Đang phát triển')),
           ListTile(
             leading: const Icon(Icons.receipt_long),
