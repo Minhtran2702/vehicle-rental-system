@@ -1,6 +1,6 @@
 import { ChangeEvent, FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { register } from '../../api/minh'
+import { register, sendEmailCode, verifyEmailCode } from '../../api/minh'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
@@ -14,6 +14,8 @@ export default function Register() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [step, setStep] = useState<0 | 1>(0) // 0 = nhập thông tin, 1 = nhập mã gửi về email
+  const [code, setCode] = useState('')
   const set = (k: keyof typeof f) => (e: ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value })
 
   function validate() {
@@ -28,12 +30,25 @@ export default function Register() {
     return Object.keys(e).length === 0
   }
 
+  // Bước 1: kiểm tra form rồi gửi mã về email
   async function submit(ev: FormEvent) {
     ev.preventDefault(); setServerError('')
+    if (step === 1) return verifyAndRegister()
     if (!validate()) return
     setLoading(true)
     try {
-      await register({ fullName: f.fullName, email: f.email, phone: f.phone, password: f.password })
+      await sendEmailCode(f.email.trim())
+      setStep(1)
+    } catch (err) { setServerError(errorMessage(err)) } finally { setLoading(false) }
+  }
+
+  // Bước 2: mã đúng thì mới tạo tài khoản
+  async function verifyAndRegister() {
+    if (!/^\d{6}$/.test(code.trim())) { setServerError('Nhập mã gồm 6 số'); return }
+    setLoading(true)
+    try {
+      const proof = await verifyEmailCode(f.email.trim(), code.trim())
+      await register({ fullName: f.fullName, email: f.email, phone: f.phone, password: f.password, otpProof: proof })
       navigate('/login', { state: { registered: true } })
     } catch (err) { setServerError(errorMessage(err)) } finally { setLoading(false) }
   }
@@ -43,13 +58,23 @@ export default function Register() {
       <img src="/logo.png" alt="Car Rental" className="mx-auto h-20 w-auto" />
       <h1 className="text-center text-xl font-semibold">Tạo tài khoản</h1>
       <p className="text-sm text-slate-500">Một tài khoản dùng được cả để thuê xe và đăng xe cho thuê.</p>
+      {step === 0 ? (
+        <>
       <Input label="Họ và tên" value={f.fullName} onChange={set('fullName')} error={errors.fullName} />
       <Input label="Email" type="email" value={f.email} onChange={set('email')} error={errors.email} />
       <Input label="Số điện thoại" value={f.phone} onChange={set('phone')} error={errors.phone} />
       <Input label="Mật khẩu" type="password" value={f.password} onChange={set('password')} error={errors.password} />
       <Input label="Nhập lại mật khẩu" type="password" value={f.confirm} onChange={set('confirm')} error={errors.confirm} />
+        </>
+      ) : (
+        <>
+          <p className="text-sm text-slate-600">Mã xác minh đã gửi tới <b>{f.email}</b>. Mã có hiệu lực 5 phút.</p>
+          <Input label="Mã xác minh (6 số)" value={code} onChange={(e) => setCode(e.target.value)} />
+          <button type="button" className="text-sm text-brand-600" onClick={() => { setStep(0); setCode(''); setServerError('') }}>Quay lại sửa thông tin</button>
+        </>
+      )}
       {serverError && <p className="text-sm text-red-600">{serverError}</p>}
-      <Button type="submit" loading={loading} className="w-full">Đăng ký</Button>
+      <Button type="submit" loading={loading} className="w-full">{step === 0 ? 'Gửi mã xác minh' : 'Xác nhận và đăng ký'}</Button>
       <p className="text-center text-sm text-slate-500">Đã có tài khoản? <Link to="/login" className="text-brand-600">Đăng nhập</Link></p>
     </form>
   )

@@ -3,11 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../auth/auth_provider.dart';
-import '../auth/phone_otp.dart';
+import '../auth/email_otp.dart';
 import '../core/api_client.dart';
 import '../core/theme.dart';
 
-/// Đăng ký 2 bước: (1) nhập thông tin → (2) nhập mã OTP gửi về số điện thoại.
+/// Đăng ký 2 bước: (1) nhập thông tin → (2) nhập mã xác minh gửi về email.
 /// Định dạng email: có tên miền và đuôi phổ biến (khớp với Back-end).
 final _emailRe = RegExp(
   r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|edu|gov|info|biz|io|co|me|dev|app|xyz|vn|us|uk|jp|kr|cn|fr|de|au|ca|sg|th|tw|hk|in|ru)$',
@@ -57,7 +57,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         phone: _phone.text.trim(),
       );
       if (!mounted) return;
-      await PhoneOtp.send(_phone.text.trim());
+      await EmailOtp.send(_email.text.trim());
       if (!mounted) return;
       setState(() => _step = 1);
     } catch (e) {
@@ -78,16 +78,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_otpForm.currentState!.validate()) return;
     setState(() { _loading = true; _error = null; });
     try {
-      final ok = await PhoneOtp.verify(_otp.text.trim());
-      if (!ok) throw Exception('Mã OTP không đúng');
+      final ok = await EmailOtp.verify(_otp.text.trim());
+      if (!ok) throw Exception('Mã xác minh không đúng');
       if (!mounted) return;
       await context.read<AuthProvider>().register(
         fullName: _name.text.trim(),
         email: _email.text.trim(),
         phone: _phone.text.trim(),
         password: _password.text,
-        phoneIdToken: PhoneOtp.idToken,
-        otpProof: PhoneOtp.otpProof,
+        otpProof: EmailOtp.otpProof,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đăng ký thành công, hãy đăng nhập')));
@@ -183,9 +182,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       key: _otpForm,
       child: Column(
         children: [
-          const Icon(Icons.sms_outlined, size: 56, color: AppColors.brand),
+          const Icon(Icons.mark_email_read_outlined, size: 56, color: AppColors.brand),
           const SizedBox(height: 12),
-          Text('Mã xác thực đã gửi tới ${_phone.text.trim()}', textAlign: TextAlign.center),
+          Text('Mã xác minh đã gửi tới email ${_email.text.trim()}', textAlign: TextAlign.center),
           const SizedBox(height: 4),
           const Text('Demo: nhập 123456', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 16),

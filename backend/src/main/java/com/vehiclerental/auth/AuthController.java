@@ -42,17 +42,17 @@ public class AuthController {
         return ApiResponse.ok("Có thể đăng ký", null);
     }
 
-    /** Gửi mã OTP về số điện thoại. Body: {"phone":"0909123456"} */
+    /** Gửi mã xác minh về email. Body: {"email":"a@gmail.com"} */
     @PostMapping("/otp/send")
     public ApiResponse<Void> otpSend(@RequestBody java.util.Map<String, String> body) {
-        otp.send(body.get("phone"));
-        return ApiResponse.ok("Đã gửi mã OTP", null);
+        otp.send(body.get("email"));
+        return ApiResponse.ok("Đã gửi mã xác minh về email", null);
     }
 
-    /** Kiểm tra mã. Đúng thì trả về proof để gửi kèm lúc đăng ký. Body: {"phone":"...","code":"123456"} */
+    /** Kiểm tra mã. Đúng thì trả về proof để gửi kèm lúc đăng ký. Body: {"email":"...","code":"123456"} */
     @PostMapping("/otp/verify")
     public ApiResponse<java.util.Map<String, String>> otpVerify(@RequestBody java.util.Map<String, String> body) {
-        return ApiResponse.ok("Xác minh thành công", java.util.Map.of("proof", otp.verify(body.get("phone"), body.get("code"))));
+        return ApiResponse.ok("Xác minh thành công", java.util.Map.of("proof", otp.verify(body.get("email"), body.get("code"))));
     }
 
     @PostMapping("/login")

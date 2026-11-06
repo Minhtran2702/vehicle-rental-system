@@ -23,7 +23,24 @@ let pending: PendingReview[] = clone(seedPending)
 let myReviews: MyReview[] = clone(seedMyReviews)
 
 // ---------- Đăng ký ----------
-export async function register(data: { fullName: string; email: string; phone: string; password: string }) {
+// Gửi mã xác minh về email (mock: mã đúng luôn là 123456)
+export async function sendEmailCode(email: string) {
+  if (!USE_MOCKS) { await api.post('/api/auth/otp/send', { email }); return }
+  await delay()
+}
+
+// Kiểm tra mã, đúng thì trả về proof để gửi kèm lúc đăng ký
+export async function verifyEmailCode(email: string, code: string): Promise<string> {
+  if (!USE_MOCKS) {
+    const res = await api.post('/api/auth/otp/verify', { email, code })
+    return res.data.data.proof as string
+  }
+  await delay()
+  if (code !== '123456') throw new Error('Mã xác minh không đúng')
+  return 'mock-proof'
+}
+
+export async function register(data: { fullName: string; email: string; phone: string; password: string; otpProof?: string }) {
   if (!USE_MOCKS) {
     await api.post('/api/auth/register', data)
     return
