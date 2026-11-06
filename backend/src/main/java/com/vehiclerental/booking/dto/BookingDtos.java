@@ -68,6 +68,7 @@ public final class BookingDtos {
             String imageUrl,
             UUID customerId,
             String customerName,
+            String ownerName,
             LocalDateTime pickupDatetime,
             LocalDateTime returnDatetime,
             String pickupLocation,

@@ -12,7 +12,7 @@ export interface Availability { available: boolean; reason: string | null; busy:
 export interface BookingHistory { status: string; note: string | null; at: string }
 export interface Booking {
   id: string; vehicleId: string; vehicleName: string; imageUrl: string | null
-  customerId: string; customerName: string | null
+  customerId: string; customerName: string | null; ownerName: string | null
   pickupDatetime: string; returnDatetime: string; pickupLocation: string; returnLocation: string
   totalDays: number; subtotal: number; discount: number; tax: number; totalAmount: number; securityDeposit: number | null
   couponCode: string | null; status: string; createdAt: string; history: BookingHistory[]
@@ -108,9 +108,10 @@ export async function getReceipt(id: string): Promise<Receipt> {
 
 // ---- CV74: admin quản lý đơn và coupon ----
 export interface PageData<T> { items: T[]; page: number; size: number; totalItems: number; totalPages: number }
-export async function adminBookings(status: string, page: number): Promise<PageData<Booking>> {
+export async function adminBookings(status: string, page: number, q = ''): Promise<PageData<Booking>> {
   const params: Record<string, string | number> = { page, size: 20 }
   if (status) params.status = status
+  if (q.trim()) params.q = q.trim()
   return (await api.get<ApiResponse<PageData<Booking>>>('/api/admin/bookings', { params })).data.data
 }
 export interface Coupon {

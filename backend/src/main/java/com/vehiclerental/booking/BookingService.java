@@ -304,10 +304,11 @@ public class BookingService {
 
     /** Admin: danh sách mọi đơn, lọc theo trạng thái, mới nhất trước. */
     @Transactional(readOnly = true)
-    public com.vehiclerental.common.PageResponse<BookingDto> adminList(String status, int page, int size) {
+    public com.vehiclerental.common.PageResponse<BookingDto> adminList(String status, String q, int page, int size) {
         var pageable = org.springframework.data.domain.PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
                 org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
-        var result = status == null || status.isBlank() ? bookings.findAll(pageable) : bookings.findByStatus(status.trim().toUpperCase(), pageable);
+        var result = bookings.adminSearch(status == null ? "" : status.trim().toUpperCase(),
+                "%" + (q == null ? "" : q.trim().toLowerCase()) + "%", pageable);
         return com.vehiclerental.common.PageResponse.of(result.map(b -> toDto(b, vehicles.findById(b.getVehicleId()).orElse(null), null, false)));
     }
 
@@ -409,10 +410,11 @@ public class BookingService {
     private BookingDto toDto(Booking b, Vehicle v, String couponCode, boolean withHistory) {
         String image = v == null ? null : primaryImage(v);
         String customerName = users.findById(b.getCustomerId()).map(u -> u.getFullName()).orElse(null);
+        String ownerName = v == null || v.getOwnerId() == null ? null : users.findById(v.getOwnerId()).map(u -> u.getFullName()).orElse(null);
         List<StatusHistoryDto> hist = withHistory
                 ? history.findByBookingIdOrderByCreatedAtAsc(b.getId()).stream().map(h -> new StatusHistoryDto(h.getStatus(), h.getNote(), h.getCreatedAt())).toList()
                 : List.of();
-        return new BookingDto(b.getId(), b.getVehicleId(), v == null ? "(xe đã xoá)" : vehicleName(v), image, b.getCustomerId(), customerName,
+        return new BookingDto(b.getId(), b.getVehicleId(), v == null ? "(xe đã xoá)" : vehicleName(v), image, b.getCustomerId(), customerName, ownerName,
                 b.getPickupDatetime(), b.getReturnDatetime(), b.getPickupLocation(), b.getReturnLocation(), b.getTotalDays(),
                 b.getSubtotal(), b.getDiscount(), b.getTax(), b.getTotalAmount(), v == null ? null : v.getSecurityDeposit(),
                 couponCode, b.getStatus(), b.getCreatedAt(), hist);

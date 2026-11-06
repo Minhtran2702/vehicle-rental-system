@@ -28,8 +28,9 @@ public class AdminBookingController {
 
     @GetMapping
     public ApiResponse<PageResponse<BookingDto>> list(@RequestParam(required = false) String status,
+                                                      @RequestParam(required = false) String q,
                                                       @RequestParam(defaultValue = "0") int page,
                                                       @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.ok(service.adminList(status, page, size));
+        return ApiResponse.ok(service.adminList(status, q, page, size));
     }
 }

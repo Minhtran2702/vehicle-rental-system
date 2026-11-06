@@ -3,13 +3,12 @@ import 'package:go_router/go_router.dart';
 
 import '../booking/admin_booking_service.dart';
 import '../booking/booking_models.dart';
-import '../booking/booking_service.dart';
 import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/status_badge.dart';
 
-/// Admin: xem mọi đơn đặt xe, lọc theo trạng thái, đổi trạng thái hoặc huỷ + hoàn tiền.
+/// Admin: chỉ xem đơn đặt xe, lọc trạng thái, tìm theo tên khách / tên xe.
 class AdminBookingsScreen extends StatefulWidget {
   const AdminBookingsScreen({super.key});
 
@@ -19,16 +18,12 @@ class AdminBookingsScreen extends StatefulWidget {
 
 class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
   static const _filters = ['', 'PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED'];
-  static const _actions = <String, List<(String, String)>>{
-    'PENDING': [('confirm', 'Chấp nhận'), ('reject', 'Từ chối')],
-    'CONFIRMED': [('start', 'Giao xe')],
-    'IN_PROGRESS': [('complete', 'Hoàn thành')],
-  };
 
   String _status = '';
   List<Booking>? _items;
   String? _error;
-  String? _busyId;
+  final _search = TextEditingController();
+  String _q = '';
 
   @override
   void initState() {
@@ -38,53 +33,11 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
 
   Future<void> _load() async {
     try {
-      final items = await AdminBookingService.bookings(_status);
+      final items = await AdminBookingService.bookings(_status, _q);
       if (!mounted) return;
       setState(() { _items = items; _error = null; });
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(e));
-    }
-  }
-
-  void _toast(String m) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
-
-  Future<void> _act(Booking b, String action) async {
-    setState(() => _busyId = b.id);
-    try {
-      await BookingService.ownerAction(b.id, action);
-      _toast('Đã cập nhật đơn');
-      await _load();
-    } catch (e) {
-      _toast(errorMessage(e));
-    } finally {
-      if (mounted) setState(() => _busyId = null);
-    }
-  }
-
-  Future<void> _cancel(Booking b) async {
-    try {
-      final p = await BookingService.cancelPreview(b.id);
-      if (!mounted) return;
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (_) => AlertDialog(
-          title: const Text('Huỷ đơn và hoàn tiền?'),
-          content: Text(p.paid ? 'Đơn đã thanh toán. Số tiền hoàn lại: ${vnd(p.refundAmount)}.' : 'Đơn chưa thanh toán, không phát sinh hoàn tiền.'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Không huỷ')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Huỷ đơn', style: TextStyle(color: AppColors.danger))),
-          ],
-        ),
-      );
-      if (ok != true) return;
-      setState(() => _busyId = b.id);
-      await BookingService.cancel(b.id);
-      _toast('Đã huỷ đơn');
-      await _load();
-    } catch (e) {
-      _toast(errorMessage(e));
-    } finally {
-      if (mounted) setState(() => _busyId = null);
     }
   }
 
@@ -93,6 +46,15 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Đơn đặt xe')),
       body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: TextField(
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            decoration: const InputDecoration(hintText: 'Tìm theo tên khách hoặc tên xe', prefixIcon: Icon(Icons.search), isDense: true),
+            onSubmitted: (v) { setState(() { _q = v; _items = null; }); _load(); },
+          ),
+        ),
         SizedBox(
           height: 52,
           child: ListView(
@@ -135,8 +97,6 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (_, i) {
           final b = _items![i];
-          final acts = _actions[b.status] ?? const [];
-          final canCancel = b.status == 'PENDING' || b.status == 'CONFIRMED';
           return Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
@@ -146,21 +106,11 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
                 StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
               ]),
               const SizedBox(height: 4),
-              Text('Khách: ${b.customerName ?? ''}', style: const TextStyle(fontSize: 13)),
+              Text('Khách: ${b.customerName ?? '—'}', style: const TextStyle(fontSize: 13)),
+              Text('Chủ xe: ${b.ownerName ?? '—'}', style: const TextStyle(fontSize: 13)),
               Text('${fmtTime(b.pickupDatetime)} → ${fmtTime(b.returnDatetime)}', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
               Text(vnd(b.totalAmount), style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              Wrap(spacing: 8, children: [
-                TextButton(onPressed: () => context.push('/me/bookings/${b.id}'), child: const Text('Chi tiết')),
-                for (final a in acts)
-                  OutlinedButton(onPressed: _busyId == b.id ? null : () => _act(b, a.$1), child: Text(a.$2)),
-                if (canCancel)
-                  OutlinedButton(
-                    onPressed: _busyId == b.id ? null : () => _cancel(b),
-                    style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                    child: const Text('Huỷ + hoàn tiền'),
-                  ),
-              ]),
+              Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => context.push('/me/bookings/${b.id}'), child: const Text('Chi tiết'))),
             ]),
           );
         },

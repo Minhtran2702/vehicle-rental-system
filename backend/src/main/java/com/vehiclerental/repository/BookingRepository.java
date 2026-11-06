@@ -15,6 +15,13 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     org.springframework.data.domain.Page<Booking> findByStatus(String status, org.springframework.data.domain.Pageable pageable);
 
+    /** Admin: lọc theo trạng thái ('' = tất cả) và tìm theo tên khách hoặc tên xe. q đã là dạng %từ khoá% viết thường. */
+    @Query("select b from Booking b where (:status = '' or b.status = :status) and ("
+            + "exists (select 1 from User u where u.id = b.customerId and lower(u.fullName) like :q) "
+            + "or exists (select 1 from Vehicle v where v.id = b.vehicleId and (lower(v.model) like :q or lower(v.brand.name) like :q "
+            + "or lower(concat(v.brand.name, ' ', v.model)) like :q)))")
+    org.springframework.data.domain.Page<Booking> adminSearch(@Param("status") String status, @Param("q") String q, org.springframework.data.domain.Pageable pageable);
+
     List<Booking> findByCustomerIdAndStatusOrderByReturnDatetimeDesc(UUID customerId, String status);
 
     /** Đơn đang trong trạng thái `status` mà giờ trả xe đã tới (dùng để tự hoàn thành đơn). */

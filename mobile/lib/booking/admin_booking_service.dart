@@ -33,9 +33,10 @@ class AdminCoupon {
 class AdminBookingService {
   static final _dio = ApiClient.instance.dio;
 
-  static Future<List<Booking>> bookings(String status) async {
+  static Future<List<Booking>> bookings(String status, [String q = '']) async {
     final res = await _dio.get('/api/admin/bookings', queryParameters: {
       if (status.isNotEmpty) 'status': status,
+      if (q.trim().isNotEmpty) 'q': q.trim(),
       'page': 0,
       'size': 50,
     });
