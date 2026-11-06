@@ -34,7 +34,7 @@ app:
     mode: ${SMS_MODE:emulator}     # emulator: gửi OTP thành tin nhắn vào máy ảo Android (qua adb); log: chỉ in mã ra console của Back-end
     adb-path: ${ADB_PATH:adb}      # đường dẫn adb.exe nếu chưa có trong PATH
   firebase:
-    project-id: ${FIREBASE_PROJECT_ID:}         # id project Firebase; để trống = chưa bật OTP thật
+    project-id: ${FIREBASE_PROJECT_ID:vehicle-rental-6b223}       # id project Firebase; để trống = chưa bật OTP thật
     dev-mode: ${FIREBASE_DEV_MODE:false}        # true: nhận token dạng "dev:+84909123456" để test Postman, KHÔNG dùng khi triển khai
   cors:
     allowed-origins: http://localhost:5173,http://localhost:3000
