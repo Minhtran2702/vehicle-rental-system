@@ -112,11 +112,13 @@ public class VehicleSearchService {
                 // tach tu khoa theo khoang trang; moi tu phai khop it nhat 1 cot (hang/dong/loai/mo ta)
                 for (String word : f.q().trim().toLowerCase().split("\\s+")) {
                     String like = "%" + word + "%";
-                    ps.add(cb.or(
-                            cb.like(cb.lower(root.get("brand").get("name")), like),
-                            cb.like(cb.lower(root.get("model")), like),
-                            cb.like(cb.lower(root.get("category").get("name")), like),
-                            cb.like(cb.lower(cb.coalesce(root.<String>get("description"), "")), like)));
+                    List<Predicate> any = new ArrayList<>();
+                    any.add(cb.like(cb.lower(root.get("brand").get("name")), like));
+                    any.add(cb.like(cb.lower(root.get("model")), like));
+                    any.add(cb.like(cb.lower(root.get("category").get("name")), like));
+                    // tu qua ngan (vd "y") khong tim trong mo ta de tranh ra nhieu xe khong lien quan
+                    if (word.length() >= 3) any.add(cb.like(cb.lower(cb.coalesce(root.<String>get("description"), "")), like));
+                    ps.add(cb.or(any.toArray(new Predicate[0])));
                 }
             }
             if (f.brandId() != null) ps.add(cb.equal(root.get("brand").get("id"), f.brandId()));

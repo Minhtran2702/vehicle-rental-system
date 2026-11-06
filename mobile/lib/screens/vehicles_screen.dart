@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -36,6 +38,8 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   bool _loading = false;
   bool _firstLoad = true;
   String? _error;
+  Timer? _debounce; // chờ người dùng ngừng gõ rồi mới tìm
+  int _reqId = 0; // bỏ kết quả của lần tìm cũ nếu đã có lần tìm mới hơn
 
   @override
   void initState() {
@@ -48,6 +52,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _q.dispose();
     _scroll.dispose();
     super.dispose();
@@ -55,13 +60,14 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
 
   /// Tìm lại từ trang đầu (đổi từ khoá, bộ lọc, cách sắp xếp, kéo để làm mới).
   Future<void> _reload() async {
+    final id = ++_reqId;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final p = await CatalogService.search(_f, page: 0, size: _pageSize);
-      if (!mounted) return;
+      if (!mounted || id != _reqId) return;
       setState(() {
         _items
           ..clear()
@@ -72,9 +78,9 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
         _firstLoad = false;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+      if (mounted && id == _reqId) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && id == _reqId) setState(() => _loading = false);
     }
   }
 
@@ -127,7 +133,15 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                   child: TextField(
                     controller: _q,
                     textInputAction: TextInputAction.search,
-                    onSubmitted: (v) => _apply(_f.copyWith(q: v)),
+                    onSubmitted: (v) {
+                      _debounce?.cancel();
+                      _apply(_f.copyWith(q: v.trim()));
+                    },
+                    onChanged: (v) {
+                      setState(() {}); // cập nhật nút xoá (X)
+                      _debounce?.cancel();
+                      _debounce = Timer(const Duration(milliseconds: 350), () => _apply(_f.copyWith(q: v.trim())));
+                    },
                     decoration: InputDecoration(
                       hintText: 'Hãng, mẫu xe, loại xe…',
                       prefixIcon: const Icon(Icons.search),
