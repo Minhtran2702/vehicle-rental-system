@@ -9,4 +9,11 @@ class AppConfig {
   /// true = dùng dữ liệu giả (không cần Back-end); false = gọi API thật.
   static const bool useMocks =
       bool.fromEnvironment('USE_MOCKS', defaultValue: true);
+
+  /// Ảnh tải lên server được lưu dạng "/uploads/xxx.jpg"; ghép thêm địa chỉ server để app hiển thị được.
+  /// Link đầy đủ (https://...) thì giữ nguyên.
+  static String fullUrl(String? u) {
+    if (u == null || u.isEmpty) return '';
+    return u.startsWith('/') ? '$apiUrl$u' : u;
+  }
 }

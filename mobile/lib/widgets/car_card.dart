@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/config.dart';
+
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../vehicle/catalog_models.dart';
@@ -31,7 +33,7 @@ class CarCard extends StatelessWidget {
                     child: v.imageUrl == null
                         ? const Center(child: Icon(Icons.directions_car, size: 48, color: AppColors.brand))
                         : Image.network(
-                            v.imageUrl!,
+                            AppConfig.fullUrl(v.imageUrl!),
                             width: double.infinity,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) =>

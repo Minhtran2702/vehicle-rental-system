@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+
+import '../core/config.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/api_client.dart';
 import '../core/models.dart';
+import '../core/upload_service.dart';
 import '../core/theme.dart';
 import '../vehicle/vehicle_models.dart';
 import '../vehicle/vehicle_service.dart';
@@ -196,12 +199,13 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
 
   // ---- các thao tác ----
   Future<void> _addImage() async {
-    final url = await _askText('Thêm ảnh', 'Đường dẫn ảnh (https://...)', (s) {
-      if (!s.startsWith('http://') && !s.startsWith('https://')) return 'Đường dẫn phải bắt đầu bằng http hoặc https';
-      return s.length > 500 ? 'Tối đa 500 ký tự' : null;
-    });
-    if (url == null) return;
-    _run(() => VehicleService.addImage(widget.vehicleId, url), 'Đã thêm ảnh');
+    try {
+      final url = await UploadService.pickAndUpload();
+      if (url == null) return; // không chọn ảnh
+      _run(() => VehicleService.addImage(widget.vehicleId, url), 'Đã thêm ảnh');
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
+    }
   }
 
   Future<void> _removeImage(VehicleImage img) async {
@@ -369,7 +373,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 fit: StackFit.expand,
                 children: [
                   Image.network(
-                    img.imageUrl,
+                    AppConfig.fullUrl(img.imageUrl),
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(color: AppColors.brandSoft, child: const Icon(Icons.broken_image, color: AppColors.muted)),
                   ),

@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../auth/auth_provider.dart';
 import '../core/api_client.dart';
+import '../core/config.dart';
 import '../core/theme.dart';
+import '../core/upload_service.dart';
 import '../user/profile_models.dart';
 import '../user/profile_service.dart';
 
@@ -85,6 +87,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (d != null) setState(() => _dob.text = d.toIso8601String().substring(0, 10));
   }
 
+  /// Chọn ảnh từ thư viện, tải lên server rồi lưu luôn làm ảnh đại diện.
+  Future<void> _changeAvatar() async {
+    try {
+      final url = await UploadService.pickAndUpload();
+      if (url == null) return;
+      final p = _profile!;
+      final updated = await ProfileService.updateProfile(Profile(
+        id: p.id, email: p.email, fullName: p.fullName, phone: p.phone, avatarUrl: url, dateOfBirth: p.dateOfBirth,
+        gender: p.gender, bio: p.bio, idCardNumber: p.idCardNumber, driverLicenseNumber: p.driverLicenseNumber,
+      ));
+      if (!mounted) return;
+      setState(() => _profile = updated);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã đổi ảnh đại diện')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
+    }
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     setState(() { _saving = true; _error = null; });
@@ -140,8 +160,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          const Center(
-            child: CircleAvatar(radius: 40, backgroundColor: AppColors.brandSoft, child: Icon(Icons.person, size: 44, color: AppColors.brand)),
+          Center(
+            child: GestureDetector(
+              onTap: _saving ? null : _changeAvatar,
+              child: Stack(children: [
+                CircleAvatar(
+                  radius: 44,
+                  backgroundColor: AppColors.brandSoft,
+                  backgroundImage: (_profile!.avatarUrl ?? '').isEmpty ? null : NetworkImage(AppConfig.fullUrl(_profile!.avatarUrl)),
+                  child: (_profile!.avatarUrl ?? '').isEmpty ? const Icon(Icons.person, size: 48, color: AppColors.brand) : null,
+                ),
+                const Positioned(
+                  right: 0, bottom: 0,
+                  child: CircleAvatar(radius: 14, backgroundColor: AppColors.brand, child: Icon(Icons.camera_alt, size: 16, color: Colors.white)),
+                ),
+              ]),
+            ),
           ),
           const SizedBox(height: 20),
           TextFormField(

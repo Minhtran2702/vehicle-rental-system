@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../core/config.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/api_client.dart';
@@ -110,7 +112,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
               child: v.coverImageUrl == null
                   ? Container(color: AppColors.brandSoft, child: const Icon(Icons.directions_car, size: 40, color: AppColors.brand))
                   : Image.network(
-                v.coverImageUrl!,
+                AppConfig.fullUrl(v.coverImageUrl!),
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(color: AppColors.brandSoft, child: const Icon(Icons.broken_image, color: AppColors.muted)),
               ),

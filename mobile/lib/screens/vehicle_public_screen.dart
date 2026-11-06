@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../core/config.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -205,7 +207,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
           itemBuilder: (_, i) => ColoredBox(
             color: AppColors.brandSoft,
             child: Image.network(
-              v.images[i],
+              AppConfig.fullUrl(v.images[i]),
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => const Center(child: Icon(Icons.directions_car, size: 64, color: AppColors.brand)),
             ),

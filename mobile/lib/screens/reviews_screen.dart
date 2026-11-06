@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../core/config.dart';
+
 import '../core/api_client.dart';
 import '../core/theme.dart';
 import '../review/review_models.dart';
@@ -112,7 +114,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.network(
-                  p.imageUrl,
+                  AppConfig.fullUrl(p.imageUrl),
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Container(color: AppColors.brandSoft, child: const Icon(Icons.broken_image, color: AppColors.muted)),
                 ),
