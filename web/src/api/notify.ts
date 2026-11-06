@@ -20,14 +20,3 @@ export async function markAllRead(): Promise<void> {
 export async function deleteReadNotifications(): Promise<number> {
   return (await api.delete<ApiResponse<{ deleted: number }>>('/api/notifications/read')).data.data.deleted
 }
-
-/** Mã các đơn đang có thông báo mới (chưa đọc). Dùng để hiện số và làm nổi bật đơn. */
-export async function unreadBookingRefs(): Promise<string[]> {
-  const r = await listNotifications(0, 50)
-  return r.items.filter((n) => !n.read && n.refId && (n.type === 'BOOKING' || n.type === 'PAYMENT')).map((n) => n.refId as string)
-}
-/** Mở một đơn thì coi như đã xem hết thông báo của đơn đó. */
-export async function markBookingRead(bookingId: string): Promise<void> {
-  const r = await listNotifications(0, 50)
-  await Promise.all(r.items.filter((n) => !n.read && n.refId === bookingId).map((n) => markRead(n.id)))
-}

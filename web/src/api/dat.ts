@@ -120,7 +120,6 @@ export interface Coupon {
 }
 export type CouponInput = Omit<Coupon, 'id' | 'usedCount' | 'active'>
 export async function adminCoupons(): Promise<Coupon[]> { return (await api.get<ApiResponse<Coupon[]>>('/api/admin/coupons')).data.data }
-export async function availableCoupons(): Promise<Coupon[]> { return (await api.get<ApiResponse<Coupon[]>>('/api/coupons/available')).data.data }
 export async function createCoupon(d: CouponInput): Promise<Coupon> { return (await api.post<ApiResponse<Coupon>>('/api/admin/coupons', d)).data.data }
 export async function updateCoupon(id: number, d: CouponInput): Promise<Coupon> { return (await api.put<ApiResponse<Coupon>>(`/api/admin/coupons/${id}`, d)).data.data }
 export async function setCouponActive(id: number, active: boolean): Promise<Coupon> {

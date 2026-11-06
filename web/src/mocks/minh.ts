@@ -1,4 +1,4 @@
-import type { Address, AuditLog, MyReview, PendingReview, Profile, SeedVehicle } from '../types/minh'
+import type { Address, MyReview, PendingReview, Profile, SeedVehicle } from '../types/minh'
 
 const img = (n: number) => `https://picsum.photos/seed/own${n}/640/400`
 
@@ -69,13 +69,4 @@ export const seedPending: PendingReview[] = [
 export const seedMyReviews: MyReview[] = [
   { id: 1, vehicleName: 'Toyota Innova 2020', rating: 5, comment: 'Xe sạch, chủ xe thân thiện, giao nhận đúng giờ. Sẽ thuê lại!', createdAt: '2026-08-15' },
   { id: 2, vehicleName: 'Hyundai Accent 2021', rating: 4, comment: 'Xe ổn, chỉ hơi hao xăng một chút so với mô tả.', createdAt: '2026-07-02' },
-]
-
-export const seedAudit: AuditLog[] = [
-  { id: 9001, time: '2026-10-26 09:12:03', actor: 'admin@vrs.local', action: 'VEHICLE_STATUS_CHANGE', entity: 'vehicle', entityId: 102, ip: '10.0.0.5', before: { status: 'ACTIVE' }, after: { status: 'MAINTENANCE' } },
-  { id: 9002, time: '2026-10-26 08:47:40', actor: 'admin@vrs.local', action: 'USER_LOCK', entity: 'user', entityId: 17, ip: '10.0.0.5', before: { active: true }, after: { active: false } },
-  { id: 9003, time: '2026-10-25 21:30:11', actor: 'owner@vrs.local', action: 'BOOKING_CONFIRM', entity: 'booking', entityId: 5003, ip: '113.161.22.9', before: { status: 'PENDING' }, after: { status: 'CONFIRMED' } },
-  { id: 9004, time: '2026-10-25 17:02:55', actor: 'user@vrs.local', action: 'PAYMENT_CREATE', entity: 'payment', entityId: 7002, ip: '27.74.10.8', before: null, after: { amount: 2100000, method: 'MOMO' } },
-  { id: 9005, time: '2026-10-24 10:15:00', actor: 'admin@vrs.local', action: 'COUPON_UPDATE', entity: 'coupon', entityId: 3, ip: '10.0.0.5', before: { discountValue: 100000 }, after: { discountValue: 150000 } },
-  { id: 9006, time: '2026-10-23 14:20:32', actor: 'owner@vrs.local', action: 'VEHICLE_UPDATE_PRICE', entity: 'vehicle', entityId: 101, ip: '113.161.22.9', before: { pricePerDay: 650000 }, after: { pricePerDay: 700000 } },
 ]

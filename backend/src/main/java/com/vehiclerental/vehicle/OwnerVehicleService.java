@@ -2,7 +2,6 @@ package com.vehiclerental.vehicle;
 
 import com.vehiclerental.audit.AuditService;
 import com.vehiclerental.common.AppException;
-import com.vehiclerental.common.AuthPrincipal;
 import com.vehiclerental.common.Ownership;
 import com.vehiclerental.common.SecurityUtils;
 import com.vehiclerental.entity.Brand;

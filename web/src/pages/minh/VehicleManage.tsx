@@ -4,7 +4,7 @@ import {
   addImage, uploadImage, addMaintenance, deleteMaintenance, getMyVehicle, removeImage, saveFeatures, saveLocation,
   setPrimaryImage, setVehicleStatus, updateVehicle,
 } from '../../api/minh'
-import { errorMessage, USE_MOCKS } from '../../api/client'
+import { errorMessage } from '../../api/client'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
 import DataTable from '../../components/DataTable'

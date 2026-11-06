@@ -1,4 +1,4 @@
-// Kiểu dữ liệu cho các chức năng của Minh: hồ sơ, địa chỉ, xe của chủ xe, bảo dưỡng, đánh giá, audit
+// Kiểu dữ liệu cho các chức năng của Minh: hồ sơ, địa chỉ, xe của chủ xe, bảo dưỡng, đánh giá
 export interface Profile {
   fullName: string
   email: string
@@ -57,14 +57,3 @@ export type VehicleDraft = Omit<OwnerVehicle, 'id' | 'images' | 'features' | 'lo
 export interface PendingReview { bookingId: string | number; vehicleName: string; imageUrl: string; from: string; to: string }
 export interface MyReview { id: string | number; vehicleName: string; rating: number; comment: string; createdAt: string }
 
-export interface AuditLog {
-  id: number
-  time: string
-  actor: string
-  action: string
-  entity: string
-  entityId: string | number // backend dùng UUID (chuỗi), dữ liệu giả dùng số
-  ip: string
-  before: Record<string, unknown> | null
-  after: Record<string, unknown> | null
-}

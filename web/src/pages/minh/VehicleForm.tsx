@@ -68,23 +68,6 @@ export function validateDraft(d: VehicleDraft) {
   return e
 }
 
-/** Thêm ảnh bằng đường dẫn (link). Dùng khi chạy API thật, vì chưa có API tải file ảnh lên. */
-export function ImageUrlAdd({ onAdd }: { onAdd: (url: string) => void }) {
-  const [url, setUrl] = useState('')
-  function add() {
-    const u = url.trim()
-    if (!/^https?:\/\/\S+$/i.test(u)) return
-    onAdd(u); setUrl('')
-  }
-  return (
-    <div className="flex gap-2">
-      <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Dán link ảnh (https://...)"
-        className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-      <Button type="button" variant="secondary" onClick={add}>Thêm</Button>
-    </div>
-  )
-}
-
 export function FeaturePicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const toggle = (f: string) => onChange(value.includes(f) ? value.filter((x) => x !== f) : [...value, f])
   return (

@@ -1,10 +1,10 @@
 import { api, delay, USE_MOCKS } from './client'
 import {
-  seedAddresses, seedAudit, seedMyReviews, seedPending, seedProfile, seedVehicles, BRANDS, CATEGORIES,
+  seedAddresses, seedMyReviews, seedPending, seedProfile, seedVehicles, BRANDS, CATEGORIES,
 } from '../mocks/minh'
 import { mockUsers } from '../mocks/data'
 import type {
-  Address, AuditLog, MaintenanceRecord, MyReview, OwnerVehicle, PendingReview, Profile,
+  Address, MaintenanceRecord, MyReview, OwnerVehicle, PendingReview, Profile,
   SeedVehicle, VehicleDraft, VehicleLocation,
 } from '../types/minh'
 
@@ -13,7 +13,6 @@ import type {
  * Khi làm Back-end ở giai đoạn 5: thay phần mock bằng api.get / api.post thật.
  */
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v))
-const mockOnly = () => { if (!USE_MOCKS) throw new Error('Chưa nối API thật – đặt VITE_USE_MOCKS=true') }
 let nextId = 1000
 const newId = () => ++nextId
 
@@ -83,12 +82,6 @@ export async function uploadImage(file: File): Promise<string> {
   form.append('file', file)
   return (await api.post('/api/uploads', form)).data.data.url
 }
-export async function changeAvatar(url: string): Promise<string> {
-  // Upload ảnh thật cần API upload file (làm ở việc "ảnh xe"), nên tạm chưa đổi được ảnh khi chạy API thật
-  if (!USE_MOCKS) throw new Error('Chưa có API tải ảnh lên, sẽ làm ở việc ảnh xe')
-  await delay(); profile.avatarUrl = url; return url
-}
-
 // ---------- Sổ địa chỉ ----------
 type AddressDto = { id: number; label: string; addressLine: string; district: string | null; city: string; defaultAddress: boolean }
 const addrFromDto = (d: AddressDto): Address => ({
@@ -307,20 +300,6 @@ export async function submitReview(bookingId: string | number, rating: number, c
   if (!p) throw new Error('Đơn này đã được đánh giá')
   pending = pending.filter((x) => x.bookingId !== bookingId)
   myReviews = [{ id: newId(), vehicleName: p.vehicleName, rating, comment, createdAt: new Date().toISOString().slice(0, 10) }, ...myReviews]
-}
-
-// ---------- Nhật ký audit (Admin) ----------
-export async function listAudit(): Promise<AuditLog[]> {
-  if (!USE_MOCKS) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const items: any[] = (await api.get('/api/admin/audit-logs', { params: { size: 100 } })).data.data.items
-    return items.map((a) => ({
-      id: a.id, time: String(a.createdAt).replace('T', ' ').slice(0, 19), actor: a.userEmail ?? '—',
-      action: a.action, entity: a.entityType, entityId: a.entityId ?? '', ip: a.ipAddress ?? '—',
-      before: a.oldData ?? null, after: a.newData ?? null,
-    }))
-  }
-  await delay(); return clone(seedAudit)
 }
 
 // ---------- Quên / đổi mật khẩu ----------
