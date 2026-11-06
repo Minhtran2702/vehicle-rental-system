@@ -74,7 +74,7 @@ public class ReviewService {
     @Transactional(readOnly = true)
     public VehicleReviews ofVehicle(UUID vehicleId) {
         Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
-        List<ReviewDto> list = reviews.findByVehicleIdOrderByCreatedAtDesc(vehicleId).stream().map(this::toDto).toList();
+        List<ReviewDto> list = reviews.findByVehicleIdAndHiddenFalseOrderByCreatedAtDesc(vehicleId).stream().map(this::toDto).toList();
         return new VehicleReviews(v.getAverageRating().doubleValue(), v.getTotalReviews(), list);
     }
 
@@ -96,13 +96,7 @@ public class ReviewService {
         r = reviews.save(r);
         reviews.flush();
 
-        // tính lại điểm trung bình và tổng số đánh giá của xe
-        List<Object[]> st = reviews.statsOf(v.getId());
-        long count = ((Number) st.get(0)[0]).longValue();
-        double avg = ((Number) st.get(0)[1]).doubleValue();
-        v.setTotalReviews((int) count);
-        v.setAverageRating(BigDecimal.valueOf(avg).setScale(2, RoundingMode.HALF_UP));
-        vehicles.save(v);
+        recalc(v);
 
         audit.log("REVIEW_CREATE", "review", r.getId(), null, Map.of("vehicleId", v.getId().toString(), "rating", req.rating()));
         Notification n = new Notification();
@@ -115,11 +109,43 @@ public class ReviewService {
         return toDto(r);
     }
 
+    /** Tính lại điểm trung bình và tổng số đánh giá của xe (không tính đánh giá đã ẩn). */
+    private void recalc(Vehicle v) {
+        List<Object[]> st = reviews.statsOf(v.getId());
+        long count = ((Number) st.get(0)[0]).longValue();
+        double avg = ((Number) st.get(0)[1]).doubleValue();
+        v.setTotalReviews((int) count);
+        v.setAverageRating(BigDecimal.valueOf(avg).setScale(2, RoundingMode.HALF_UP));
+        vehicles.save(v);
+    }
+
+    /** Admin: danh sách mọi đánh giá. rating 0 = tất cả; hidden: "" tất cả, "true" đã ẩn, "false" đang hiện. */
+    @Transactional(readOnly = true)
+    public com.vehiclerental.common.PageResponse<ReviewDto> adminList(String q, int rating, String hidden, int page, int size) {
+        int h = "true".equalsIgnoreCase(hidden) ? 1 : "false".equalsIgnoreCase(hidden) ? 0 : -1;
+        var pageable = org.springframework.data.domain.PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100),
+                org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
+        return com.vehiclerental.common.PageResponse.of(reviews.adminSearch(rating, h, "%" + (q == null ? "" : q.trim().toLowerCase()) + "%", pageable).map(this::toDto));
+    }
+
+    /** Admin: ẩn / hiện một đánh giá, điểm trung bình của xe được tính lại. */
+    @Transactional
+    public ReviewDto setHidden(UUID id, boolean hidden) {
+        Review r = reviews.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đánh giá"));
+        if (r.isHidden() != hidden) {
+            r.setHidden(hidden);
+            reviews.saveAndFlush(r);
+            vehicles.lockById(r.getVehicleId()).ifPresent(this::recalc);
+            audit.log(hidden ? "REVIEW_HIDE" : "REVIEW_SHOW", "review", r.getId(), Map.of("hidden", !hidden), Map.of("hidden", hidden));
+        }
+        return toDto(r);
+    }
+
     private ReviewDto toDto(Review r) {
         Vehicle v = vehicles.findById(r.getVehicleId()).orElse(null);
         String who = users.findById(r.getCustomerId()).map(u -> u.getFullName()).orElse("Người dùng");
         return new ReviewDto(r.getId(), r.getBookingId(), r.getVehicleId(), v == null ? "(xe đã xoá)" : name(v), who,
-                r.getRating(), r.getComment(), r.getCreatedAt());
+                r.getRating(), r.getComment(), r.getCreatedAt(), r.isHidden());
     }
 
     private String name(Vehicle v) {

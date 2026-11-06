@@ -28,3 +28,48 @@ export async function listUsers(p: { q?: string; role?: string; status?: string;
 export async function setUserStatus(id: string, status: 'ACTIVE' | 'LOCKED'): Promise<UserRow> {
   return (await api.put<ApiResponse<UserRow>>(`/api/admin/users/${id}/status`, { status })).data.data
 }
+
+// ---- Admin: đánh giá, xe, thông báo hệ thống, cài đặt ----
+export interface PageOf<T> { items: T[]; page: number; size: number; totalItems: number; totalPages: number }
+export interface AdminReview {
+  id: string; vehicleId: string; vehicleName: string; customerName: string; rating: number; comment: string | null; createdAt: string; hidden: boolean
+}
+export async function listAdminReviews(p: { q?: string; rating?: number; hidden?: string; page: number }): Promise<PageOf<AdminReview>> {
+  const params: Record<string, string | number> = { page: p.page, size: 15 }
+  if (p.q) params.q = p.q
+  if (p.rating) params.rating = p.rating
+  if (p.hidden) params.hidden = p.hidden
+  return (await api.get<ApiResponse<PageOf<AdminReview>>>('/api/admin/reviews', { params })).data.data
+}
+export async function setReviewHidden(id: string, hidden: boolean): Promise<AdminReview> {
+  return (await api.put<ApiResponse<AdminReview>>(`/api/admin/reviews/${id}/hidden`, { hidden })).data.data
+}
+
+export interface AdminVehicle {
+  id: string; name: string; licensePlate: string; ownerName: string | null; pricePerDay: number; status: string
+  averageRating: number; totalReviews: number; imageUrl: string | null; createdAt: string
+}
+export async function listAdminVehicles(p: { q?: string; status?: string; page: number }): Promise<PageOf<AdminVehicle>> {
+  const params: Record<string, string | number> = { page: p.page, size: 12 }
+  if (p.q) params.q = p.q
+  if (p.status) params.status = p.status
+  return (await api.get<ApiResponse<PageOf<AdminVehicle>>>('/api/admin/vehicles', { params })).data.data
+}
+export async function setVehicleStatus(id: string, status: 'ACTIVE' | 'HIDDEN'): Promise<AdminVehicle> {
+  return (await api.put<ApiResponse<AdminVehicle>>(`/api/admin/vehicles/${id}/status`, { status })).data.data
+}
+
+export interface Broadcast { title: string; message: string; sentAt: string; recipients: number }
+export async function sendBroadcast(title: string, message: string): Promise<Broadcast> {
+  return (await api.post<ApiResponse<Broadcast>>('/api/admin/notifications', { title, message })).data.data
+}
+export async function broadcastHistory(): Promise<Broadcast[]> {
+  return (await api.get<ApiResponse<Broadcast[]>>('/api/admin/notifications')).data.data
+}
+
+export async function getSettings(): Promise<{ commissionPercent: number }> {
+  return (await api.get<ApiResponse<{ commissionPercent: number }>>('/api/admin/settings')).data.data
+}
+export async function saveSettings(commissionPercent: number): Promise<{ commissionPercent: number }> {
+  return (await api.put<ApiResponse<{ commissionPercent: number }>>('/api/admin/settings', { commissionPercent })).data.data
+}

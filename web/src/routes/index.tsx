@@ -8,6 +8,10 @@ import Vehicles from '../pages/hien/Vehicles'
 import Favorites from '../pages/hien/Favorites'
 import AdminDashboard from '../pages/hien/AdminDashboard'
 import AdminUsers from '../pages/hien/AdminUsers'
+import AdminVehicles from '../pages/hien/AdminVehicles'
+import AdminReviews from '../pages/hien/AdminReviews'
+import AdminNotifications from '../pages/hien/AdminNotifications'
+import AdminSettings from '../pages/hien/AdminSettings'
 import BookingReceipt from '../pages/dat/BookingReceipt'
 import BookingNew from '../pages/dat/BookingNew'
 import AdminBookings from '../pages/dat/AdminBookings'
@@ -67,6 +71,10 @@ export const router = createBrowserRouter([
       { path: 'users', element: <AdminUsers /> },
       { path: 'bookings', element: <AdminBookings /> },
       { path: 'coupons', element: <AdminCoupons /> },
+      { path: 'vehicles', element: <AdminVehicles /> },
+      { path: 'reviews', element: <AdminReviews /> },
+      { path: 'notifications', element: <AdminNotifications /> },
+      { path: 'settings', element: <AdminSettings /> },
       // --- Trang của Admin: thêm ở đây (đường dẫn con, ví dụ { path: 'users', element: <Users /> }) ---
     ] }],
   },

@@ -22,7 +22,7 @@ public final class ReviewDtos {
     }
 
     public record ReviewDto(UUID id, UUID bookingId, UUID vehicleId, String vehicleName, String customerName,
-                            int rating, String comment, LocalDateTime createdAt) {
+                            int rating, String comment, LocalDateTime createdAt, boolean hidden) {
     }
 
     /** Điểm tổng hợp của một xe + danh sách đánh giá. */

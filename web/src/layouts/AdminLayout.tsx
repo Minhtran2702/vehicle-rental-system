@@ -4,7 +4,11 @@ const items = [
   { to: '/admin', label: 'Thống kê', end: true },
   { to: '/admin/users', label: 'Người dùng' },
   { to: '/admin/bookings', label: 'Đơn đặt xe' },
+  { to: '/admin/vehicles', label: 'Xe' },
+  { to: '/admin/reviews', label: 'Đánh giá' },
   { to: '/admin/coupons', label: 'Coupon' },
+  { to: '/admin/notifications', label: 'Thông báo' },
+  { to: '/admin/settings', label: 'Cài đặt' },
 ]
 
 /** Khung riêng cho Admin: thanh bên trái. Thêm mục mới vào mảng items. */

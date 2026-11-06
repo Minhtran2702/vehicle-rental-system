@@ -145,6 +145,9 @@ public class OwnerVehicleService {
             throw AppException.badRequest("Cần ít nhất 1 ảnh trước khi cho thuê");
         }
         String old = v.getStatus();
+        if ("HIDDEN".equals(old) && !"HIDDEN".equals(status) && !SecurityUtils.current().isAdmin()) {
+            throw AppException.forbidden("Xe đang bị quản trị viên ẩn, vui lòng liên hệ admin");
+        }
         v.setStatus(status);
         v = vehicles.save(v);
         if (!old.equals(status)) {

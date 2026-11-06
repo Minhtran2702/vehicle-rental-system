@@ -1,0 +1,97 @@
+import { FormEvent, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { AdminVehicle, PageOf, listAdminVehicles, setVehicleStatus } from '../../api/adminHien'
+import { errorMessage } from '../../api/client'
+import { vnd } from '../../components/CarCard'
+import Pagination from '../../components/Pagination'
+import Spinner from '../../components/Spinner'
+import Toast from '../../components/Toast'
+
+const TABS = [{ v: '', t: 'Tất cả' }, { v: 'ACTIVE', t: 'Đang cho thuê' }, { v: 'INACTIVE', t: 'Tạm ngưng' }, { v: 'MAINTENANCE', t: 'Bảo dưỡng' }, { v: 'HIDDEN', t: 'Bị ẩn' }]
+const LABEL: Record<string, [string, string]> = {
+  ACTIVE: ['Đang cho thuê', 'bg-emerald-50 text-emerald-700'],
+  INACTIVE: ['Tạm ngưng', 'bg-slate-100 text-slate-600'],
+  MAINTENANCE: ['Bảo dưỡng', 'bg-amber-50 text-amber-700'],
+  HIDDEN: ['Bị ẩn', 'bg-red-50 text-red-700'],
+}
+
+/** Admin: xem toàn bộ xe và chủ xe, ẩn xe vi phạm hoặc cho hiện lại. */
+export default function AdminVehicles() {
+  const [data, setData] = useState<PageOf<AdminVehicle> | null>(null)
+  const [q, setQ] = useState('')
+  const [appliedQ, setAppliedQ] = useState('')
+  const [status, setStatus] = useState('')
+  const [page, setPage] = useState(0)
+  const [busyId, setBusyId] = useState('')
+  const [msg, setMsg] = useState('')
+  const [err, setErr] = useState('')
+
+  useEffect(() => {
+    listAdminVehicles({ q: appliedQ, status, page }).then(setData).catch((e) => setErr(errorMessage(e)))
+  }, [appliedQ, status, page])
+
+  function submit(e: FormEvent) { e.preventDefault(); setPage(0); setAppliedQ(q.trim()) }
+
+  async function toggle(v: AdminVehicle) {
+    const hide = v.status !== 'HIDDEN'
+    if (hide && !window.confirm(`Ẩn xe ${v.name}? Xe sẽ biến khỏi danh sách cho thuê và chủ xe không tự hiện lại được.`)) return
+    setBusyId(v.id)
+    try {
+      const nv = await setVehicleStatus(v.id, hide ? 'HIDDEN' : 'ACTIVE')
+      setData((d) => d && { ...d, items: d.items.map((x) => (x.id === nv.id ? nv : x)) })
+      setMsg(hide ? 'Đã ẩn xe' : 'Đã hiện lại xe')
+    } catch (x) { setErr(errorMessage(x)) } finally { setBusyId('') }
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-brand-900">Xe</h1>
+          <p className="text-sm text-slate-500">{data ? `${data.totalItems} xe` : 'Đang tải…'}</p>
+        </div>
+        <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
+          {TABS.map((t) => (
+            <button key={t.v} onClick={() => { setStatus(t.v); setPage(0) }}
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium transition ${status === t.v ? 'bg-white text-brand-900 shadow-sm' : 'text-slate-600 hover:text-brand-900'}`}>{t.t}</button>
+          ))}
+        </div>
+      </div>
+      <form onSubmit={submit} className="mb-4">
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo tên xe, biển số, tên chủ xe… (Enter để tìm)"
+          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
+      </form>
+
+      {!data ? (err ? <p className="text-red-600">{err}</p> : <Spinner />) : data.items.length === 0 ? (
+        <div className="rounded-2xl border bg-white p-10 text-center text-slate-500">Không có xe nào khớp.</div>
+      ) : (
+        <ul className="divide-y overflow-hidden rounded-2xl border bg-white shadow-sm">
+          {data.items.map((v) => {
+            const [label, tint] = LABEL[v.status] ?? [v.status, 'bg-slate-100 text-slate-600']
+            return (
+              <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+                {v.imageUrl ? <img src={v.imageUrl} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" /> : <div className="h-14 w-20 shrink-0 rounded-lg bg-slate-100" />}
+                <div className="min-w-0 flex-1 basis-48">
+                  <Link to={`/vehicles/${v.id}`} className="font-semibold text-brand-900 hover:underline">{v.name}</Link>
+                  <p className="truncate text-sm text-slate-500">{v.licensePlate} · Chủ xe: {v.ownerName ?? '—'}</p>
+                </div>
+                <div className="hidden w-32 text-sm md:block">
+                  <p className="font-medium text-slate-700">{vnd(v.pricePerDay)}</p>
+                  <p className="text-xs text-slate-500">★ {Number(v.averageRating).toFixed(1)} ({v.totalReviews})</p>
+                </div>
+                <span className={`inline-flex w-28 justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${tint}`}>{label}</span>
+                <button disabled={busyId === v.id} onClick={() => toggle(v)}
+                  className={`w-24 rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${v.status === 'HIDDEN' ? 'border-brand-200 text-brand-700 hover:bg-brand-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}>
+                  {busyId === v.id ? '…' : v.status === 'HIDDEN' ? 'Hiện lại' : 'Ẩn xe'}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <Pagination page={data?.page ?? 0} totalPages={data?.totalPages ?? 0} onChange={setPage} />
+      {msg && <Toast text={msg} onDone={() => setMsg('')} />}
+      {err && data && <Toast type="error" text={err} onDone={() => setErr('')} />}
+    </div>
+  )
+}
