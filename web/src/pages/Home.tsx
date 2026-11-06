@@ -1,10 +1,9 @@
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import CarCard, { CarSilhouette } from '../components/CarCard'
-import { mockVehicles } from '../mocks/data'
+import { VehicleCard, searchVehicles } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 
-const CITIES = ['TP. Hồ Chí Minh', 'Hà Nội', 'Đà Nẵng']
 const TYPES = ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Pickup', 'Luxury', 'Electric', 'Motorbike']
 const today = () => new Date().toISOString().slice(0, 10)
 
@@ -54,18 +53,23 @@ const REASONS = [
   { title: 'Xe do chủ xe tự quản lý', text: 'Chủ xe tự cập nhật ảnh, tiện ích, nơi nhận xe và lịch bảo dưỡng để xe luôn sẵn sàng.' },
 ]
 
-/** Trang chủ. Danh sách "Xe nổi bật" đang dùng dữ liệu giả; Hiển nối API tìm xe thật ở việc "search". */
+/** Trang chủ. "Xe nổi bật" lấy từ API tìm xe (xếp theo đánh giá); ô tìm xe chuyển sang trang /vehicles. */
 export default function Home() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [city, setCity] = useState(CITIES[0])
-  const [from, setFrom] = useState(today())
+  const [q, setQ] = useState('')
+  const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [featured, setFeatured] = useState<VehicleCard[]>([])
+
+  useEffect(() => { searchVehicles({ sort: 'rating', size: 6 }).then((d) => setFeatured(d.items)).catch(() => {}) }, [])
 
   function search(e: FormEvent) {
     e.preventDefault()
-    const q = new URLSearchParams({ city, from, ...(to ? { to } : {}) })
-    navigate(`/vehicles?${q.toString()}`)
+    const p = new URLSearchParams()
+    if (q.trim()) p.set('q', q.trim())
+    if (from && to) { p.set('from', from); p.set('to', to) }  // chỉ lọc theo ngày khi đã chọn đủ ngày nhận và ngày trả
+    navigate(`/vehicles${p.toString() ? `?${p}` : ''}`)
   }
 
   return (
@@ -89,16 +93,14 @@ export default function Home() {
         <div className="hero-road h-1" aria-hidden="true" />
         <form onSubmit={search} className="px-6 pb-8 pt-7 sm:px-12 sm:pb-10">
           <div className="grid gap-3 rounded-2xl bg-white p-4 text-slate-800 shadow-2xl sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:items-end sm:p-5">
-            <label className="block text-sm"><span className="mb-1 block font-medium text-slate-600">Nơi nhận xe</span>
-              <select value={city} onChange={(e) => setCity(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5">
-                {CITIES.map((c) => <option key={c}>{c}</option>)}
-              </select>
+            <label className="block text-sm"><span className="mb-1 block font-medium text-slate-600">Bạn muốn thuê xe gì?</span>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hãng, mẫu xe, loại xe…" className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
             </label>
             <label className="block text-sm"><span className="mb-1 block font-medium text-slate-600">Ngày nhận</span>
-              <input type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" required />
+              <input type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
             </label>
             <label className="block text-sm"><span className="mb-1 block font-medium text-slate-600">Ngày trả</span>
-              <input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
+              <input type="date" min={from || today()} value={to} onChange={(e) => setTo(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
             </label>
             <button type="submit" className="rounded-lg bg-road-500 px-8 py-3 font-bold text-brand-900 shadow-md transition hover:-translate-y-0.5 hover:bg-road-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-900 focus-visible:ring-offset-2">Tìm xe</button>
           </div>
@@ -122,7 +124,7 @@ export default function Home() {
             <Link to="/vehicles" className="text-sm font-semibold text-brand-600 hover:underline">Xem tất cả xe</Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {mockVehicles.map((v) => <CarCard key={v.id} v={v} />)}
+            {featured.map((v) => <CarCard key={v.id} v={v} />)}
           </div>
         </section>
 

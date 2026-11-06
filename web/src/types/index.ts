@@ -29,16 +29,3 @@ export interface TokenPair {
   refreshToken: string
 }
 
-// Xe (rút gọn, đủ cho thẻ xe; mỗi người mở rộng thêm khi làm chức năng của mình)
-export interface VehicleSummary {
-  id: number
-  name: string
-  brand: string
-  category: string
-  seats: number
-  pricePerDay: number
-  city: string
-  rating: number
-  reviewCount: number
-  imageUrl: string
-}

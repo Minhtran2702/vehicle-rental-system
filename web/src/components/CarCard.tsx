@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { VehicleSummary } from '../types'
+import type { VehicleCard } from '../api/vehicles'
+import { fuelLabel, transmissionLabel } from '../api/vehicles'
 
 export const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ'
 
@@ -13,7 +14,7 @@ export function CarSilhouette({ className = '' }: { className?: string }) {
   )
 }
 
-export default function CarCard({ v }: { v: VehicleSummary }) {
+export default function CarCard({ v }: { v: VehicleCard }) {
   const [broken, setBroken] = useState(false)
   return (
     <Link to={`/vehicles/${v.id}`} className="group block overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-road-500 hover:shadow-lg">
@@ -28,10 +29,10 @@ export default function CarCard({ v }: { v: VehicleSummary }) {
       </div>
       <div className="p-4">
         <h3 className="font-semibold text-brand-900">{v.name}</h3>
-        <p className="mt-0.5 text-sm text-slate-500">{v.seats} chỗ · {v.city}</p>
+        <p className="mt-0.5 text-sm text-slate-500">{v.seats} chỗ · {transmissionLabel[v.transmission] ?? v.transmission} · {fuelLabel[v.fuelType] ?? v.fuelType}</p>
         <div className="mt-4 flex items-end justify-between">
           <p className="text-lg font-extrabold text-brand-900">{vnd(v.pricePerDay)}<span className="text-xs font-normal text-slate-500"> / ngày</span></p>
-          <p className="text-sm text-slate-600"><span className="text-road-600">★</span> {v.rating.toFixed(1)} <span className="text-slate-400">({v.reviewCount})</span></p>
+          <p className="text-sm text-slate-600"><span className="text-road-600">★</span> {v.reviewCount > 0 ? <>{Number(v.rating).toFixed(1)} <span className="text-slate-400">({v.reviewCount})</span></> : <span className="text-slate-400">Chưa có đánh giá</span>}</p>
         </div>
       </div>
     </Link>
