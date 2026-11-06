@@ -26,3 +26,6 @@ backend/application-local.yml
 
 # Cau hinh rieng tung may (Vite doc de len .env.development)
 *.local
+
+# Dau hieu da lam sach DB (xem DbResetConfig)
+backend/.db-reset-*

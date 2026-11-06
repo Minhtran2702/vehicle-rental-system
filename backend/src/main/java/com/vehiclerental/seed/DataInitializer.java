@@ -31,7 +31,9 @@ import com.vehiclerental.repository.VehicleRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -41,11 +43,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Tạo dữ liệu mẫu khi chạy lần đầu (bảng users còn trống) để có tài khoản đăng nhập và vài xe để test.
- * Mật khẩu tất cả tài khoản mẫu: 123456
- *   admin@vrs.local (ADMIN) · chủ xe: owner@vrs.local, owner2@vrs.local, owner3@vrs.local
- *   khách thuê: user@vrs.local, khach2@vrs.local ... khach6@vrs.local
- * Kèm 12 xe và vài đơn đặt xe ở đủ trạng thái (hoàn thành có đánh giá, chờ duyệt, đã xác nhận, đang thuê, đã huỷ).
+ * Tạo dữ liệu mẫu khi chạy lần đầu (bảng users còn trống): 34 mẫu ô tô (ảnh Wikimedia Commons, xem docs/CREDITS-xe.md),
+ * chủ xe/khách thuê tên đầy đủ, vài đơn đặt xe ở đủ trạng thái kèm đánh giá. Mật khẩu mọi tài khoản mẫu: 123456
+ * Admin: admin.vrs2026@gmail.com
  */
 @Component
 @Order(1)
@@ -103,41 +103,24 @@ public class DataInitializer implements CommandLineRunner {
         if (users.count() > 0) return;
         log.info("Bảng users trống → tạo dữ liệu mẫu");
 
-        User admin = user("Quản trị viên", "admin@vrs.local", "0900000001", "ADMIN");
-        User owner = user("Chủ Xe Một", "owner@vrs.local", "0900000002", "CUSTOMER");
-        User owner2 = user("Chủ Xe Hai", "owner2@vrs.local", "0900000003", "CUSTOMER");
-        User owner3 = user("Chủ Xe Ba", "owner3@vrs.local", "0900000005", "CUSTOMER");
-        User c1 = user("Khách Thuê Xe", "user@vrs.local", "0900000004", "CUSTOMER");
-        User c2 = user("Nguyễn Văn An", "khach2@vrs.local", "0900000006", "CUSTOMER");
-        User c3 = user("Trần Thị Bình", "khach3@vrs.local", "0900000007", "CUSTOMER");
-        User c4 = user("Lê Minh Châu", "khach4@vrs.local", "0900000008", "CUSTOMER");
-        User c5 = user("Phạm Quốc Dũng", "khach5@vrs.local", "0900000009", "CUSTOMER");
-        user("Võ Thu Hà", "khach6@vrs.local", "0900000010", "CUSTOMER");
+        User admin = user("Quản trị viên", "admin.vrs2026@gmail.com", "0900000001", "ADMIN");
+        List<User> owners = List.of(
+                user("Nguyễn Văn Hùng", "nguyenvanhung.chuxe@gmail.com", "0901000001", "CUSTOMER"),
+                user("Trần Thị Mai", "tranthimai.chuxe@gmail.com", "0901000002", "CUSTOMER"),
+                user("Lê Văn Đức", "levanduc.chuxe@gmail.com", "0901000003", "CUSTOMER"),
+                user("Phạm Thị Hạnh", "phamthihanh.chuxe@gmail.com", "0901000004", "CUSTOMER"),
+                user("Võ Hoàng Nam", "vohoangnam.chuxe@gmail.com", "0901000005", "CUSTOMER"),
+                user("Đặng Minh Khoa", "dangminhkhoa.chuxe@gmail.com", "0901000006", "CUSTOMER"));
+        User c1 = user("Phạm Quốc Bảo", "phamquocbao.khach@gmail.com", "0902000001", "CUSTOMER");
+        User c2 = user("Hoàng Thị Lan", "hoangthilan.khach@gmail.com", "0902000002", "CUSTOMER");
+        User c3 = user("Võ Minh Tuấn", "vominhtuan.khach@gmail.com", "0902000003", "CUSTOMER");
+        User c4 = user("Đặng Thu Hà", "dangthuha.khach@gmail.com", "0902000004", "CUSTOMER");
+        User c5 = user("Bùi Quang Vinh", "buiquangvinh.khach@gmail.com", "0902000005", "CUSTOMER");
+        user("Ngô Thanh Tâm", "ngothanhtam.khach@gmail.com", "0902000006", "CUSTOMER");
 
-        Vehicle vios = vehicle(owner, "Toyota", "Sedan", "Vios", "51K-123.45", "Trắng", "AUTO", "GASOLINE", 5, 2022, 25000, 600000, 3000000,
-                "Xe sedan tiết kiệm xăng, phù hợp đi trong thành phố.", List.of("Bluetooth", "Camera lùi", "Cảm biến lùi"), 10.7769, 106.7009);
-        Vehicle crv = vehicle(owner, "Honda", "SUV", "CR-V", "51H-456.78", "Đen", "AUTO", "GASOLINE", 7, 2021, 40000, 1100000, 5000000,
-                "SUV 7 chỗ rộng rãi cho gia đình.", List.of("Bluetooth", "Cửa sổ trời", "Camera 360"), 10.8231, 106.6297);
-        Vehicle mazda3 = vehicle(owner, "Mazda", "Sedan", "Mazda3", "30G-222.33", "Đỏ", "AUTO", "GASOLINE", 5, 2023, 12000, 800000, 4000000,
-                "Thiết kế đẹp, lái êm.", List.of("Apple CarPlay", "Camera lùi"), 10.7626, 106.6602);
-        vehicle(owner, "Hyundai", "Hatchback", "i10", "59A-111.22", "Bạc", "MANUAL", "GASOLINE", 5, 2020, 60000, 450000, 2000000,
-                "Nhỏ gọn, dễ đậu xe, tiết kiệm.", List.of("Bluetooth"), 10.8012, 106.7144);
-        Vehicle carnival = vehicle(owner2, "Kia", "MPV", "Carnival", "51G-789.01", "Xám", "AUTO", "DIESEL", 7, 2022, 30000, 1500000, 6000000,
-                "MPV cao cấp, ghế thương gia.", List.of("Ghế massage", "Cửa lùa điện", "Camera 360"), 10.7721, 106.698);
-        Vehicle vf8 = vehicle(owner2, "VinFast", "Electric", "VF 8", "51L-345.67", "Xanh", "AUTO", "ELECTRIC", 5, 2023, 8000, 1300000, 6000000,
-                "SUV điện, vận hành êm, sạc nhanh.", List.of("Màn hình lớn", "Cảnh báo điểm mù", "Camera 360"), 10.7314, 106.7217);
-        Vehicle ranger = vehicle(owner2, "Ford", "Pickup", "Ranger", "61C-555.66", "Cam", "MANUAL", "DIESEL", 5, 2021, 50000, 1000000, 5000000,
-                "Bán tải mạnh mẽ, đi địa hình tốt.", List.of("Camera lùi", "Thùng sau rộng"), 10.9804, 106.6519);
-        Vehicle exciter = vehicle(owner2, "Yamaha", "Motorbike", "Exciter 155", "59X1-678.90", "Xanh GP", "MANUAL", "GASOLINE", 2, 2022, 9000, 150000, 1000000,
-                "Xe côn tay thể thao.", List.of("Mũ bảo hiểm"), 10.7872, 106.6712);
-        vehicle(owner3, "Toyota", "SUV", "Fortuner", "51F-808.09", "Trắng ngọc trai", "AUTO", "DIESEL", 7, 2022, 28000, 1250000, 5500000,
-                "SUV 7 chỗ máy dầu, đi tỉnh rất khoẻ.", List.of("Bluetooth", "Camera 360", "Cảm biến lùi"), 10.7769, 106.7009);
-        vehicle(owner3, "Honda", "Sedan", "City", "51A-246.80", "Xám", "AUTO", "GASOLINE", 5, 2023, 15000, 650000, 3000000,
-                "Sedan gọn gàng, tiết kiệm nhiên liệu.", List.of("Apple CarPlay", "Camera lùi"), 10.7942, 106.7211);
-        vehicle(owner3, "Tesla", "Electric", "Model 3", "51K-999.99", "Đen", "AUTO", "ELECTRIC", 5, 2022, 20000, 1800000, 8000000,
-                "Xe điện cao cấp, tự lái hỗ trợ.", List.of("Màn hình lớn", "Autopilot", "Cửa sổ trời"), 10.7305, 106.7183);
-        vehicle(owner3, "Suzuki", "Motorbike", "Raider R150", "59C1-135.79", "Đỏ đen", "MANUAL", "GASOLINE", 2, 2021, 14000, 140000, 1000000,
-                "Xe côn tay mạnh mẽ.", List.of("Mũ bảo hiểm"), 10.8105, 106.6785);
+        Map<String, Vehicle> byId = seedVehicles(owners);
+        Vehicle vios = byId.get("vios"), crv = byId.get("crv"), mazda3 = byId.get("mazda3"), carnival = byId.get("carnival"),
+                vf8 = byId.get("vf8"), ranger = byId.get("ranger"), exciter = byId.get("brio");
 
         LocalDateTime now = LocalDateTime.now();
         // Hoàn thành, đã thanh toán, có đánh giá
@@ -160,8 +143,17 @@ public class DataInitializer implements CommandLineRunner {
         // Đã huỷ, đã hoàn tiền 100%
         Booking b7 = booking(c4, ranger, now.plusDays(20), now.plusDays(22), "CANCELLED", null);
         pay(b7, "CREDIT_CARD", true);
-        refreshRating(vios);
-        refreshRating(crv);
+        String[] cmts = {"Xe sạch sẽ, chủ xe nhiệt tình.", "Xe chạy êm, đúng như mô tả.", "Giao nhận nhanh gọn, sẽ thuê lại.", "Giá hợp lý, xe đẹp.", "Chuyến đi rất thoải mái."};
+        User[] cs = {c1, c2, c3, c4, c5};
+        int k = 0, off = 40;
+        for (String id : List.of("city", "hrv", "creta", "santafe", "elantra", "seltos", "mazda2", "cx5", "everest", "xpander", "vf5", "c-class", "glc", "bmw3", "territory", "accent")) {
+            Vehicle v = byId.get(id);
+            Booking bb = booking(cs[k % 5], v, now.minusDays(off), now.minusDays(off - 2), "COMPLETED", null);
+            pay(bb, "BANK_TRANSFER", false);
+            review(bb, 4 + (k % 2), cmts[k % cmts.length]);
+            k++; off += 3;
+        }
+        byId.values().forEach(this::refreshRating);
 
         log.info("Đã tạo {} user, {} xe mẫu (mật khẩu 123456). Admin: {}", users.count(), vehicles.count(), admin.getEmail());
     }
@@ -254,9 +246,68 @@ public class DataInitializer implements CommandLineRunner {
         return u;
     }
 
+    private static final String[] COLORS = {"Trắng", "Đen", "Bạc", "Xám", "Đỏ", "Xanh", "Nâu"};
+    private static final double[][] CITIES = {{10.7769, 106.7009}, {21.0285, 105.8542}, {16.0544, 108.2022}};
+    private static final String[] PLATE_PREFIX = {"51", "30", "43"};
+    private static final String[] DESC = {
+            "Xe %s đời %d, nội thất sạch sẽ, bảo dưỡng định kỳ, phù hợp đi phố và đi tỉnh.",
+            "%s %d còn rất mới, vận hành êm, tiết kiệm nhiên liệu, giao nhận linh hoạt.",
+            "Xe %s %d chính chủ, đầy đủ giấy tờ, bảo hiểm thân vỏ, sẵn sàng cho chuyến đi của bạn."};
+
+    private Map<String, Vehicle> seedVehicles(List<User> owners) {
+        Map<String, String[]> specs = new LinkedHashMap<>();
+        for (String line : readLines("seed/vehicle-specs.tsv")) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] p = line.split("\t");
+            specs.put(p[0], p);
+        }
+        Map<String, Vehicle> out = new LinkedHashMap<>();
+        int i = 0;
+        for (String line : readLines("seed/vehicle-images.tsv")) {
+            if (line.isBlank()) continue;
+            String[] p = line.split("\t");
+            String[] sp = specs.get(p[0]);
+            if (sp == null) continue;
+            List<String> urls = new java.util.ArrayList<>();
+            for (int j = 3; j < p.length; j++) {
+                String path = p[j].split("\\|")[0];
+                int slash = path.indexOf('/', path.indexOf('/') + 1);
+                String dir = path.substring(0, slash), file = path.substring(slash + 1);
+                urls.add("https://upload.wikimedia.org/wikipedia/commons/thumb/" + dir + "/" + file + "/960px-" + file);
+            }
+            String cat = sp[1], fuel = sp[4];
+            int seats = Integer.parseInt(sp[2]), year = Integer.parseInt(sp[5]);
+            List<String> feats = new java.util.ArrayList<>(List.of("Bluetooth", "Camera lùi", "Cảm biến lùi", "Màn hình giải trí"));
+            if ("AUTO".equals(sp[3])) feats.add("Apple CarPlay");
+            if (cat.equals("SUV") || cat.equals("Luxury")) feats.add("Cửa sổ trời");
+            if (seats == 7 || cat.equals("Luxury")) feats.add("Camera 360");
+            if (fuel.equals("ELECTRIC")) { feats.add("Sạc nhanh"); feats.add("Cảnh báo điểm mù"); }
+            if (cat.equals("MPV")) feats.add("Ghế ngả linh hoạt");
+            if (cat.equals("Pickup")) feats.add("Thùng sau rộng");
+            double[] city = CITIES[i % 3];
+            double lat = city[0] + ((i * 37) % 100 - 50) / 1500.0, lng = city[1] + ((i * 53) % 100 - 50) / 1500.0;
+            String plate = PLATE_PREFIX[i % 3] + (char) ('A' + (i % 6)) + "-" + String.format("%03d.%02d", 101 + i * 17 % 800, (i * 29) % 90 + 10);
+            String name = p[1] + " " + p[2];
+            Vehicle v = vehicle(owners.get(i % owners.size()), p[1], cat, p[2], plate, COLORS[i % COLORS.length], sp[3], fuel, seats, year,
+                    8000 + (i * 3700) % 60000, Long.parseLong(sp[6]) * 1000, Long.parseLong(sp[7]) * 1000,
+                    String.format(DESC[i % DESC.length], name, year), feats, lat, lng, urls);
+            out.put(p[0], v);
+            i++;
+        }
+        return out;
+    }
+
+    private static List<String> readLines(String resource) {
+        try (var in = DataInitializer.class.getClassLoader().getResourceAsStream(resource)) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().toList();
+        } catch (Exception e) {
+            throw new IllegalStateException("Không đọc được " + resource, e);
+        }
+    }
+
     private Vehicle vehicle(User owner, String brand, String category, String model, String plate, String color, String transmission,
                          String fuel, int seats, int year, int mileage, long price, long deposit, String description,
-                         List<String> featureNames, double lat, double lng) {
+                         List<String> featureNames, double lat, double lng, List<String> imageUrls) {
         Brand b = brands.findByNameIgnoreCase(brand).orElseThrow();
         Category c = categories.findByNameIgnoreCase(category).orElseThrow();
         Vehicle v = new Vehicle();
@@ -279,11 +330,10 @@ public class DataInitializer implements CommandLineRunner {
         v.setTotalReviews(0);
         v = vehicles.save(v);
 
-        String text = (brand + " " + model).replace(' ', '+');
-        for (short i = 0; i < 2; i++) {
+        for (short i = 0; i < imageUrls.size(); i++) {
             VehicleImage img = new VehicleImage();
             img.setVehicleId(v.getId());
-            img.setImageUrl("https://placehold.co/800x500?text=" + text + "+" + (i + 1));
+            img.setImageUrl(imageUrls.get(i));
             img.setPrimaryImage(i == 0);
             img.setDisplayOrder(i);
             images.save(img);
