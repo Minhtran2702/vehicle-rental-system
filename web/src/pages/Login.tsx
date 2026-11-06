@@ -20,7 +20,9 @@ export default function Login() {
     setError(''); setLoading(true)
     try {
       const u = await login(email, password)
-      navigate(location.state?.from ?? (u.role === 'ADMIN' ? '/admin' : '/'), { replace: true })
+      // Admin luôn vào khu quản trị; người dùng thường quay lại trang đang xem dở (nếu có)
+      const from = location.state?.from
+      navigate(u.role === 'ADMIN' ? (from?.startsWith('/admin') ? from : '/admin') : (from ?? '/'), { replace: true })
     } catch (err) {
       setError(errorMessage(err))
     } finally {
