@@ -109,12 +109,15 @@ public class VehicleSearchService {
             List<Predicate> ps = new ArrayList<>();
             ps.add(cb.equal(root.get("status"), "ACTIVE"));
             if (notBlank(f.q())) {
-                String like = "%" + f.q().trim().toLowerCase() + "%";
-                ps.add(cb.or(
-                        cb.like(cb.lower(root.get("brand").get("name")), like),
-                        cb.like(cb.lower(root.get("model")), like),
-                        cb.like(cb.lower(root.get("category").get("name")), like),
-                        cb.like(cb.lower(cb.coalesce(root.<String>get("description"), "")), like)));
+                // tach tu khoa theo khoang trang; moi tu phai khop it nhat 1 cot (hang/dong/loai/mo ta)
+                for (String word : f.q().trim().toLowerCase().split("\\s+")) {
+                    String like = "%" + word + "%";
+                    ps.add(cb.or(
+                            cb.like(cb.lower(root.get("brand").get("name")), like),
+                            cb.like(cb.lower(root.get("model")), like),
+                            cb.like(cb.lower(root.get("category").get("name")), like),
+                            cb.like(cb.lower(cb.coalesce(root.<String>get("description"), "")), like)));
+                }
             }
             if (f.brandId() != null) ps.add(cb.equal(root.get("brand").get("id"), f.brandId()));
             if (notBlank(f.brand())) ps.add(cb.equal(cb.lower(root.get("brand").get("name")), f.brand().trim().toLowerCase()));

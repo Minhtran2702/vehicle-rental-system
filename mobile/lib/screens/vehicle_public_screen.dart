@@ -270,6 +270,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
             child: Stack(children: [
               Image.network(
                 'https://tile.openstreetmap.org/$zoom/$tx/$ty.png',
+                headers: const {'User-Agent': 'VehicleRentalSystem/1.0 (student project; trannhutminh2702@gmail.com)'},
                 width: 256,
                 height: 256,
                 fit: BoxFit.cover,
