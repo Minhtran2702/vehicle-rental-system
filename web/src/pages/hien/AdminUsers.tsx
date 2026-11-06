@@ -2,37 +2,39 @@ import { FormEvent, useEffect, useState } from 'react'
 import { UserPage, UserRow, listUsers, setUserStatus } from '../../api/adminHien'
 import { errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
-import Badge from '../../components/Badge'
-import Button from '../../components/Button'
-import DataTable from '../../components/DataTable'
 import Pagination from '../../components/Pagination'
 import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
 
-const sel = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm'
 const day = (iso: string) => new Date(iso).toLocaleDateString('vi-VN')
+const TABS = [
+  { v: '', t: 'Tất cả' },
+  { v: 'ACTIVE', t: 'Đang hoạt động' },
+  { v: 'LOCKED', t: 'Bị khoá' },
+]
+// màu nền avatar chữ cái đầu, chọn theo email để mỗi người một màu cố định
+const TINTS = ['bg-blue-100 text-blue-800', 'bg-amber-100 text-amber-800', 'bg-emerald-100 text-emerald-800', 'bg-purple-100 text-purple-800', 'bg-rose-100 text-rose-800', 'bg-cyan-100 text-cyan-800']
+const tintOf = (s: string) => TINTS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % TINTS.length]
 
-/** Admin: danh sách người dùng, tìm theo tên / email / số điện thoại, lọc vai trò và trạng thái, khoá / mở khoá tài khoản. */
+/** Admin: danh sách người dùng. Tìm theo tên / email / số điện thoại, lọc theo trạng thái, khoá / mở khoá tài khoản. */
 export default function AdminUsers() {
   const { user: me } = useAuth()
   const [data, setData] = useState<UserPage | null>(null)
   const [q, setQ] = useState('')
-  const [role, setRole] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
   const [busyId, setBusyId] = useState('')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
-  // điều kiện đã áp dụng (chỉ đổi khi bấm Tìm, để gõ chữ không gọi API liên tục)
-  const [applied, setApplied] = useState({ q: '', role: '', status: '' })
+  const [appliedQ, setAppliedQ] = useState('') // chỉ đổi khi bấm Tìm / Enter, để gõ chữ không gọi API liên tục
 
   useEffect(() => {
-    listUsers({ ...applied, page }).then(setData).catch((e) => setErr(errorMessage(e)))
-  }, [applied, page])
+    listUsers({ q: appliedQ, status, page }).then(setData).catch((e) => setErr(errorMessage(e)))
+  }, [appliedQ, status, page])
 
   function submit(e: FormEvent) {
     e.preventDefault()
-    setPage(0); setApplied({ q: q.trim(), role, status })
+    setPage(0); setAppliedQ(q.trim())
   }
 
   async function toggle(u: UserRow) {
@@ -47,36 +49,64 @@ export default function AdminUsers() {
   }
 
   return (
-    <div>
-      <h1 className="mb-4 text-2xl font-extrabold text-brand-900">Người dùng</h1>
-      <form onSubmit={submit} className="mb-4 flex flex-wrap gap-2">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo tên, email, số điện thoại…" className={`${sel} min-w-64 flex-1`} />
-        <select value={role} onChange={(e) => setRole(e.target.value)} className={sel}>
-          <option value="">Mọi vai trò</option><option value="CUSTOMER">Khách / chủ xe</option><option value="ADMIN">Admin</option>
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className={sel}>
-          <option value="">Mọi trạng thái</option><option value="ACTIVE">Đang hoạt động</option><option value="LOCKED">Bị khoá</option>
-        </select>
-        <Button type="submit">Tìm</Button>
+    <div className="mx-auto max-w-5xl">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold text-brand-900">Người dùng</h1>
+          <p className="text-sm text-slate-500">{data ? `${data.totalItems} tài khoản` : 'Đang tải…'}</p>
+        </div>
+        <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
+          {TABS.map((t) => (
+            <button key={t.v} onClick={() => { setStatus(t.v); setPage(0) }}
+              className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${status === t.v ? 'bg-white text-brand-900 shadow-sm' : 'text-slate-600 hover:text-brand-900'}`}>{t.t}</button>
+          ))}
+        </div>
+      </div>
+
+      <form onSubmit={submit} className="relative mb-4">
+        <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo tên, email, số điện thoại… (Enter để tìm)"
+          className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
       </form>
 
-      {!data ? (err ? <p className="text-red-600">{err}</p> : <Spinner />) : (
-        <>
-          <p className="mb-2 text-sm text-slate-600">{data.totalItems} người dùng</p>
-          <DataTable<UserRow> rows={data.items} rowKey={(u) => u.id} empty="Không có người dùng nào khớp"
-            columns={[
-              { header: 'Họ tên', render: (u) => <span className="font-medium">{u.fullName}</span> },
-              { header: 'Email', render: (u) => u.email },
-              { header: 'Điện thoại', render: (u) => u.phone ?? '—' },
-              { header: 'Vai trò', render: (u) => (u.role === 'ADMIN' ? <Badge status="IN_PROGRESS" label="Admin" /> : <Badge status="CONFIRMED" label="Khách / chủ xe" />) },
-              { header: 'Ngày tạo', render: (u) => day(u.createdAt) },
-              { header: 'Trạng thái', render: (u) => <Badge status={u.status === 'ACTIVE' ? 'ACTIVE' : 'REJECTED'} label={u.status === 'ACTIVE' ? 'Hoạt động' : 'Bị khoá'} /> },
-              { header: '', render: (u) => (u.id === me?.id || u.role === 'ADMIN') ? <span className="text-xs text-slate-400">—</span>
-                : <Button variant={u.status === 'ACTIVE' ? 'danger' : 'secondary'} loading={busyId === u.id} onClick={() => toggle(u)}>{u.status === 'ACTIVE' ? 'Khoá' : 'Mở khoá'}</Button> },
-            ]} />
-          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />
-        </>
+      {!data ? (err ? <p className="text-red-600">{err}</p> : <Spinner />) : data.items.length === 0 ? (
+        <div className="rounded-2xl border bg-white p-10 text-center text-slate-500">Không có người dùng nào khớp.</div>
+      ) : (
+        <ul className="divide-y overflow-hidden rounded-2xl border bg-white shadow-sm">
+          {data.items.map((u) => {
+            const locked = u.status !== 'ACTIVE'
+            const protectedRow = u.id === me?.id || u.role === 'ADMIN'
+            return (
+              <li key={u.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 ${locked ? 'bg-slate-50' : ''}`}>
+                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold ${locked ? 'bg-slate-200 text-slate-500' : tintOf(u.email)}`}>
+                  {(u.fullName[0] ?? '?').toUpperCase()}
+                </span>
+                <div className="min-w-0 flex-1 basis-56">
+                  <p className={`flex items-center gap-2 font-semibold ${locked ? 'text-slate-500' : 'text-brand-900'}`}>
+                    <span className="truncate">{u.fullName}</span>
+                    {u.role === 'ADMIN' && <span className="rounded-md bg-brand-900 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Admin</span>}
+                  </p>
+                  <p className="truncate text-sm text-slate-500">{u.email}</p>
+                </div>
+                <div className="hidden w-32 text-sm text-slate-600 md:block">{u.phone ?? '—'}</div>
+                <div className="hidden w-24 text-sm text-slate-500 md:block">{day(u.createdAt)}</div>
+                <span className={`inline-flex w-28 items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${locked ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
+                  <i className={`h-1.5 w-1.5 rounded-full ${locked ? 'bg-red-500' : 'bg-emerald-500'}`} />{locked ? 'Bị khoá' : 'Hoạt động'}
+                </span>
+                <div className="w-24 text-right">
+                  {protectedRow ? <span className="text-xs text-slate-300">—</span> : (
+                    <button disabled={busyId === u.id} onClick={() => toggle(u)}
+                      className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${locked ? 'border-brand-200 text-brand-700 hover:bg-brand-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}>
+                      {busyId === u.id ? '…' : locked ? 'Mở khoá' : 'Khoá'}
+                    </button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
       )}
+      <Pagination page={data?.page ?? 0} totalPages={data?.totalPages ?? 0} onChange={setPage} />
       {msg && <Toast text={msg} onDone={() => setMsg('')} />}
       {err && data && <Toast type="error" text={err} onDone={() => setErr('')} />}
     </div>
