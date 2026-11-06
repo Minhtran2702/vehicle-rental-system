@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/api_client.dart';
@@ -111,14 +112,44 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     final lat = TextEditingController(text: cur?.latitude.toString() ?? '');
     final lng = TextEditingController(text: cur?.longitude.toString() ?? '');
     double? parse(String s) => double.tryParse(s.trim().replaceAll(',', '.'));
+    String? gps; // chữ trên nút GPS: trạng thái đang lấy / kết quả
+    // Xin quyền rồi đọc toạ độ hiện tại điền vào 2 ô; trả về dòng thông báo cho nút.
+    Future<String> fillGps(TextEditingController la, TextEditingController ln) async {
+      try {
+        if (!await Geolocator.isLocationServiceEnabled()) return 'GPS đang tắt, hãy bật định vị';
+        var perm = await Geolocator.checkPermission();
+        if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
+        if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
+          return 'Chưa được cấp quyền vị trí';
+        }
+        final p = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
+        );
+        la.text = p.latitude.toStringAsFixed(6);
+        ln.text = p.longitude.toStringAsFixed(6);
+        return 'Đã lấy vị trí hiện tại';
+      } catch (_) {
+        return 'Không lấy được vị trí, thử lại';
+      }
+    }
     const kb = TextInputType.numberWithOptions(decimal: true, signed: true);
     return showDialog<VehicleLocation>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Vị trí xe'),
-        content: Form(
+        content: StatefulBuilder(builder: (ctx, setSt) => Form(
           key: form,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
+            OutlinedButton.icon(
+              icon: const Icon(Icons.my_location),
+              label: Text(gps ?? 'Lấy vị trí hiện tại (GPS)'),
+              onPressed: () async {
+                setSt(() => gps = 'Đang lấy vị trí...');
+                final msg = await fillGps(lat, lng);
+                setSt(() => gps = msg);
+              },
+            ),
+            const SizedBox(height: 10),
             TextFormField(
               controller: lat,
               keyboardType: kb,
@@ -143,7 +174,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             const SizedBox(height: 8),
             const Text('Ví dụ TP. Hồ Chí Minh: 10.7769, 106.7009', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
-        ),
+        )),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Huỷ')),
           TextButton(

@@ -7,6 +7,7 @@ import { ALL_FEATURES } from '../../mocks/minh'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
 import { Select, Textarea } from '../../components/Field'
+import MapPicker from '../../components/MapPicker'
 import type { VehicleDraft, VehicleLocation } from '../../types/minh'
 
 /** Thông tin cơ bản của xe – dùng cho form đăng xe (nhiều bước) và tab "Thông tin" khi sửa xe. */
@@ -97,7 +98,6 @@ export function FeaturePicker({ value, onChange }: { value: string[]; onChange: 
 }
 
 export function LocationFields({ loc, set }: { loc: VehicleLocation; set: (l: VehicleLocation) => void }) {
-  const bbox = `${loc.lng - 0.01},${loc.lat - 0.007},${loc.lng + 0.01},${loc.lat + 0.007}`
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-3">
@@ -110,8 +110,7 @@ export function LocationFields({ loc, set }: { loc: VehicleLocation; set: (l: Ve
         {USE_MOCKS && <Textarea label="Ghi chú nhận / trả xe" value={loc.pickupNote} onChange={(e) => set({ ...loc, pickupNote: e.target.value })} />}
         {!USE_MOCKS && <p className="text-xs text-slate-500">Hệ thống hiện lưu toạ độ (vĩ độ, kinh độ) của chỗ nhận xe.</p>}
       </div>
-      <iframe title="Bản đồ" className="h-72 w-full rounded-xl border"
-        src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${loc.lat},${loc.lng}`} />
+      <MapPicker lat={loc.lat} lng={loc.lng} onChange={(lat, lng) => set({ ...loc, lat, lng })} />
     </div>
   )
 }
