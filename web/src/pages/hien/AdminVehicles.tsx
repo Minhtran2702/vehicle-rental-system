@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { AdminVehicle, PageOf, listAdminVehicles, setVehicleStatus } from '../../api/adminHien'
 import { errorMessage } from '../../api/client'
 import { vnd } from '../../components/CarCard'
@@ -17,6 +17,7 @@ const LABEL: Record<string, [string, string]> = {
 
 /** Admin: xem toàn bộ xe và chủ xe, ẩn xe vi phạm hoặc cho hiện lại. */
 export default function AdminVehicles() {
+  const nav = useNavigate()
   const [data, setData] = useState<PageOf<AdminVehicle> | null>(null)
   const [q, setQ] = useState('')
   const [appliedQ, setAppliedQ] = useState('')
@@ -69,10 +70,10 @@ export default function AdminVehicles() {
           {data.items.map((v) => {
             const [label, tint] = LABEL[v.status] ?? [v.status, 'bg-slate-100 text-slate-600']
             return (
-              <li key={v.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+              <li key={v.id} onClick={() => nav(`/vehicles/${v.id}`)} className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 transition hover:bg-slate-50">
                 {v.imageUrl ? <img src={v.imageUrl} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" /> : <div className="h-14 w-20 shrink-0 rounded-lg bg-slate-100" />}
                 <div className="min-w-0 flex-1 basis-48">
-                  <Link to={`/vehicles/${v.id}`} className="font-semibold text-brand-900 hover:underline">{v.name}</Link>
+                  <span className="font-semibold text-brand-900">{v.name}</span>
                   <p className="truncate text-sm text-slate-500">{v.licensePlate} · Chủ xe: {v.ownerName ?? '—'}</p>
                 </div>
                 <div className="hidden w-32 text-sm md:block">
@@ -80,7 +81,7 @@ export default function AdminVehicles() {
                   <p className="text-xs text-slate-500">★ {Number(v.averageRating).toFixed(1)} ({v.totalReviews})</p>
                 </div>
                 <span className={`inline-flex w-28 justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${tint}`}>{label}</span>
-                <button disabled={busyId === v.id} onClick={() => toggle(v)}
+                <button disabled={busyId === v.id} onClick={(e) => { e.stopPropagation(); toggle(v) }}
                   className={`w-24 rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${v.status === 'HIDDEN' ? 'border-brand-200 text-brand-700 hover:bg-brand-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}>
                   {busyId === v.id ? '…' : v.status === 'HIDDEN' ? 'Hiện lại' : 'Ẩn xe'}
                 </button>
