@@ -9,6 +9,7 @@ import '../core/models.dart';
 import '../core/theme.dart';
 import '../vehicle/catalog_models.dart';
 import '../vehicle/catalog_service.dart';
+import '../widgets/heart_button.dart';
 import '../widgets/star_rating.dart';
 
 /// Chi tiết xe cho người thuê (khác màn "quản lý xe" của chủ xe): ảnh, thông số, tiện ích, vị trí, đánh giá và nút Đặt xe.
@@ -99,7 +100,10 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
     final canBook = v.status == 'ACTIVE' && !mine;
 
     return Scaffold(
-      appBar: AppBar(title: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink, fontSize: 18))),
+      appBar: AppBar(
+        title: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink, fontSize: 18)),
+        actions: [HeartButton(vehicleId: v.id, plain: true)],
+      ),
       body: ListView(
         controller: _scroll,
         padding: const EdgeInsets.only(bottom: 24),

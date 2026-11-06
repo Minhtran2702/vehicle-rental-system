@@ -5,6 +5,7 @@ import MainLayout from '../layouts/MainLayout'
 import BookingDetail from '../pages/dat/BookingDetail'
 import VehicleDetail from '../pages/hien/VehicleDetail'
 import Vehicles from '../pages/hien/Vehicles'
+import Favorites from '../pages/hien/Favorites'
 import BookingReceipt from '../pages/dat/BookingReceipt'
 import BookingNew from '../pages/dat/BookingNew'
 import AdminBookings from '../pages/dat/AdminBookings'
@@ -44,6 +45,7 @@ export const router = createBrowserRouter([
         { path: 'my-vehicles/new', element: <VehicleForm /> },
         { path: 'my-vehicles/:id', element: <VehicleManage /> },
         { path: 'reviews', element: <Reviews /> },
+        { path: 'favorites', element: <Favorites /> },
         { path: 'bookings', element: <Bookings /> },
         { path: 'owner/bookings', element: <Navigate to="/bookings?tab=owner" replace /> },
         { path: 'notifications', element: <Notifications /> },

@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../vehicle/catalog_models.dart';
+import 'heart_button.dart';
 
 /// Thẻ xe dùng ở danh sách / trang chủ: ảnh lớn, nhãn giá hình thẻ chìa khoá màu đồng thau.
 class CarCard extends StatelessWidget {
   final CatalogCard v;
   final VoidCallback? onTap;
-  const CarCard({super.key, required this.v, this.onTap});
+  final ValueChanged<bool>? onFavoriteChanged; // true = vừa thả tim, false = vừa bỏ tim
+  const CarCard({super.key, required this.v, this.onTap, this.onFavoriteChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,7 @@ class CarCard extends StatelessWidget {
                 Positioned(left: 12, top: 12, child: _categoryPill()),
                 Positioned(right: 12, top: 12, child: _ratingPill()),
                 Positioned(left: 0, bottom: 14, child: _priceTag()),
+                Positioned(right: 12, bottom: 12, child: HeartButton(vehicleId: v.id, onChanged: onFavoriteChanged)),
               ],
             ),
             Padding(

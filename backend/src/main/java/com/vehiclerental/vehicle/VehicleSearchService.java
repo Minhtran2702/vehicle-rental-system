@@ -152,7 +152,8 @@ public class VehicleSearchService {
         };
     }
 
-    private Card toCard(Vehicle v) {
+    /** Cũng dùng cho danh sách yêu thích (FavoriteService). */
+    Card toCard(Vehicle v) {
         List<VehicleImage> imgs = images.findByVehicleIdOrderByDisplayOrderAscIdAsc(v.getId());
         String cover = imgs.stream().filter(VehicleImage::isPrimaryImage).map(VehicleImage::getImageUrl).findFirst()
                 .orElse(imgs.isEmpty() ? null : imgs.get(0).getImageUrl());

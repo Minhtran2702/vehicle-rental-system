@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { VehicleCard } from '../api/vehicles'
 import { fuelLabel, transmissionLabel } from '../api/vehicles'
+import HeartButton from './HeartButton'
 
 export const vnd = (n: number) => n.toLocaleString('vi-VN') + ' đ'
 
@@ -14,7 +15,7 @@ export function CarSilhouette({ className = '' }: { className?: string }) {
   )
 }
 
-export default function CarCard({ v }: { v: VehicleCard }) {
+export default function CarCard({ v, onUnfavorite }: { v: VehicleCard; onUnfavorite?: () => void }) {
   const [broken, setBroken] = useState(false)
   return (
     <Link to={`/vehicles/${v.id}`} className="group block overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-road-500 hover:shadow-lg">
@@ -26,6 +27,7 @@ export default function CarCard({ v }: { v: VehicleCard }) {
           <div className="flex h-full items-center justify-center text-brand-500/40"><CarSilhouette className="w-44 transition duration-500 group-hover:translate-x-3" /></div>
         )}
         <span className="absolute left-3 top-3 rounded bg-white/95 px-2 py-0.5 text-xs font-semibold text-brand-900">{v.category}</span>
+        <span className="absolute right-3 top-3"><HeartButton vehicleId={v.id} onToggle={(on) => { if (!on) onUnfavorite?.() }} /></span>
       </div>
       <div className="p-4">
         <h3 className="font-semibold text-brand-900">{v.name}</h3>

@@ -1,3 +1,4 @@
+import HeartButton from '../../components/HeartButton'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { VehicleDetail as Detail, VehicleReviews, fuelLabel, getVehicle, getVehicleReviews, transmissionLabel } from '../../api/vehicles'
@@ -82,7 +83,10 @@ export default function VehicleDetail() {
           </section>
 
           <section>
-            <h1 className="text-3xl font-extrabold text-brand-900">{v.name} <span className="text-xl font-semibold text-slate-400">{v.year}</span></h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h1 className="text-3xl font-extrabold text-brand-900">{v.name} <span className="text-xl font-semibold text-slate-400">{v.year}</span></h1>
+              <HeartButton vehicleId={v.id} withLabel />
+            </div>
             <p className="mt-1 flex items-center gap-2 text-sm text-slate-600">
               <StarRating value={Math.round(v.rating)} size="text-base" />
               {v.reviewCount > 0 ? <span>{Number(v.rating).toFixed(1)} ({v.reviewCount} đánh giá)</span> : <span className="text-slate-400">Chưa có đánh giá</span>}
