@@ -64,6 +64,11 @@ public class OtpService {
         return proof;
     }
 
+    /** Kiểm tra mã và dùng luôn (không cần proof), ví dụ khi đặt lại mật khẩu. Sai thì ném lỗi. */
+    public void verifyAndConsume(String email, String code) {
+        proofs.remove(verify(email, code));
+    }
+
     /** Dùng proof (một lần) để chứng minh email đã xác minh. */
     public boolean consumeProof(String proof, String email) {
         if (proof == null) return false;

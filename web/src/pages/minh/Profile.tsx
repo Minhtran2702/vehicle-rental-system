@@ -1,5 +1,5 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
-import { deleteAddress, getProfile, listAddresses, saveAddress, updateProfile, uploadImage } from '../../api/minh'
+import { changePassword, deleteAddress, getProfile, listAddresses, saveAddress, updateProfile, uploadImage } from '../../api/minh'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
@@ -17,6 +17,8 @@ export default function Profile() {
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
+  const [pwOpen, setPwOpen] = useState(false)
+  const [pw, setPw] = useState({ old: '', next: '', again: '' })
   const [edit, setEdit] = useState<(Omit<Address, 'id'> & { id?: number }) | null>(null)
 
   useEffect(() => {
@@ -30,6 +32,17 @@ export default function Profile() {
   async function saveProfile(e: FormEvent) {
     e.preventDefault(); setSaving(true)
     try { await updateProfile(p!); setMsg('Đã lưu hồ sơ') } catch (x) { setErr(errorMessage(x)) } finally { setSaving(false) }
+  }
+
+  async function submitPw(e: FormEvent) {
+    e.preventDefault()
+    if (pw.next.length < 8) return setErr('Mật khẩu mới tối thiểu 8 ký tự')
+    if (!/[A-Za-z]/.test(pw.next) || !/\d/.test(pw.next)) return setErr('Mật khẩu mới cần có cả chữ và số')
+    if (pw.next !== pw.again) return setErr('Mật khẩu nhập lại không khớp')
+    try {
+      await changePassword(pw.old, pw.next)
+      setPwOpen(false); setPw({ old: '', next: '', again: '' }); setMsg('Đã đổi mật khẩu')
+    } catch (x) { setErr(errorMessage(x)) }
   }
 
   async function onAvatar(e: ChangeEvent<HTMLInputElement>) {
@@ -78,6 +91,11 @@ export default function Profile() {
         </div>
       </form>
 
+      <section className="flex items-center justify-between rounded-xl border bg-white p-4 shadow-sm">
+        <div><h2 className="text-lg font-semibold">Mật khẩu</h2><p className="text-sm text-slate-500">Đổi mật khẩu đăng nhập của bạn.</p></div>
+        <Button variant="secondary" onClick={() => setPwOpen(true)}>Đổi mật khẩu</Button>
+      </section>
+
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Sổ địa chỉ</h2>
@@ -116,6 +134,15 @@ export default function Profile() {
             <div className="flex justify-end gap-2"><Button variant="secondary" type="button" onClick={() => setEdit(null)}>Hủy</Button><Button type="submit">Lưu</Button></div>
           </form>
         )}
+      </Modal>
+
+      <Modal open={pwOpen} title="Đổi mật khẩu" onClose={() => setPwOpen(false)}>
+        <form onSubmit={submitPw} className="space-y-3">
+          <Input label="Mật khẩu hiện tại" type="password" value={pw.old} onChange={(e) => setPw({ ...pw, old: e.target.value })} required />
+          <Input label="Mật khẩu mới" type="password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} required />
+          <Input label="Nhập lại mật khẩu mới" type="password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} required />
+          <div className="flex justify-end gap-2"><Button variant="secondary" type="button" onClick={() => setPwOpen(false)}>Hủy</Button><Button type="submit">Đổi mật khẩu</Button></div>
+        </form>
       </Modal>
 
       {msg && <Toast text={msg} onDone={() => setMsg('')} />}

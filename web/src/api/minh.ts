@@ -322,3 +322,24 @@ export async function listAudit(): Promise<AuditLog[]> {
   }
   await delay(); return clone(seedAudit)
 }
+
+// ---------- Quên / đổi mật khẩu ----------
+// Quên mật khẩu: gửi mã về email (mock: mã đúng luôn là 123456)
+export async function forgotPassword(email: string) {
+  if (!USE_MOCKS) { await api.post('/api/auth/forgot-password', { email }); return }
+  await delay()
+}
+
+export async function resetPassword(email: string, code: string, newPassword: string) {
+  if (!USE_MOCKS) { await api.post('/api/auth/reset-password', { email, code, newPassword }); return }
+  await delay()
+  if (code !== '123456') throw new Error('Mã xác minh không đúng')
+  const u = mockUsers.find((x) => x.email === email)
+  if (u) u.password = newPassword
+}
+
+// Đổi mật khẩu khi đang đăng nhập
+export async function changePassword(oldPassword: string, newPassword: string) {
+  if (!USE_MOCKS) { await api.put('/api/users/me/password', { oldPassword, newPassword }); return }
+  await delay()
+}

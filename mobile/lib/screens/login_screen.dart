@@ -88,7 +88,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 12),
                     Text(_error!, style: const TextStyle(color: AppColors.danger)),
                   ],
-                  const SizedBox(height: 22),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(onPressed: () => context.go('/forgot-password'), child: const Text('Quên mật khẩu?')),
+                  ),
+                  const SizedBox(height: 6),
                   ElevatedButton(
                     onPressed: _loading ? null : _submit,
                     child: _loading

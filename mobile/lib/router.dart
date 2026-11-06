@@ -18,6 +18,8 @@ import 'screens/admin_stats_screen.dart';
 import 'screens/admin_users_screen.dart';
 import 'screens/booking_new_screen.dart';
 import 'screens/bookings_screen.dart';
+import 'screens/change_password_screen.dart';
+import 'screens/forgot_password_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/maintenance_screen.dart';
 import 'screens/my_vehicles_screen.dart';
@@ -51,8 +53,10 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       // --- Màn hình Khách (không bọc thanh dưới): thêm ở đây ---
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
+      GoRoute(path: '/forgot-password', builder: (_, __) => const ForgotPasswordScreen()),
       // --- Màn hình Người dùng (cần đăng nhập, không bọc thanh dưới) ---
       GoRoute(path: '/vehicles/:id', builder: (_, s) => VehiclePublicScreen(vehicleId: s.pathParameters['id']!, openReviews: s.uri.queryParameters['reviews'] == '1')),
+      GoRoute(path: '/me/password', builder: (_, __) => const ChangePasswordScreen()),
       GoRoute(path: '/me/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/me/addresses', builder: (_, __) => const AddressBookScreen()),
       GoRoute(path: '/me/notifications', builder: (_, __) => const NotificationsScreen()),

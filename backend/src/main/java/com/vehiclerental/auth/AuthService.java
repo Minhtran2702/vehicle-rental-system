@@ -85,6 +85,51 @@ public class AuthService {
         return toDto(u);
     }
 
+    private static void checkPassword(String p) {
+        if (p == null || p.length() < 8 || p.length() > 72) throw AppException.badRequest("Mật khẩu từ 8 đến 72 ký tự");
+        if (!p.matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) throw AppException.badRequest("Mật khẩu cần có cả chữ và số");
+    }
+
+    /** Quên mật khẩu: gửi mã về email. Email không có tài khoản thì im lặng (không để lộ email nào đã đăng ký). */
+    @Transactional(readOnly = true)
+    public void forgotPassword(String email) {
+        String e = email == null ? "" : email.trim().toLowerCase();
+        User u = users.findByEmailIgnoreCase(e).orElse(null);
+        if (u == null || !"ACTIVE".equals(u.getStatus())) return;
+        otp.send(e);
+    }
+
+    /** Đặt lại mật khẩu bằng mã gửi về email. Xong thì mọi phiên đăng nhập cũ bị đăng xuất. */
+    @Transactional
+    public void resetPassword(String email, String code, String newPassword) {
+        checkPassword(newPassword);
+        String e = email == null ? "" : email.trim().toLowerCase();
+        otp.verifyAndConsume(e, code);
+        User u = users.findByEmailIgnoreCase(e).orElseThrow(() -> AppException.badRequest("Mã không đúng hoặc đã hết hạn"));
+        u.setPasswordHash(encoder.encode(newPassword));
+        users.save(u);
+        revokeAll(u.getId());
+        audit.log(u.getId(), "PASSWORD_RESET", "user", u.getId(), null, Map.of("email", e));
+    }
+
+    /** Đổi mật khẩu khi đang đăng nhập: cần nhập đúng mật khẩu hiện tại. */
+    @Transactional
+    public void changePassword(UUID userId, String oldPassword, String newPassword) {
+        User u = users.findById(userId).orElseThrow(() -> AppException.unauthorized("Tài khoản không tồn tại"));
+        if (oldPassword == null || !encoder.matches(oldPassword, u.getPasswordHash())) {
+            throw AppException.badRequest("Mật khẩu hiện tại không đúng");
+        }
+        checkPassword(newPassword);
+        if (newPassword.equals(oldPassword)) throw AppException.badRequest("Mật khẩu mới phải khác mật khẩu hiện tại");
+        u.setPasswordHash(encoder.encode(newPassword));
+        users.save(u);
+        audit.log(u.getId(), "PASSWORD_CHANGE", "user", u.getId(), null, Map.of());
+    }
+
+    private void revokeAll(UUID userId) {
+        for (RefreshToken rt : refreshTokens.findByUserIdAndRevokedFalse(userId)) rt.setRevoked(true);
+    }
+
     @Transactional
     public AuthResponse login(LoginRequest req) {
         User u = users.findByEmailIgnoreCase(req.email().trim()).orElse(null);

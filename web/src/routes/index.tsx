@@ -24,6 +24,7 @@ import { Forbidden, NotFound } from '../pages/NotFound'
 import MyVehicles from '../pages/minh/MyVehicles'
 import Profile from '../pages/minh/Profile'
 import Register from '../pages/minh/Register'
+import ForgotPassword from '../pages/minh/ForgotPassword'
 import Reviews from '../pages/minh/Reviews'
 import VehicleForm from '../pages/minh/VehicleForm'
 import VehicleManage from '../pages/minh/VehicleManage'
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Home /> },
       { path: 'login', element: <Login /> },
       { path: 'register', element: <Register /> },
+      { path: 'forgot-password', element: <ForgotPassword /> },
       // --- Trang của Khách: thêm ở đây ---
       { path: 'vehicles', element: <Vehicles /> },
       { path: 'vehicles/:id', element: <VehicleDetail /> },

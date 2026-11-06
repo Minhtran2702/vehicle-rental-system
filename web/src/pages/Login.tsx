@@ -9,7 +9,7 @@ import Input from '../components/Input'
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const location = useLocation() as { state?: { from?: string; registered?: boolean } }
+  const location = useLocation() as { state?: { from?: string; registered?: boolean; passwordReset?: boolean } }
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -35,9 +35,11 @@ export default function Login() {
       <img src="/logo.png" alt="Car Rental" className="mx-auto h-20 w-auto" />
       <h1 className="text-center text-xl font-semibold">Đăng nhập</h1>
       {location.state?.registered && <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">Đăng ký thành công, hãy đăng nhập.</p>}
+      {location.state?.passwordReset && <p className="rounded-lg bg-green-50 p-3 text-sm text-green-700">Đã đặt lại mật khẩu, hãy đăng nhập.</p>}
       <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <Input label="Mật khẩu" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
       {error && <p className="text-sm text-red-600">{error}</p>}
+      <div className="text-right"><Link to="/forgot-password" className="text-sm text-brand-600">Quên mật khẩu?</Link></div>
       <Button type="submit" loading={loading} className="w-full">Đăng nhập</Button>
       <p className="text-center text-sm text-slate-500">Chưa có tài khoản? <Link to="/register" className="text-brand-600">Đăng ký</Link></p>
       <p className="text-center text-xs text-slate-400">Demo: user@vrs.local / owner@vrs.local / admin@vrs.local – mật khẩu 123456</p>
