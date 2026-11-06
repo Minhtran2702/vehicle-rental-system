@@ -155,7 +155,11 @@ export default function VehicleForm() {
     if (USE_MOCKS && !loc.address.trim()) { setError('Vui lòng nhập địa chỉ nhận xe'); return }
     setLoading(true); setError('')
     try { const v = await createVehicle(d, images, features, loc); navigate(`/my-vehicles/${v.id}`) }
-    catch (x) { setError(errorMessage(x)) } finally { setLoading(false) }
+    catch (x) {
+      const msg = errorMessage(x)
+      // Biển số chỉ được server kiểm tra lúc đăng xe, nên nếu trùng thì quay về bước 1 và báo ngay dưới ô Biển số
+      if (/biển số/i.test(msg)) { setStep(0); setErrors({ plate: msg }); setError('') } else setError(msg)
+    } finally { setLoading(false) }
   }
 
   return (
@@ -202,7 +206,7 @@ export default function VehicleForm() {
       </div>
 
       <div className="mt-4 flex justify-between">
-        <Button type="button" variant="secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>Quay lại</Button>
+        <Button type="button" variant="secondary" disabled={step === 0} onClick={() => { setError(''); setStep(step - 1) }}>Quay lại</Button>
         {step < STEPS.length - 1
           ? <Button type="button" onClick={next}>Tiếp tục</Button>
           : <Button type="submit" loading={loading}>Đăng xe</Button>}
