@@ -1,6 +1,6 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { createVehicle, getCatalog } from '../../api/minh'
+import { createVehicle, getCatalog, plateExists } from '../../api/minh'
 import type { Catalog } from '../../api/minh'
 import { errorMessage, USE_MOCKS } from '../../api/client'
 import { ALL_FEATURES } from '../../mocks/minh'
@@ -64,6 +64,7 @@ export function validateDraft(d: VehicleDraft) {
   if (d.seats < 1 || d.seats > 16) e.seats = 'Số chỗ từ 1 đến 16'
   if (d.pricePerDay < 50000) e.pricePerDay = 'Giá tối thiểu 50.000đ'
   if (d.deposit < 0) e.deposit = 'Tiền cọc không hợp lệ'
+  else if (d.deposit > d.pricePerDay) e.deposit = 'Tiền cọc không được lớn hơn giá thuê / ngày'
   return e
 }
 
@@ -119,7 +120,7 @@ export function LocationFields({ loc, set }: { loc: VehicleLocation; set: (l: Ve
 
 export const emptyDraft: VehicleDraft = {
   name: '', model: '', color: '', mileage: 0, brand: '', brandId: 0, category: '', categoryId: 0, plate: '', year: 2022, seats: 5, transmission: 'AUTO', fuel: 'GASOLINE',
-  pricePerDay: 700000, deposit: 3000000, description: '', status: 'ACTIVE',
+  pricePerDay: 700000, deposit: 500000, description: '', status: 'ACTIVE',
 }
 export const emptyLoc: VehicleLocation = { address: '', city: 'TP. Hồ Chí Minh', lat: 10.7769, lng: 106.7009, pickupNote: '' }
 
@@ -136,6 +137,7 @@ export default function VehicleForm() {
   const [loc, setLoc] = useState<VehicleLocation>(emptyLoc)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [checking, setChecking] = useState(false)
 
   function onFiles(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from<File>(e.target.files ?? []).filter((f: File) => f.type.startsWith('image/') && f.size <= 5 * 1024 * 1024)
@@ -143,9 +145,20 @@ export default function VehicleForm() {
     e.target.value = ''
   }
 
-  function next() {
+  async function next() {
     setError('')
-    if (step === 0) { const e = validateDraft(d); setErrors(e); if (Object.keys(e).length) return }
+    if (step === 0) {
+      const e = validateDraft(d)
+      // Biển số hợp lệ về dạng thì hỏi server xem đã trùng chưa, trùng thì chặn ngay ở bước 1
+      if (!e.plate) {
+        setChecking(true)
+        try { if (await plateExists(d.plate)) e.plate = 'Biển số đã tồn tại' }
+        catch { /* không hỏi được thì bỏ qua, server vẫn kiểm tra lại lúc đăng xe */ }
+        finally { setChecking(false) }
+      }
+      setErrors(e)
+      if (Object.keys(e).length) return
+    }
     if (USE_MOCKS && step === 1 && images.length < 1) { setError('Cần ít nhất 1 ảnh xe'); return }
     setStep(step + 1)
   }
@@ -208,7 +221,7 @@ export default function VehicleForm() {
       <div className="mt-4 flex justify-between">
         <Button type="button" variant="secondary" disabled={step === 0} onClick={() => { setError(''); setStep(step - 1) }}>Quay lại</Button>
         {step < STEPS.length - 1
-          ? <Button type="button" onClick={next}>Tiếp tục</Button>
+          ? <Button type="button" loading={checking} onClick={next}>Tiếp tục</Button>
           : <Button type="submit" loading={loading}>Đăng xe</Button>}
       </div>
     </form>

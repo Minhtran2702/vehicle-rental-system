@@ -48,6 +48,13 @@ public class OwnerVehicleController {
         return ApiResponse.ok("Đăng xe thành công", service.create(req));
     }
 
+    /** Hỏi nhanh biển số đã có xe nào dùng chưa (excludeId: bỏ qua chính xe đang sửa). */
+    @GetMapping("/plate-exists")
+    public ApiResponse<Boolean> plateExists(@org.springframework.web.bind.annotation.RequestParam String plate,
+                                            @org.springframework.web.bind.annotation.RequestParam(required = false) UUID excludeId) {
+        return ApiResponse.ok(service.plateExists(plate, excludeId));
+    }
+
     @GetMapping("/{id}")
     public ApiResponse<VehicleDetail> get(@PathVariable UUID id) {
         return ApiResponse.ok(service.get(id));

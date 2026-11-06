@@ -83,10 +83,23 @@ public class OwnerVehicleService {
     }
 
     // ---------------- Đăng xe / sửa xe ----------------
+    public boolean plateExists(String plate, UUID excludeId) {
+        String p = plate == null ? "" : plate.trim().toUpperCase();
+        return excludeId == null ? vehicles.existsByLicensePlateIgnoreCase(p) : vehicles.existsByLicensePlateIgnoreCaseAndIdNot(p, excludeId);
+    }
+
+    /** Luật của dự án: tiền cọc không được lớn hơn giá thuê một ngày. */
+    private static void checkDeposit(VehicleRequest r) {
+        if (r.securityDeposit().compareTo(r.pricePerDay()) > 0) {
+            throw AppException.badRequest("Tiền cọc không được lớn hơn giá thuê / ngày");
+        }
+    }
+
     @Transactional
     public VehicleDetail create(CreateVehicleRequest req) {
         UUID me = SecurityUtils.current().id();
         VehicleRequest r = req.vehicle();
+        checkDeposit(r);
         String plate = r.licensePlate().trim().toUpperCase();
         if (vehicles.existsByLicensePlateIgnoreCase(plate)) throw AppException.conflict("Biển số đã tồn tại");
         List<String> imageUrls = req.imageUrls() == null ? List.of() : req.imageUrls().stream().filter(s -> s != null && !s.isBlank()).toList();
@@ -113,6 +126,7 @@ public class OwnerVehicleService {
     @Transactional
     public VehicleDetail update(UUID id, VehicleRequest r) {
         Vehicle v = load(id, false);
+        checkDeposit(r);
         String plate = r.licensePlate().trim().toUpperCase();
         if (vehicles.existsByLicensePlateIgnoreCaseAndIdNot(plate, id)) throw AppException.conflict("Biển số đã tồn tại");
         Map<String, Object> before = snapshot(v);

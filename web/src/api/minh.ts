@@ -226,6 +226,17 @@ export async function saveFeatures(id: string, features: string[]) {
   if (!USE_MOCKS) { await api.put(`/api/owner/vehicles/${id}/features`, { features }); return getMyVehicle(id) }
   await delay(); return mutate(id, (v) => { v.features = features })
 }
+/** Biển số đã có xe nào dùng chưa. excludeId: bỏ qua chính xe đang sửa. */
+export async function plateExists(plate: string, excludeId?: string): Promise<boolean> {
+  const p = plate.trim()
+  if (!USE_MOCKS) {
+    const res = await api.get('/api/owner/vehicles/plate-exists', { params: { plate: p, ...(excludeId ? { excludeId } : {}) } })
+    return res.data.data === true
+  }
+  await delay()
+  return vehicles.some((v) => v.id !== excludeId && v.plate.toLowerCase() === p.toLowerCase())
+}
+
 export async function saveLocation(id: string, loc: VehicleLocation) {
   if (!USE_MOCKS) { await api.put(`/api/owner/vehicles/${id}/location`, { latitude: loc.lat, longitude: loc.lng }); return getMyVehicle(id) }
   await delay(); return mutate(id, (v) => { v.location = loc })
