@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { AdminReview, PageOf, listAdminReviews, setReviewHidden } from '../../api/adminHien'
 import { errorMessage } from '../../api/client'
+import { useNavigate } from 'react-router-dom'
 import Pagination from '../../components/Pagination'
 import Spinner from '../../components/Spinner'
 import StarRating from '../../components/StarRating'
@@ -11,6 +12,7 @@ const TABS = [{ v: '', t: 'Tất cả' }, { v: 'false', t: 'Đang hiện' }, { v
 
 /** Admin: xem mọi đánh giá, tìm theo khách / xe / nội dung, lọc theo số sao, ẩn hoặc hiện lại đánh giá vi phạm. */
 export default function AdminReviews() {
+  const nav = useNavigate()
   const [data, setData] = useState<PageOf<AdminReview> | null>(null)
   const [q, setQ] = useState('')
   const [appliedQ, setAppliedQ] = useState('')
@@ -69,7 +71,7 @@ export default function AdminReviews() {
       ) : (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-white shadow-sm">
           {data.items.map((r) => (
-            <li key={r.id} className={`flex flex-wrap items-start gap-4 px-5 py-4 ${r.hidden ? 'bg-slate-50' : ''}`}>
+            <li key={r.id} onClick={() => nav(`/vehicles/${r.vehicleId}#reviews`)} className={`flex cursor-pointer flex-wrap items-start gap-4 px-5 py-4 transition hover:bg-slate-50 ${r.hidden ? 'bg-slate-50' : ''}`}>
               <div className="min-w-0 flex-1 basis-64">
                 <div className="flex flex-wrap items-center gap-2">
                   <StarRating value={r.rating} size="text-base" />
@@ -79,7 +81,7 @@ export default function AdminReviews() {
                 <p className={`mt-1 text-sm ${r.hidden ? 'text-slate-400 line-through' : 'text-slate-700'}`}>{r.comment || <i className="text-slate-400">(không có nhận xét)</i>}</p>
                 <p className="mt-1 text-xs text-slate-500">{r.customerName} · {day(r.createdAt)}</p>
               </div>
-              <button disabled={busyId === r.id} onClick={() => toggle(r)}
+              <button disabled={busyId === r.id} onClick={(e) => { e.stopPropagation(); toggle(r) }}
                 className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${r.hidden ? 'border-brand-200 text-brand-700 hover:bg-brand-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}>
                 {busyId === r.id ? '…' : r.hidden ? 'Hiện lại' : 'Ẩn'}
               </button>
