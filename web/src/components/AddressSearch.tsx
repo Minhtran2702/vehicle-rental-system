@@ -16,8 +16,7 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
     onPick(Math.round(p.lat * 1e6) / 1e6, Math.round(p.lng * 1e6) / 1e6)
   }
 
-  async function search(e: React.FormEvent) {
-    e.preventDefault()
+  async function search() {
     const text = q.trim()
     if (!text) return
     setBusy(true); setMsg(''); setResults([])
@@ -39,17 +38,19 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
   return (
     <div className="space-y-2">
       <label className="block text-sm font-medium text-slate-700">Tìm địa chỉ nhận xe</label>
-      <form onSubmit={search} className="flex gap-2">
+      {/* Không dùng thẻ form: trang đăng xe đã nằm trong một form, form lồng nhau sẽ làm Enter gửi cả form ngoài */}
+      <div className="flex gap-2">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void search() } }}
           placeholder="Ví dụ: 84A Nguyên Hồng, Gò Vấp"
           className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:border-slate-400"
         />
-        <button type="submit" disabled={busy || !q.trim()} className="shrink-0 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+        <button type="button" onClick={() => void search()} disabled={busy || !q.trim()} className="shrink-0 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
           {busy ? 'Đang tìm...' : 'Tìm'}
         </button>
-      </form>
+      </div>
       {msg && <p className="text-xs text-slate-500">{msg}</p>}
       {results.length > 0 && (
         <ul className="max-h-48 divide-y overflow-auto rounded-lg border bg-white text-sm">
