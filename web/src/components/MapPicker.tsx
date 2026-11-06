@@ -57,7 +57,7 @@ export default function MapPicker({ lat, lng, onChange }: { lat: number; lng: nu
     const cur = marker.current.getLatLng()
     if (Math.abs(cur.lat - lat) > 1e-7 || Math.abs(cur.lng - lng) > 1e-7) {
       marker.current.setLatLng([lat, lng])
-      map.current.panTo([lat, lng])
+      map.current.setView([lat, lng], Math.max(map.current.getZoom(), 16))
     }
   }, [lat, lng])
 

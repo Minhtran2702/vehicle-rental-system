@@ -7,6 +7,7 @@ import { ALL_FEATURES } from '../../mocks/minh'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
 import { Select, Textarea } from '../../components/Field'
+import AddressSearch from '../../components/AddressSearch'
 import MapPicker from '../../components/MapPicker'
 import type { VehicleDraft, VehicleLocation } from '../../types/minh'
 
@@ -103,6 +104,7 @@ export function LocationFields({ loc, set }: { loc: VehicleLocation; set: (l: Ve
       <div className="space-y-3">
         {USE_MOCKS && <Input label="Địa chỉ nhận xe" value={loc.address} onChange={(e) => set({ ...loc, address: e.target.value })} />}
         {USE_MOCKS && <Input label="Tỉnh / Thành phố" value={loc.city} onChange={(e) => set({ ...loc, city: e.target.value })} />}
+        <AddressSearch onPick={(lat, lng) => set({ ...loc, lat, lng })} />
         <div className="grid grid-cols-2 gap-3">
           <Input label="Vĩ độ" type="number" step="0.0001" value={loc.lat} onChange={(e) => set({ ...loc, lat: Number(e.target.value) })} />
           <Input label="Kinh độ" type="number" step="0.0001" value={loc.lng} onChange={(e) => set({ ...loc, lng: Number(e.target.value) })} />
