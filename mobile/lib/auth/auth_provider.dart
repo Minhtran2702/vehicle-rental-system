@@ -84,6 +84,7 @@ class AuthProvider extends ChangeNotifier {
     required String phone,
     required String password,
     String? phoneIdToken,
+    String? otpProof,
   }) async {
     if (AppConfig.useMocks) {
       await delay();
@@ -100,6 +101,7 @@ class AuthProvider extends ChangeNotifier {
           'phone': phone,
           'password': password,
           if (phoneIdToken != null) 'phoneIdToken': phoneIdToken,
+          if (otpProof != null) 'otpProof': otpProof,
         });
       } on DioException catch (e) {
         throw Exception(errorMessage(e));

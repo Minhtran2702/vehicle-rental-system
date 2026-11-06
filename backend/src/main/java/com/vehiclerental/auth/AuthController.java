@@ -23,8 +23,11 @@ public class AuthController {
 
     private final AuthService service;
 
-    public AuthController(AuthService service) {
+    private final OtpService otp;
+
+    public AuthController(AuthService service, OtpService otp) {
         this.service = service;
+        this.otp = otp;
     }
 
     @PostMapping("/register")
@@ -37,6 +40,19 @@ public class AuthController {
     public ApiResponse<Void> check(@RequestParam String email, @RequestParam(required = false) String phone) {
         service.checkAvailable(email, phone);
         return ApiResponse.ok("Có thể đăng ký", null);
+    }
+
+    /** Gửi mã OTP về số điện thoại. Body: {"phone":"0909123456"} */
+    @PostMapping("/otp/send")
+    public ApiResponse<Void> otpSend(@RequestBody java.util.Map<String, String> body) {
+        otp.send(body.get("phone"));
+        return ApiResponse.ok("Đã gửi mã OTP", null);
+    }
+
+    /** Kiểm tra mã. Đúng thì trả về proof để gửi kèm lúc đăng ký. Body: {"phone":"...","code":"123456"} */
+    @PostMapping("/otp/verify")
+    public ApiResponse<java.util.Map<String, String>> otpVerify(@RequestBody java.util.Map<String, String> body) {
+        return ApiResponse.ok("Xác minh thành công", java.util.Map.of("proof", otp.verify(body.get("phone"), body.get("code"))));
     }
 
     @PostMapping("/login")

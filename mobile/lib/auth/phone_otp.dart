@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/api_client.dart';
@@ -16,11 +17,26 @@ class PhoneOtp {
   /// idToken Firebase của số điện thoại đã xác minh (null nếu chưa xác minh hoặc đang chạy giả lập).
   static String? idToken;
 
+  /// Chứng nhận số điện thoại đã xác minh khi dùng OTP do Back-end gửi.
+  static String? otpProof;
+
+  static String _phoneSent = '';
+
   /// Gửi mã về số điện thoại (dạng 0909123456).
   static Future<void> send(String phone) async {
+    _phoneSent = phone;
     idToken = null;
+    otpProof = null;
     if (AppConfig.useMocks) {
       await delay();
+      return;
+    }
+    if (AppConfig.otpMode != 'firebase') {
+      try {
+        await ApiClient.instance.dio.post('/api/auth/otp/send', data: {'phone': phone});
+      } on DioException catch (e) {
+        throw Exception(errorMessage(e));
+      }
       return;
     }
     final done = Completer<void>();
@@ -53,6 +69,16 @@ class PhoneOtp {
     if (AppConfig.useMocks) {
       await delay();
       return code == '123456';
+    }
+    if (AppConfig.otpMode != 'firebase') {
+      try {
+        final res = await ApiClient.instance.dio.post('/api/auth/otp/verify', data: {'phone': _phoneSent, 'code': code});
+        otpProof = res.data['data']['proof'] as String;
+        return true;
+      } on DioException catch (e) {
+        if (e.response?.statusCode == 400 && (errorMessage(e).contains('không đúng'))) return false;
+        throw Exception(errorMessage(e));
+      }
     }
     if (idToken != null) return true; // đã tự xác minh
     final id = _verificationId;

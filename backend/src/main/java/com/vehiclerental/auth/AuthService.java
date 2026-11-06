@@ -34,9 +34,10 @@ public class AuthService {
     private final JwtService jwt;
     private final AuditService audit;
     private final FirebasePhoneVerifier phoneVerifier;
+    private final OtpService otp;
 
     public AuthService(UserRepository users, RoleRepository roles, UserProfileRepository profiles,
-                       RefreshTokenRepository refreshTokens, PasswordEncoder encoder, JwtService jwt, AuditService audit, FirebasePhoneVerifier phoneVerifier) {
+                       RefreshTokenRepository refreshTokens, PasswordEncoder encoder, JwtService jwt, AuditService audit, FirebasePhoneVerifier phoneVerifier, OtpService otp) {
         this.users = users;
         this.roles = roles;
         this.profiles = profiles;
@@ -45,6 +46,7 @@ public class AuthService {
         this.jwt = jwt;
         this.audit = audit;
         this.phoneVerifier = phoneVerifier;
+        this.otp = otp;
     }
 
     /** Kiểm tra email và số điện thoại chưa ai dùng. Trùng thì báo lỗi 409. */
@@ -71,6 +73,10 @@ public class AuthService {
             if (req.phone() == null || !verified.equals(req.phone().trim())) {
                 throw AppException.badRequest("Số điện thoại đã xác minh không khớp với số đăng ký");
             }
+        }
+        if (req.otpProof() != null && !req.otpProof().isBlank()
+                && !otp.consumeProof(req.otpProof().trim(), req.phone())) {
+            throw AppException.badRequest("Xác minh số điện thoại đã hết hạn hoặc không khớp, vui lòng gửi lại mã OTP");
         }
         Role role = roles.findByName("CUSTOMER").orElseThrow(() -> new IllegalStateException("Thiếu vai trò CUSTOMER trong CSDL"));
         User u = new User();

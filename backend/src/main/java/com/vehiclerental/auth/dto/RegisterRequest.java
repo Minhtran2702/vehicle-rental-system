@@ -15,5 +15,7 @@ public record RegisterRequest(
         @Size(min = 8, max = 72, message = "Mật khẩu từ 8 đến 72 ký tự")
         @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "Mật khẩu cần có cả chữ và số") String password,
         /** idToken Firebase sau khi nhập đúng OTP. Có thì server kiểm tra số điện thoại thật sự thuộc về người đăng ký. */
-        String phoneIdToken) {
+        String phoneIdToken,
+        /** Chứng nhận từ /api/auth/otp/verify (OTP do Back-end gửi). */
+        String otpProof) {
 }

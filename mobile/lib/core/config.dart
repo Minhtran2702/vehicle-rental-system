@@ -6,6 +6,10 @@ class AppConfig {
   static const String apiUrl =
       String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:8080');
 
+  /// Cách gửi OTP khi chạy thật: 'server' (Back-end tự gửi, gửi vào máy ảo qua adb) hoặc 'firebase' (SMS thật).
+  static const String otpMode =
+      String.fromEnvironment('OTP_MODE', defaultValue: 'server');
+
   /// true = dùng dữ liệu giả (không cần Back-end); false = gọi API thật.
   static const bool useMocks =
       bool.fromEnvironment('USE_MOCKS', defaultValue: true);
