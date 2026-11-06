@@ -14,7 +14,8 @@ import '../widgets/star_rating.dart';
 /// Chi tiết xe cho người thuê (khác màn "quản lý xe" của chủ xe): ảnh, thông số, tiện ích, vị trí, đánh giá và nút Đặt xe.
 class VehiclePublicScreen extends StatefulWidget {
   final String vehicleId;
-  const VehiclePublicScreen({super.key, required this.vehicleId});
+  final bool openReviews; // true: mở xong thì tự kéo xuống phần đánh giá (vào từ thông báo)
+  const VehiclePublicScreen({super.key, required this.vehicleId, this.openReviews = false});
 
   @override
   State<VehiclePublicScreen> createState() => _VehiclePublicScreenState();
@@ -25,6 +26,9 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
   CatalogReviews? _reviews;
   String? _error;
   int _shot = 0;
+  final _scroll = ScrollController();
+  final _reviewsKey = GlobalKey();
+  bool _scrolled = false;
 
   @override
   void initState() {
@@ -43,9 +47,31 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
         final r = await CatalogService.reviews(widget.vehicleId);
         if (mounted) setState(() => _reviews = r);
       } catch (_) {}
+      _scrollToReviews();
     } catch (e) {
       if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
     }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Kéo xuống phần đánh giá: nhảy xuống cuối cho ListView dựng phần đó, rồi căn đầu phần đánh giá lên trên.
+  void _scrollToReviews() {
+    if (!widget.openReviews || _scrolled || !mounted) return;
+    _scrolled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _reviewsKey.currentContext;
+        if (!mounted || ctx == null) return;
+        Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 400), alignment: 0.0);
+      });
+    });
   }
 
   @override
@@ -75,6 +101,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink, fontSize: 18))),
       body: ListView(
+        controller: _scroll,
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           _gallery(v),
@@ -114,7 +141,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
                     Text(v.ownerName!, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink)),
                   ]),
                 ],
-                _heading('Đánh giá'),
+                KeyedSubtree(key: _reviewsKey, child: _heading('Đánh giá')),
                 _reviewsBlock(),
               ],
             ),

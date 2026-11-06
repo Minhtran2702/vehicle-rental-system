@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { VehicleDetail as Detail, VehicleReviews, fuelLabel, getVehicle, getVehicleReviews, transmissionLabel } from '../../api/vehicles'
 import { Availability, checkAvailability } from '../../api/dat'
 import { errorMessage } from '../../api/client'
@@ -14,6 +14,7 @@ const fmt = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 
 export default function VehicleDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { hash } = useLocation()
   const { user } = useAuth()
   const [v, setV] = useState<Detail | null>(null)
   const [reviews, setReviews] = useState<VehicleReviews | null>(null)
@@ -29,6 +30,13 @@ export default function VehicleDetail() {
     getVehicleReviews(id).then(setReviews).catch(() => {})
     checkAvailability(id).then(setAvail).catch(() => {})
   }, [id])
+
+  // Vào từ thông báo "có đánh giá mới" (#reviews): đợi xe + đánh giá tải xong rồi kéo xuống phần đánh giá
+  useEffect(() => {
+    if (hash !== '#reviews' || !v || !reviews) return
+    const t = setTimeout(() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
+    return () => clearTimeout(t)
+  }, [hash, v, reviews])
 
   if (err) return (
     <div className="mx-auto max-w-lg rounded-2xl border bg-white p-8 text-center">
@@ -109,7 +117,7 @@ export default function VehicleDetail() {
             ) : <p className="text-sm text-slate-500">Chủ xe chưa cập nhật vị trí. Bạn có thể hẹn nơi nhận xe với chủ xe khi đặt.</p>}
           </section>
 
-          <section>
+          <section id="reviews" className="scroll-mt-24">
             <h2 className="mb-3 text-lg font-bold text-brand-900">Đánh giá</h2>
             {!reviews || reviews.totalReviews === 0 ? <p className="text-sm text-slate-500">Xe chưa có đánh giá nào.</p> : (
               <div className="grid gap-5 sm:grid-cols-[180px_1fr]">

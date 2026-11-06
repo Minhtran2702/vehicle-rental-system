@@ -50,7 +50,7 @@ GoRouter buildRouter(AuthProvider auth) {
       // --- Màn hình Khách (không bọc thanh dưới): thêm ở đây ---
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
       // --- Màn hình Người dùng (cần đăng nhập, không bọc thanh dưới) ---
-      GoRoute(path: '/vehicles/:id', builder: (_, s) => VehiclePublicScreen(vehicleId: s.pathParameters['id']!)),
+      GoRoute(path: '/vehicles/:id', builder: (_, s) => VehiclePublicScreen(vehicleId: s.pathParameters['id']!, openReviews: s.uri.queryParameters['reviews'] == '1')),
       GoRoute(path: '/me/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/me/addresses', builder: (_, __) => const AddressBookScreen()),
       GoRoute(path: '/me/notifications', builder: (_, __) => const NotificationsScreen()),
