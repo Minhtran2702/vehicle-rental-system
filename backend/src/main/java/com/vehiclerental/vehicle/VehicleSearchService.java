@@ -109,15 +109,22 @@ public class VehicleSearchService {
             List<Predicate> ps = new ArrayList<>();
             ps.add(cb.equal(root.get("status"), "ACTIVE"));
             if (notBlank(f.q())) {
-                // tach tu khoa theo khoang trang; moi tu phai khop it nhat 1 cot (hang/dong/loai/mo ta)
-                for (String word : f.q().trim().toLowerCase().split("\\s+")) {
-                    String like = "%" + word + "%";
+                // tach tu khoa theo khoang trang; moi tu phai la DAU cua mot tu trong hang / dong xe / loai xe
+                // (vd "y" khop "Yaris" chu khong khop "Toyota"); tu tu 3 chu tro len con tim them trong mo ta
+                for (String raw : f.q().trim().toLowerCase().split("\\s+")) {
+                    String word = raw.replace("%", "").replace("_", "");
+                    if (word.isEmpty()) continue;
+                    String start = word + "%";
+                    String inner = "% " + word + "%";
                     List<Predicate> any = new ArrayList<>();
-                    any.add(cb.like(cb.lower(root.get("brand").get("name")), like));
-                    any.add(cb.like(cb.lower(root.get("model")), like));
-                    any.add(cb.like(cb.lower(root.get("category").get("name")), like));
-                    // tu qua ngan (vd "y") khong tim trong mo ta de tranh ra nhieu xe khong lien quan
-                    if (word.length() >= 3) any.add(cb.like(cb.lower(cb.coalesce(root.<String>get("description"), "")), like));
+                    for (jakarta.persistence.criteria.Expression<String> col : List.of(
+                            cb.lower(root.get("brand").get("name")),
+                            cb.lower(root.<String>get("model")),
+                            cb.lower(root.get("category").get("name")))) {
+                        any.add(cb.like(col, start));
+                        any.add(cb.like(col, inner));
+                    }
+                    if (word.length() >= 3) any.add(cb.like(cb.lower(cb.coalesce(root.<String>get("description"), "")), "%" + word + "%"));
                     ps.add(cb.or(any.toArray(new Predicate[0])));
                 }
             }
