@@ -62,7 +62,6 @@ export async function bookingAction(id: string, action: BookingAction, note?: st
 export const ownerActions: Record<string, { action: BookingAction; label: string; danger?: boolean }[]> = {
   PENDING: [{ action: 'confirm', label: 'Chấp nhận' }, { action: 'reject', label: 'Từ chối', danger: true }],
   CONFIRMED: [{ action: 'start', label: 'Giao xe, bắt đầu chuyến' }, { action: 'cancel', label: 'Huỷ đơn', danger: true }],
-  IN_PROGRESS: [{ action: 'complete', label: 'Hoàn thành chuyến' }],
 }
 
 // ---- CV63: thanh toán ----

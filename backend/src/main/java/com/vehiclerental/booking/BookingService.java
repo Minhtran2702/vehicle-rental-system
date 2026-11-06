@@ -242,6 +242,8 @@ public class BookingService {
      */
     @Transactional
     public BookingDto changeStatus(UUID id, String action, String note) {
+        // đơn chỉ được hoàn thành tự động khi tới hạn trả xe, không ai bấm tay
+        if ("complete".equals(action)) throw AppException.badRequest("Đơn sẽ tự hoàn thành khi đến hạn trả xe");
         Step step = STEPS.get(action);
         if (step == null) throw AppException.badRequest("Thao tác không hợp lệ");
         Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
@@ -271,6 +273,32 @@ public class BookingService {
         return toDto(b, v, null, true);
     }
 
+
+    /** Tự hoàn thành các đơn đang thuê mà giờ trả xe đã tới. Được gọi định kỳ bởi BookingScheduler. */
+    @Transactional
+    public int autoCompleteDue() {
+        Step step = STEPS.get("complete");
+        int n = 0;
+        for (Booking b : bookings.findByStatusAndReturnDatetimeLessThanEqual("IN_PROGRESS", LocalDateTime.now())) {
+            b.setStatus(step.to());
+            bookings.save(b);
+            history.save(new BookingStatusHistory(b.getId(), step.to(), null, "Đến hạn trả xe, đơn tự hoàn thành"));
+            Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
+            String name = v == null ? "" : vehicleName(v);
+            for (UUID uid : new UUID[] {b.getCustomerId(), v == null ? null : v.getOwnerId()}) {
+                if (uid == null) continue;
+                Notification noti = new Notification();
+                noti.setUserId(uid);
+                noti.setTitle(step.title());
+                noti.setMessage("Đã đến hạn trả xe, chuyến thuê " + name + " tự hoàn thành.");
+                noti.setType("BOOKING");
+                noti.setRefId(b.getId().toString());
+                notifications.save(noti);
+            }
+            n++;
+        }
+        return n;
+    }
 
     // ---------- CV74: admin xem mọi đơn ----------
 

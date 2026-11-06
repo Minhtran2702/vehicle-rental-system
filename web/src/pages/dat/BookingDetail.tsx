@@ -120,6 +120,9 @@ export default function BookingDetail() {
           </div>
         </section>
       )}
+      {!isCustomer && b.status === 'IN_PROGRESS' && (
+        <p className="rounded-2xl border bg-white p-5 text-sm text-slate-600">Xe đang cho thuê. Đơn sẽ tự hoàn thành khi đến hạn trả xe ({fmtTime(b.returnDatetime)}).</p>
+      )}
       {canCancel && (
         <section className="rounded-2xl border border-red-200 bg-white p-5 text-sm">
           {!cancelInfo ? (
