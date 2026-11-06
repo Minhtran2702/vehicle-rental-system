@@ -18,23 +18,28 @@ export function CarSilhouette({ className = '' }: { className?: string }) {
 export default function CarCard({ v, onUnfavorite }: { v: VehicleCard; onUnfavorite?: () => void }) {
   const [broken, setBroken] = useState(false)
   return (
-    <Link to={`/vehicles/${v.id}`} className="group block overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:-translate-y-1 hover:border-road-500 hover:shadow-lg">
-      <div className="relative h-44 overflow-hidden bg-gradient-to-br from-brand-50 to-brand-100">
+    <Link to={`/vehicles/${v.id}`} className="group block overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-brand-50 to-brand-100">
         {v.imageUrl && !broken ? (
           <img src={v.imageUrl} alt={v.name} loading="lazy" onError={() => setBroken(true)}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
         ) : (
           <div className="flex h-full items-center justify-center text-brand-500/40"><CarSilhouette className="w-44 transition duration-500 group-hover:translate-x-3" /></div>
         )}
-        <span className="absolute left-3 top-3 rounded bg-white/95 px-2 py-0.5 text-xs font-semibold text-brand-900">{v.category}</span>
+        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-brand-900 shadow-sm">{v.category}</span>
         <span className="absolute right-3 top-3"><HeartButton vehicleId={v.id} onToggle={(on) => { if (!on) onUnfavorite?.() }} /></span>
+        <span className="absolute bottom-3 left-3 rounded-full bg-brand-900/85 px-2.5 py-0.5 text-xs font-medium text-white">Xe tự lái</span>
       </div>
       <div className="p-4">
-        <h3 className="font-semibold text-brand-900">{v.name}</h3>
-        <p className="mt-0.5 text-sm text-slate-500">{v.seats} chỗ · {transmissionLabel[v.transmission] ?? v.transmission} · {fuelLabel[v.fuelType] ?? v.fuelType}</p>
-        <div className="mt-4 flex items-end justify-between">
-          <p className="text-lg font-extrabold text-brand-900">{vnd(v.pricePerDay)}<span className="text-xs font-normal text-slate-500"> / ngày</span></p>
-          <p className="text-sm text-slate-600"><span className="text-road-600">★</span> {v.reviewCount > 0 ? <>{Number(v.rating).toFixed(1)} <span className="text-slate-400">({v.reviewCount})</span></> : <span className="text-slate-400">Chưa có đánh giá</span>}</p>
+        <h3 className="truncate text-base font-bold text-brand-900">{v.name}</h3>
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
+          <span className="rounded bg-slate-100 px-2 py-0.5">{v.seats} chỗ</span>
+          <span className="rounded bg-slate-100 px-2 py-0.5">{transmissionLabel[v.transmission] ?? v.transmission}</span>
+          <span className="rounded bg-slate-100 px-2 py-0.5">{fuelLabel[v.fuelType] ?? v.fuelType}</span>
+        </div>
+        <div className="mt-3 flex items-center justify-between border-t border-dashed pt-3">
+          <p className="text-sm text-slate-600"><span className="text-road-600">★</span> {v.reviewCount > 0 ? <><b className="text-brand-900">{Number(v.rating).toFixed(1)}</b> <span className="text-slate-400">({v.reviewCount} chuyến)</span></> : <span className="text-slate-400">Mới</span>}</p>
+          <p className="text-lg font-extrabold text-brand-600">{Math.round(v.pricePerDay / 1000).toLocaleString('vi-VN')}K<span className="text-xs font-normal text-slate-500">/ngày</span></p>
         </div>
       </div>
     </Link>

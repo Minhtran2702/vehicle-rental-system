@@ -43,7 +43,6 @@ class CarCard extends StatelessWidget {
                 ),
                 Positioned(left: 12, top: 12, child: _categoryPill()),
                 Positioned(right: 12, top: 12, child: _ratingPill()),
-                Positioned(left: 0, bottom: 14, child: _priceTag()),
                 Positioned(right: 12, bottom: 12, child: HeartButton(vehicleId: v.id, onChanged: onFavoriteChanged)),
               ],
             ),
@@ -63,6 +62,18 @@ class CarCard extends StatelessWidget {
                       _meta(Icons.airline_seat_recline_normal, '${v.seats} chỗ'),
                       _meta(Icons.settings_outlined, transmissionNames[v.transmission] ?? v.transmission),
                       _meta(Icons.local_gas_station_outlined, fuelNames[v.fuelType] ?? v.fuelType),
+                    ],
+                  ),
+                  const Padding(padding: EdgeInsets.symmetric(vertical: 10), child: Divider(height: 1)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      const Text('Giá thuê', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      Text.rich(TextSpan(children: [
+                        TextSpan(text: vnd(v.pricePerDay), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: AppColors.brand)),
+                        const TextSpan(text: ' / ngày', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      ])),
                     ],
                   ),
                 ],
@@ -103,31 +114,6 @@ class CarCard extends StatelessWidget {
               Text(v.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
               Text(' (${v.reviewCount})', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
             ],
-          ],
-        ),
-      );
-
-  /// Nhãn giá giống thẻ chìa khoá: dính mép trái ảnh, có lỗ xỏ dây.
-  Widget _priceTag() => Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 14, 8),
-        decoration: const BoxDecoration(
-          color: AppColors.brass,
-          borderRadius: BorderRadius.horizontal(right: Radius.circular(14)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 9,
-              height: 9,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.ink.withValues(alpha: 0.6), width: 1.6),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(vnd(v.pricePerDay), style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800, fontSize: 16)),
-            const Text(' / ngày', style: TextStyle(color: AppColors.ink, fontSize: 12)),
           ],
         ),
       );

@@ -4,7 +4,7 @@ import CarCard, { CarSilhouette } from '../components/CarCard'
 import { VehicleCard, searchVehicles } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 
-const TYPES = ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Pickup', 'Luxury', 'Electric', 'Motorbike']
+const TYPES = ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Pickup', 'Luxury', 'Electric']
 const today = () => new Date().toISOString().slice(0, 10)
 
 // Toà nhà của dải phố phía sau xe: [x, rộng, cao]
@@ -62,7 +62,7 @@ export default function Home() {
   const [to, setTo] = useState('')
   const [featured, setFeatured] = useState<VehicleCard[]>([])
 
-  useEffect(() => { searchVehicles({ sort: 'rating', size: 6 }).then((d) => setFeatured(d.items)).catch(() => {}) }, [])
+  useEffect(() => { searchVehicles({ sort: 'rating', size: 9 }).then((d) => setFeatured(d.items)).catch(() => {}) }, [])
 
   function search(e: FormEvent) {
     e.preventDefault()

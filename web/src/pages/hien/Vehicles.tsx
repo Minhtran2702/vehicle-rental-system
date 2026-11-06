@@ -92,6 +92,18 @@ export default function Vehicles() {
         </div>
       </div>
 
+      <div className="no-scrollbar mb-5 flex gap-2 overflow-x-auto pb-1">
+        {[{ id: 0, name: '' }, ...cats.filter((c) => c.name !== 'Motorbike')].map((c) => {
+          const on = (params.get('category') ?? '') === c.name
+          return (
+            <button key={c.id} type="button" onClick={() => { const q = new URLSearchParams(params); if (c.name) q.set('category', c.name); else q.delete('category'); q.delete('page'); setParams(q) }}
+              className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition ${on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-500'}`}>
+              {c.name || 'Tất cả'}
+            </button>
+          )
+        })}
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <form onSubmit={apply} className={`${openFilter ? 'block' : 'hidden'} space-y-4 self-start rounded-2xl border bg-white p-4 lg:sticky lg:top-20 lg:block`}>
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Từ khoá</span>

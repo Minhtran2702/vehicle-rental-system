@@ -287,7 +287,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       final cats = await VehicleService.categories();
       final brands = await VehicleService.brands();
       if (mounted) setState(() {
-            _cats = cats;
+            _cats = cats.where((c) => c.name != 'Motorbike').toList();
             _brands = brands;
           });
     } catch (_) {
