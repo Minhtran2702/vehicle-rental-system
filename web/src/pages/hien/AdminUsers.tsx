@@ -1,4 +1,5 @@
 import { FormEvent, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { UserPage, UserRow, listUsers, setUserStatus } from '../../api/adminHien'
 import { errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
@@ -19,6 +20,7 @@ const tintOf = (s: string) => TINTS[[...s].reduce((a, c) => a + c.charCodeAt(0),
 /** Admin: danh sách người dùng. Tìm theo tên / email / số điện thoại, lọc theo trạng thái, khoá / mở khoá tài khoản. */
 export default function AdminUsers() {
   const { user: me } = useAuth()
+  const nav = useNavigate()
   const [data, setData] = useState<UserPage | null>(null)
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('')
@@ -77,7 +79,7 @@ export default function AdminUsers() {
             const locked = u.status !== 'ACTIVE'
             const protectedRow = u.id === me?.id || u.role === 'ADMIN'
             return (
-              <li key={u.id} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 ${locked ? 'bg-slate-50' : ''}`}>
+              <li key={u.id} onClick={() => nav(`/admin/users/${u.id}`)} className={`flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition hover:bg-slate-50 ${locked ? 'bg-slate-50' : ''}`}>
                 <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-base font-bold ${locked ? 'bg-slate-200 text-slate-500' : tintOf(u.email)}`}>
                   {(u.fullName[0] ?? '?').toUpperCase()}
                 </span>
@@ -95,7 +97,7 @@ export default function AdminUsers() {
                 </span>
                 <div className="w-24 text-right">
                   {protectedRow ? <span className="text-xs text-slate-300">—</span> : (
-                    <button disabled={busyId === u.id} onClick={() => toggle(u)}
+                    <button disabled={busyId === u.id} onClick={(e) => { e.stopPropagation(); toggle(u) }}
                       className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${locked ? 'border-brand-200 text-brand-700 hover:bg-brand-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}>
                       {busyId === u.id ? '…' : locked ? 'Mở khoá' : 'Khoá'}
                     </button>

@@ -35,6 +35,11 @@ public class AdminUserController {
         return ApiResponse.ok(service.list(q, role, status, page, size));
     }
 
+    @GetMapping("/{id}")
+    public ApiResponse<AdminUserService.UserDetail> detail(@PathVariable UUID id) {
+        return ApiResponse.ok(service.detail(id));
+    }
+
     @PutMapping("/{id}/status")
     public ApiResponse<UserRow> setStatus(@PathVariable UUID id, @RequestBody Map<String, String> body) {
         return ApiResponse.ok(service.setStatus(id, body.get("status")));

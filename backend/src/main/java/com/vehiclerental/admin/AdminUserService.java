@@ -5,7 +5,11 @@ import com.vehiclerental.common.AppException;
 import com.vehiclerental.common.PageResponse;
 import com.vehiclerental.common.SecurityUtils;
 import com.vehiclerental.entity.User;
+import com.vehiclerental.repository.BookingRepository;
+import com.vehiclerental.repository.ReviewRepository;
+import com.vehiclerental.repository.UserProfileRepository;
 import com.vehiclerental.repository.UserRepository;
+import com.vehiclerental.repository.VehicleRepository;
 import jakarta.persistence.criteria.Predicate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -25,12 +29,42 @@ public class AdminUserService {
     public record UserRow(UUID id, String fullName, String email, String phone, String role, String status,
                           boolean emailVerified, LocalDateTime createdAt) {}
 
+    public record OwnedVehicle(UUID id, String name, String licensePlate, String status) {}
+
+    public record UserDetail(UUID id, String fullName, String email, String phone, String role, String status, boolean emailVerified,
+                             LocalDateTime createdAt, String avatarUrl, java.time.LocalDate dateOfBirth, String gender, String bio,
+                             String idCardNumber, String driverLicenseNumber,
+                             int rentedBookings, int ownerBookings, int reviewsWritten, List<OwnedVehicle> vehicles) {}
+
     private final UserRepository users;
     private final AuditService audit;
+    private final UserProfileRepository profiles;
+    private final BookingRepository bookings;
+    private final VehicleRepository vehicles;
+    private final ReviewRepository reviews;
 
-    public AdminUserService(UserRepository users, AuditService audit) {
+    public AdminUserService(UserRepository users, AuditService audit, UserProfileRepository profiles, BookingRepository bookings,
+                            VehicleRepository vehicles, ReviewRepository reviews) {
         this.users = users;
         this.audit = audit;
+        this.profiles = profiles;
+        this.bookings = bookings;
+        this.vehicles = vehicles;
+        this.reviews = reviews;
+    }
+
+    /** Hồ sơ cá nhân của một người dùng + số liệu hoạt động, để admin xem. */
+    @Transactional(readOnly = true)
+    public UserDetail detail(UUID id) {
+        User u = users.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        var p = profiles.findByUserId(id).orElse(null);
+        var owned = vehicles.findByOwnerIdOrderByCreatedAtDesc(id).stream()
+                .map(v -> new OwnedVehicle(v.getId(), v.getBrand().getName() + " " + v.getModel(), v.getLicensePlate(), v.getStatus())).toList();
+        return new UserDetail(u.getId(), u.getFullName(), u.getEmail(), u.getPhone(), u.getRole().getName(), u.getStatus(), u.isEmailVerified(),
+                u.getCreatedAt(), p == null ? null : p.getAvatarUrl(), p == null ? null : p.getDateOfBirth(), p == null ? null : p.getGender(),
+                p == null ? null : p.getBio(), p == null ? null : p.getIdCardNumber(), p == null ? null : p.getDriverLicenseNumber(),
+                bookings.findByCustomerIdOrderByCreatedAtDesc(id).size(), bookings.findByOwner(id).size(),
+                reviews.findByCustomerIdOrderByCreatedAtDesc(id).size(), owned);
     }
 
     /** q: tên, email hoặc số điện thoại chứa chuỗi này. role: CUSTOMER | ADMIN. status: ACTIVE | LOCKED. */

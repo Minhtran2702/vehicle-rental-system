@@ -66,3 +66,13 @@ export async function sendBroadcast(title: string, message: string): Promise<Bro
 export async function broadcastHistory(): Promise<Broadcast[]> {
   return (await api.get<ApiResponse<Broadcast[]>>('/api/admin/notifications')).data.data
 }
+
+export interface OwnedVehicle { id: string; name: string; licensePlate: string; status: string }
+export interface UserDetail extends UserRow {
+  avatarUrl: string | null; dateOfBirth: string | null; gender: string | null; bio: string | null
+  idCardNumber: string | null; driverLicenseNumber: string | null
+  rentedBookings: number; ownerBookings: number; reviewsWritten: number; vehicles: OwnedVehicle[]
+}
+export async function getUserDetail(id: string): Promise<UserDetail> {
+  return (await api.get<ApiResponse<UserDetail>>(`/api/admin/users/${id}`)).data.data
+}

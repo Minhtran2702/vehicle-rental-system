@@ -8,6 +8,7 @@ import Vehicles from '../pages/hien/Vehicles'
 import Favorites from '../pages/hien/Favorites'
 import AdminDashboard from '../pages/hien/AdminDashboard'
 import AdminUsers from '../pages/hien/AdminUsers'
+import AdminUserDetail from '../pages/hien/AdminUserDetail'
 import AdminVehicles from '../pages/hien/AdminVehicles'
 import AdminReviews from '../pages/hien/AdminReviews'
 import AdminNotifications from '../pages/hien/AdminNotifications'
@@ -68,6 +69,7 @@ export const router = createBrowserRouter([
     children: [{ element: <AdminLayout />, children: [
       { index: true, element: <AdminDashboard /> },
       { path: 'users', element: <AdminUsers /> },
+      { path: 'users/:id', element: <AdminUserDetail /> },
       { path: 'bookings', element: <AdminBookings /> },
       { path: 'coupons', element: <AdminCoupons /> },
       { path: 'vehicles', element: <AdminVehicles /> },
