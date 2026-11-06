@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { geocodeGoogle, hasGoogleMaps } from '../lib/googleMaps'
 
 type Place = { name: string; lat: number; lng: number }
 
@@ -21,12 +22,17 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
     if (!text) return
     setBusy(true); setMsg(''); setResults([])
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=vn&accept-language=vi&q=${encodeURIComponent(text)}`
-      const res = await fetch(url)
-      if (!res.ok) throw new Error()
-      const data: { display_name: string; lat: string; lon: string }[] = await res.json()
-      if (data.length === 0) { setMsg('Không tìm thấy địa chỉ này, thử ghi thêm quận hoặc thành phố'); return }
-      const list = data.map((d) => ({ name: d.display_name, lat: Number(d.lat), lng: Number(d.lon) }))
+      let list: Place[]
+      if (hasGoogleMaps) {
+        list = await geocodeGoogle(text)
+      } else {
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=vn&accept-language=vi&q=${encodeURIComponent(text)}`
+        const res = await fetch(url)
+        if (!res.ok) throw new Error()
+        const data: { display_name: string; lat: string; lon: string }[] = await res.json()
+        list = data.map((d) => ({ name: d.display_name, lat: Number(d.lat), lng: Number(d.lon) }))
+      }
+      if (list.length === 0) { setMsg('Không tìm thấy địa chỉ này, thử ghi thêm quận hoặc thành phố'); return }
       if (list.length === 1) choose(list[0]); else setResults(list)
     } catch {
       setMsg('Không tìm được địa chỉ lúc này, hãy bấm thẳng lên bản đồ')
@@ -44,7 +50,7 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void search() } }}
-          placeholder="Ví dụ: 84A Nguyên Hồng, Gò Vấp"
+          placeholder="Ví dụ: 39/7/32 Phú Thọ, P1, Q11"
           className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:border-slate-400"
         />
         <button type="button" onClick={() => void search()} disabled={busy || !q.trim()} className="shrink-0 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">

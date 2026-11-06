@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { hasGoogleMaps } from '../lib/googleMaps'
+import GoogleMapPicker from './GoogleMapPicker'
 
 // Bản đồ chọn vị trí: bấm lên bản đồ hoặc kéo ghim để đổi toạ độ.
 // Leaflet nạp từ CDN lúc cần dùng, nên không phải cài thêm thư viện.
@@ -25,7 +27,7 @@ function loadLeaflet(): Promise<any> {
   return loading
 }
 
-export default function MapPicker({ lat, lng, onChange }: { lat: number; lng: number; onChange: (lat: number, lng: number) => void }) {
+function LeafletMapPicker({ lat, lng, onChange }: { lat: number; lng: number; onChange: (lat: number, lng: number) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const map = useRef<any>(null)
   const marker = useRef<any>(null)
@@ -80,4 +82,9 @@ export default function MapPicker({ lat, lng, onChange }: { lat: number; lng: nu
       </div>
     </div>
   )
+}
+
+// Có VITE_GOOGLE_MAPS_KEY thì dùng Google Maps, chưa có thì dùng OpenStreetMap
+export default function MapPicker(props: { lat: number; lng: number; onChange: (lat: number, lng: number) => void }) {
+  return hasGoogleMaps ? <GoogleMapPicker {...props} /> : <LeafletMapPicker {...props} />
 }
