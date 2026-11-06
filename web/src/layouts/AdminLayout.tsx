@@ -3,7 +3,6 @@ import { NavLink, Outlet, Link } from 'react-router-dom'
 const items = [
   { to: '/admin', label: 'Thống kê', end: true },
   { to: '/admin/users', label: 'Người dùng' },
-  { to: '/admin/vehicles', label: 'Xe' },
   { to: '/admin/bookings', label: 'Đơn đặt xe' },
   { to: '/admin/coupons', label: 'Coupon' },
   { to: '/admin/audit', label: 'Nhật ký audit' },

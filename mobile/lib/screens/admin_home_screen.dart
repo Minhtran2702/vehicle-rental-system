@@ -37,7 +37,6 @@ class AdminHomeScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/admin/users'),
           ),
-          const ListTile(leading: Icon(Icons.directions_car), title: Text('Xe'), subtitle: Text('Đang phát triển')),
           ListTile(
             leading: const Icon(Icons.receipt_long),
             title: const Text('Đơn đặt xe'),
