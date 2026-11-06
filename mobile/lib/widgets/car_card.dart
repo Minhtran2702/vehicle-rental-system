@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../core/models.dart';
 import '../core/theme.dart';
+import '../vehicle/catalog_models.dart';
 
 /// Thẻ xe dùng ở danh sách / trang chủ: ảnh lớn, nhãn giá hình thẻ chìa khoá màu đồng thau.
 class CarCard extends StatelessWidget {
-  final VehicleSummary v;
+  final CatalogCard v;
   final VoidCallback? onTap;
   const CarCard({super.key, required this.v, this.onTap});
 
@@ -25,13 +26,15 @@ class CarCard extends StatelessWidget {
                   aspectRatio: 16 / 10,
                   child: ColoredBox(
                     color: AppColors.brandSoft,
-                    child: Image.network(
-                      v.imageUrl,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) =>
-                          const Center(child: Icon(Icons.directions_car, size: 48, color: AppColors.brand)),
-                    ),
+                    child: v.imageUrl == null
+                        ? const Center(child: Icon(Icons.directions_car, size: 48, color: AppColors.brand))
+                        : Image.network(
+                            v.imageUrl!,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) =>
+                                const Center(child: Icon(Icons.directions_car, size: 48, color: AppColors.brand)),
+                          ),
                   ),
                 ),
                 Positioned(left: 12, top: 12, child: _categoryPill()),
@@ -53,7 +56,8 @@ class CarCard extends StatelessWidget {
                     runSpacing: 4,
                     children: [
                       _meta(Icons.airline_seat_recline_normal, '${v.seats} chỗ'),
-                      _meta(Icons.place_outlined, v.city),
+                      _meta(Icons.settings_outlined, transmissionLabel[v.transmission] ?? v.transmission),
+                      _meta(Icons.local_gas_station_outlined, fuelLabel[v.fuelType] ?? v.fuelType),
                     ],
                   ),
                 ],
@@ -88,8 +92,12 @@ class CarCard extends StatelessWidget {
           children: [
             const Icon(Icons.star, size: 14, color: AppColors.star),
             const SizedBox(width: 3),
-            Text(v.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
-            Text(' (${v.reviewCount})', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            if (v.reviewCount == 0)
+              const Text('Mới', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink))
+            else ...[
+              Text(v.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
+              Text(' (${v.reviewCount})', style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+            ],
           ],
         ),
       );

@@ -26,7 +26,9 @@ import 'screens/register_screen.dart';
 import 'screens/reviews_screen.dart';
 import 'screens/vehicle_detail_screen.dart';
 import 'screens/vehicle_form_screen.dart';
-import 'widgets/coming_soon.dart';
+import 'screens/vehicle_public_screen.dart';
+import 'screens/vehicles_screen.dart';
+import 'vehicle/catalog_models.dart';
 
 /// Cấu trúc: Khách (xem được không cần đăng nhập) → Người dùng (cần đăng nhập) → Admin (cần vai trò ADMIN).
 /// Thêm màn hình mới: import màn hình rồi thêm 1 GoRoute vào đúng nhóm bên dưới.
@@ -48,6 +50,7 @@ GoRouter buildRouter(AuthProvider auth) {
       // --- Màn hình Khách (không bọc thanh dưới): thêm ở đây ---
       GoRoute(path: '/register', builder: (_, __) => const RegisterScreen()),
       // --- Màn hình Người dùng (cần đăng nhập, không bọc thanh dưới) ---
+      GoRoute(path: '/vehicles/:id', builder: (_, s) => VehiclePublicScreen(vehicleId: s.pathParameters['id']!)),
       GoRoute(path: '/me/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/me/addresses', builder: (_, __) => const AddressBookScreen()),
       GoRoute(path: '/me/notifications', builder: (_, __) => const NotificationsScreen()),
@@ -71,7 +74,16 @@ GoRouter buildRouter(AuthProvider auth) {
         builder: (context, state, shell) => _MainShell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [GoRoute(path: '/', builder: (_, __) => const HomeScreen())]),
-          StatefulShellBranch(routes: [GoRoute(path: '/vehicles', builder: (_, __) => const ComingSoon('Tìm xe'))]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/vehicles',
+              // key theo địa chỉ: bấm "loại xe" ở trang chủ (đổi ?category=...) thì màn hình tìm xe dựng lại với bộ lọc mới
+              builder: (_, s) => VehiclesScreen(
+                key: ValueKey(s.uri.toString()),
+                initial: CatalogFilter(q: s.uri.queryParameters['q'] ?? '', category: s.uri.queryParameters['category']),
+              ),
+            ),
+          ]),
           StatefulShellBranch(routes: [GoRoute(path: '/bookings', builder: (_, __) => const BookingsScreen())]),
           StatefulShellBranch(routes: [GoRoute(path: '/profile', builder: (_, __) => const AccountScreen())]),
         ],

@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/theme.dart';
-import '../mocks/mock_data.dart';
+import '../vehicle/catalog_models.dart';
+import '../vehicle/catalog_service.dart';
+import '../vehicle/vehicle_service.dart';
 import '../widgets/car_card.dart';
 
-/// Trang chủ: lời chào, ô tìm xe, lọc theo loại xe và danh sách xe nổi bật.
-/// Sẽ làm lại khi làm việc "search".
+/// Trang chủ: lời chào, ô tìm xe, các loại xe (bấm để sang tab Tìm xe) và danh sách xe nổi bật (xếp theo đánh giá).
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -15,13 +16,39 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static const _all = 'Tất cả';
-  String _category = _all;
+  List<String> _categories = [];
+  List<CatalogCard> _featured = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final page = await CatalogService.search(const CatalogFilter(sort: 'rating'), size: 6);
+      if (!mounted) return;
+      setState(() => _featured = page.items);
+      try {
+        final cats = await VehicleService.categories();
+        if (mounted) setState(() => _categories = [for (final c in cats) c.name]);
+      } catch (_) {}
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final categories = [_all, ...{for (final v in mockVehicles) v.category}];
-    final vehicles = _category == _all ? mockVehicles : mockVehicles.where((v) => v.category == _category).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -35,53 +62,62 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-        children: [
-          _hero(context),
-          const SizedBox(height: 22),
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: [
-                for (final c in categories) _categoryChip(c),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          children: [
+            _hero(context),
+            const SizedBox(height: 22),
+            if (_categories.isNotEmpty)
+              SizedBox(
+                height: 40,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (final c in _categories) _categoryChip(c),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 20),
+            const Text('Xe nổi bật', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
+            const SizedBox(height: 14),
+            if (_loading)
+              const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+            else if (_error != null)
+              Column(children: [
+                Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
+                const SizedBox(height: 8),
+                OutlinedButton(onPressed: _load, child: const Text('Thử lại')),
+              ])
+            else
+              for (final v in _featured) ...[
+                CarCard(v: v, onTap: () => context.push('/vehicles/${v.id}')),
+                const SizedBox(height: 16),
               ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            _category == _all ? 'Xe nổi bật' : 'Xe $_category',
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink),
-          ),
-          const SizedBox(height: 14),
-          for (final v in vehicles) ...[
-            CarCard(v: v),
-            const SizedBox(height: 16),
           ],
-        ],
+        ),
       ),
     );
   }
 
 
-  /// Nút lọc theo loại xe: đang chọn thì nền navy chữ trắng.
+  /// Nút loại xe: bấm để sang tab Tìm xe với đúng loại đó.
   Widget _categoryChip(String c) {
-    final on = _category == c;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: Center(
         child: Material(
-          color: on ? AppColors.brand : Colors.white,
-          shape: StadiumBorder(side: BorderSide(color: on ? AppColors.brand : AppColors.line)),
+          color: Colors.white,
+          shape: const StadiumBorder(side: BorderSide(color: AppColors.line)),
           child: InkWell(
             customBorder: const StadiumBorder(),
-            onTap: () => setState(() => _category = c),
+            onTap: () => context.go('/vehicles?category=${Uri.encodeQueryComponent(c)}'),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               child: Text(
                 c,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? Colors.white : AppColors.text),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.text),
               ),
             ),
           ),
@@ -129,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Icon(Icons.search, color: AppColors.muted),
                           SizedBox(width: 10),
-                          Text('Bạn muốn thuê xe ở đâu?', style: TextStyle(color: AppColors.muted)),
+                          Text('Bạn muốn thuê xe gì?', style: TextStyle(color: AppColors.muted)),
                         ],
                       ),
                     ),
