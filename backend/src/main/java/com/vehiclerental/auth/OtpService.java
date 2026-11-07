@@ -35,6 +35,8 @@ public class OtpService {
     public void send(String email) {
         String e = normalize(email);
         if (!e.matches(EmailRules.REGEX)) throw AppException.badRequest("Email không hợp lệ (ví dụ: ten@gmail.com)");
+        String fix = EmailRules.suggestion(e);
+        if (fix != null) throw AppException.badRequest("Email có vẻ bị gõ nhầm, ý bạn là @" + fix + " ?");
         long now = System.currentTimeMillis();
         Pending old = pending.get(e);
         if (old != null && now - old.sentAt() < 30_000) throw AppException.badRequest("Vui lòng đợi 30 giây rồi gửi lại mã");
