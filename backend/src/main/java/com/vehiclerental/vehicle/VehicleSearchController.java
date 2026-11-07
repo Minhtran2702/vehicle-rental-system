@@ -31,6 +31,7 @@ public class VehicleSearchController {
     @GetMapping
     public ApiResponse<PageResponse<Card>> search(
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) String location,
             @RequestParam(required = false) Long brandId,
             @RequestParam(required = false) String brand,
             @RequestParam(required = false) Long categoryId,
@@ -45,7 +46,7 @@ public class VehicleSearchController {
             @RequestParam(required = false) String sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size) {
-        Filter f = new Filter(q, brandId, brand, categoryId, category, minPrice, maxPrice, seats, transmission, fuelType,
+        Filter f = new Filter(q, location, brandId, brand, categoryId, category, minPrice, maxPrice, seats, transmission, fuelType,
                 VehicleSearchService.parse(from, false), VehicleSearchService.parse(to, true));
         return ApiResponse.ok(service.search(f, sort, page, size));
     }

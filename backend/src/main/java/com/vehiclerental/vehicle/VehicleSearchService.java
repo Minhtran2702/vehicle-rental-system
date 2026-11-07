@@ -46,7 +46,7 @@ public class VehicleSearchService {
     private static final int MAX_SIZE = 50;
 
     /** Bộ lọc tìm xe; trường nào null thì không lọc. */
-    public record Filter(String q, Long brandId, String brand, Long categoryId, String category, BigDecimal minPrice,
+    public record Filter(String q, String location, Long brandId, String brand, Long categoryId, String category, BigDecimal minPrice,
                          BigDecimal maxPrice, Integer seats, String transmission, String fuelType,
                          LocalDateTime from, LocalDateTime to) {}
 
@@ -127,6 +127,14 @@ public class VehicleSearchService {
                     if (word.length() >= 3) any.add(cb.like(cb.lower(cb.coalesce(root.<String>get("description"), "")), "%" + word + "%"));
                     ps.add(cb.or(any.toArray(new Predicate[0])));
                 }
+            }
+            if (notBlank(f.location())) {
+                // loc theo dia chi nhan xe (vd "Ha Noi", "Quan 1"): xe co vi tri khop
+                var sub = query.subquery(Long.class);
+                var l = sub.from(com.vehiclerental.entity.VehicleLocation.class);
+                sub.select(cb.literal(1L)).where(cb.equal(l.get("vehicleId"), root.get("id")),
+                        cb.like(cb.lower(cb.coalesce(l.<String>get("address"), "")), "%" + f.location().trim().toLowerCase().replace("%", "").replace("_", "") + "%"));
+                ps.add(cb.exists(sub));
             }
             if (f.brandId() != null) ps.add(cb.equal(root.get("brand").get("id"), f.brandId()));
             if (notBlank(f.brand())) ps.add(cb.equal(cb.lower(root.get("brand").get("name")), f.brand().trim().toLowerCase()));

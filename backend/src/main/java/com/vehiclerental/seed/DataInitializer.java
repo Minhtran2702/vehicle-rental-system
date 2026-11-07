@@ -248,6 +248,10 @@ public class DataInitializer implements CommandLineRunner {
 
     private static final String[] COLORS = {"Trắng", "Đen", "Bạc", "Xám", "Đỏ", "Xanh", "Nâu"};
     private static final double[][] CITIES = {{10.7769, 106.7009}, {21.0285, 105.8542}, {16.0544, 108.2022}};
+    private static final String[][] ADDR = {
+            {"Quận 1, TP. Hồ Chí Minh", "Quận 7, TP. Hồ Chí Minh", "TP. Thủ Đức, TP. Hồ Chí Minh"},
+            {"Quận Ba Đình, Hà Nội", "Quận Cầu Giấy, Hà Nội", "Quận Hoàn Kiếm, Hà Nội"},
+            {"Quận Hải Châu, Đà Nẵng", "Quận Sơn Trà, Đà Nẵng", "Quận Thanh Khê, Đà Nẵng"}};
     private static final String[] PLATE_PREFIX = {"51", "30", "43"};
     private static final String[] DESC = {
             "Xe %s đời %d, nội thất sạch sẽ, bảo dưỡng định kỳ, phù hợp đi phố và đi tỉnh.",
@@ -290,7 +294,7 @@ public class DataInitializer implements CommandLineRunner {
             String name = p[1] + " " + p[2];
             Vehicle v = vehicle(owners.get(i % owners.size()), p[1], cat, p[2], plate, COLORS[i % COLORS.length], sp[3], fuel, seats, year,
                     8000 + (i * 3700) % 60000, Long.parseLong(sp[6]) * 1000, Long.parseLong(sp[7]) * 1000,
-                    String.format(DESC[i % DESC.length], name, year), feats, lat, lng, urls);
+                    String.format(DESC[i % DESC.length], name, year), feats, lat, lng, urls, ADDR[i % 3][i / 3 % 3]);
             out.put(p[0], v);
             i++;
         }
@@ -307,7 +311,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private Vehicle vehicle(User owner, String brand, String category, String model, String plate, String color, String transmission,
                          String fuel, int seats, int year, int mileage, long price, long deposit, String description,
-                         List<String> featureNames, double lat, double lng, List<String> imageUrls) {
+                         List<String> featureNames, double lat, double lng, List<String> imageUrls, String address) {
         Brand b = brands.findByNameIgnoreCase(brand).orElseThrow();
         Category c = categories.findByNameIgnoreCase(category).orElseThrow();
         Vehicle v = new Vehicle();
@@ -346,6 +350,7 @@ public class DataInitializer implements CommandLineRunner {
         }
         VehicleLocation l = new VehicleLocation();
         l.setVehicleId(v.getId());
+        l.setAddress(address);
         l.setLatitude(BigDecimal.valueOf(lat));
         l.setLongitude(BigDecimal.valueOf(lng));
         l.setSpeed(BigDecimal.ZERO);

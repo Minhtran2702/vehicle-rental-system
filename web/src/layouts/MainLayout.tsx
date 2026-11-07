@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import NotificationBell from '../components/NotificationBell'
@@ -10,6 +10,7 @@ const link = ({ isActive }: { isActive: boolean }) =>
 export default function MainLayout() {
   const { user, logout, hasRole } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const menu = [
     { to: '/about', label: 'Về Vehicle Rental', show: true },
@@ -26,7 +27,7 @@ export default function MainLayout() {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="flex items-center" aria-label="Car Rental"><img src="/logo.png" alt="Car Rental" className="h-11 w-auto" /></Link>
+          <Link to="/" onClick={(e) => { if (location.pathname === '/') { e.preventDefault(); window.location.reload() } }} className="flex items-center" aria-label="Car Rental"><img src="/logo.png" alt="Car Rental" className="h-11 w-auto" /></Link>
           <nav className="hidden gap-1 md:flex">
             {menu.map((m) => <NavLink key={m.to} to={m.to} className={link}>{m.label}</NavLink>)}
           </nav>

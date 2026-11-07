@@ -22,7 +22,7 @@ export interface VehicleReview { id: string; customerName: string; rating: numbe
 export interface VehicleReviews { averageRating: number; totalReviews: number; reviews: VehicleReview[] }
 
 export interface VehicleQuery {
-  q?: string; category?: string; brand?: string; minPrice?: string; maxPrice?: string; seats?: string
+  q?: string; location?: string; category?: string; brand?: string; minPrice?: string; maxPrice?: string; seats?: string
   transmission?: string; fuelType?: string; from?: string; to?: string; sort?: string; page?: number; size?: number
 }
 

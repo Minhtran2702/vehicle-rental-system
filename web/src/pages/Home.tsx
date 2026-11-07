@@ -5,6 +5,17 @@ import { VehicleCard, searchVehicles } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 
 const TYPES = ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Pickup', 'Luxury', 'Electric']
+const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/'
+const hero = (p: string) => { const f = p.split('/')[2]; return `${W}${p.split('/').slice(0, 2).join('/')}/${f}/960px-${f}` }
+// Ảnh banner đổi ngẫu nhiên mỗi lần tải trang
+const HEROES = [
+  'c/c3/2020_Mazda3_Premium_Package_in_Deep_Crystal_Blue_Mica%2C_front_left.jpg',
+  'a/a1/2023_Honda_CR-V_EX_AWD_in_Lunar_Silver_Metallic%2C_front_left.jpg',
+  '3/39/2019_Hyundai_Santa_Fe_HTRAC_Front.jpg',
+  'f/f7/2020_Mercedes-Benz_GLC_300_4MATIC_in_Polar_White%2C_front_left.jpg',
+  '1/19/2024_Ford_Everest_2.0_Trend_Turbo_in_Aluminum_Metallic%2C_front_right.jpg',
+  '3/3d/2020_BMW_M340i_xDrive_in_Black_Sapphire_Metallic%2C_front_left.jpg',
+].map(hero)
 const today = () => new Date().toISOString().slice(0, 10)
 
 const STEPS = [
@@ -24,7 +35,7 @@ const REASONS = [
 export default function Home() {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [q, setQ] = useState('')
+  const [loc, setLoc] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [featured, setFeatured] = useState<VehicleCard[]>([])
@@ -34,12 +45,12 @@ export default function Home() {
   function search(e: FormEvent) {
     e.preventDefault()
     const p = new URLSearchParams()
-    if (q.trim()) p.set('q', q.trim())
+    if (loc.trim()) p.set('location', loc.trim())
     if (from && to) { p.set('from', from); p.set('to', to) }
     navigate(`/vehicles${p.toString() ? `?${p}` : ''}`)
   }
 
-  const bg = featured.find((v) => v.imageUrl)?.imageUrl
+  const [bg] = useState(() => HEROES[Math.floor(Math.random() * HEROES.length)])
 
   return (
     <div className="-mx-4 -mt-4 sm:mx-0 sm:mt-0">
@@ -47,14 +58,15 @@ export default function Home() {
         {bg && <img src={bg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/50 to-brand-900/20" aria-hidden="true" />
         <div className="relative px-5 pb-10 pt-14 text-center text-white sm:px-12 sm:pb-14 sm:pt-20">
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">Vehicle Rental – Cùng bạn trên mọi hành trình</h1>
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Vehicle Rental – Cùng bạn trên mọi hành trình</h1>
           <p className="mx-auto mt-3 max-w-xl text-brand-100 sm:text-lg">Thuê xe tự lái từ chủ xe trong thành phố, giá rõ ràng, nhận xe đúng hẹn.</p>
 
           <form onSubmit={search} className="mx-auto mt-8 max-w-4xl rounded-2xl bg-white p-4 text-left text-slate-800 shadow-2xl sm:p-5">
             <div className="mb-3 inline-block border-b-2 border-brand-600 pb-1 text-sm font-bold text-brand-600">Xe tự lái</div>
             <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr_1fr_auto] sm:items-end">
-              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Bạn muốn thuê xe gì?</span>
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hãng, mẫu xe, loại xe…" className="w-full rounded-lg border border-slate-300 px-3 py-2.5" /></label>
+              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Địa điểm thuê xe</span>
+                <input value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="Quận, thành phố…" list="home-loc" className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
+                <datalist id="home-loc"><option value="Hồ Chí Minh" /><option value="Hà Nội" /><option value="Đà Nẵng" /></datalist></label>
               <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Ngày nhận</span>
                 <input type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" /></label>
               <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Ngày trả</span>
