@@ -219,10 +219,6 @@ export async function updateVehicle(id: string, d: VehicleDraft) {
   if (vehicles.some((v) => v.id !== id && v.plate.toLowerCase() === d.plate.toLowerCase())) throw new Error('Biển số đã tồn tại')
   return mutate(id, (v) => Object.assign(v, d, { name: `${d.brand} ${d.model}`.trim() }))
 }
-export async function deleteMyVehicle(id: string) {
-  if (!USE_MOCKS) { await api.delete(`/api/owner/vehicles/${id}`); return }
-  await delay(150); const i = vehicles.findIndex((v) => v.id === id); if (i >= 0) vehicles.splice(i, 1)
-}
 export async function setVehicleStatus(id: string, status: OwnerVehicle['status']) {
   if (!USE_MOCKS) { await api.patch(`/api/owner/vehicles/${id}/status`, { status }); return getMyVehicle(id) }
   await delay(150); return mutate(id, (v) => { v.status = status })

@@ -96,12 +96,6 @@ public class OwnerVehicleController {
         return ApiResponse.ok(service.saveLocation(id, req));
     }
 
-    @DeleteMapping("/{id}")
-    public ApiResponse<Void> delete(@PathVariable UUID id) {
-        service.delete(id);
-        return ApiResponse.ok(null);
-    }
-
     @GetMapping("/{id}/maintenance")
     public ApiResponse<List<MaintenanceDto>> maintenance(@PathVariable UUID id) {
         return ApiResponse.ok(service.listMaintenance(id));
