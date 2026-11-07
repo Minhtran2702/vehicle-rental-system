@@ -27,10 +27,37 @@ class UploadService {
         if (_carLabels.contains(l.label.toLowerCase()) && l.confidence > best) best = l.confidence;
       }
       if (best < carMinConfidence) {
-        throw Exception('Ảnh chỉ giống ô tô ${(best * 100).round()}% (cần từ ${(carMinConfidence * 100).round()}% trở lên). Hãy chọn ảnh chụp rõ chiếc xe.');
+        throw Exception('Ảnh "$name" chỉ giống ô tô ${(best * 100).round()}% (cần từ ${(carMinConfidence * 100).round()}% trở lên). Hãy chọn ảnh chụp rõ chiếc xe.');
       }
     } finally {
       await labeler.close();
+    }
+  }
+
+  /// Chọn NHIỀU ảnh một lúc (tối đa maxCount). Ảnh nào không đạt (không phải ô tô, lỗi tải) thì ghi vào errors, các ảnh còn lại vẫn được tải.
+  static Future<UploadBatch> pickManyAndUpload({bool carOnly = false, int maxCount = 10}) async {
+    final picked = await _picker.pickMultiImage(maxWidth: 1600, imageQuality: 85);
+    final batch = UploadBatch();
+    for (final x in picked.take(maxCount)) {
+      try {
+        if (carOnly) await _requireCar(x.path, x.name);
+        batch.urls.add(await _upload(x));
+      } catch (e) {
+        batch.errors.add(errorMessage(e));
+      }
+    }
+    if (picked.length > maxCount) batch.errors.add('Chỉ nhận thêm tối đa $maxCount ảnh, các ảnh còn lại đã bị bỏ qua.');
+    return batch;
+  }
+
+  static Future<String> _upload(XFile x) async {
+    if (AppConfig.useMocks) return 'https://picsum.photos/seed/${DateTime.now().millisecondsSinceEpoch}/800/600';
+    try {
+      final form = FormData.fromMap({'file': await MultipartFile.fromFile(x.path, filename: x.name)});
+      final res = await ApiClient.instance.dio.post('/api/uploads', data: form);
+      return res.data['data']['url'] as String;
+    } on DioException catch (e) {
+      throw Exception(errorMessage(e));
     }
   }
 
@@ -48,4 +75,10 @@ class UploadService {
       throw Exception(errorMessage(e));
     }
   }
+}
+
+/// Kết quả chọn nhiều ảnh: đường dẫn các ảnh đã tải lên và lý do các ảnh bị loại.
+class UploadBatch {
+  final List<String> urls = [];
+  final List<String> errors = [];
 }

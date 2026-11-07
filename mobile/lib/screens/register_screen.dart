@@ -93,7 +93,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       context.go('/login');
     } catch (e) {
       final msg = errorMessage(e);
-      if (mounted) {
+      if (mounted) {  
         setState(() => _error = msg);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(msg), backgroundColor: AppColors.danger),

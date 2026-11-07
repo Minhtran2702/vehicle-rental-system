@@ -198,13 +198,37 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   }
 
   // ---- các thao tác ----
+  /// Chọn nhiều ảnh một lúc; mỗi ảnh được nhận diện là ô tô mới cho tải lên.
   Future<void> _addImage() async {
+    if (_busy) return;
+    final remaining = 10 - (_v?.images.length ?? 0);
+    if (remaining <= 0) {
+      _toast('Mỗi xe tối đa 10 ảnh');
+      return;
+    }
+    setState(() => _busy = true);
     try {
-      final url = await UploadService.pickAndUpload(carOnly: true);
-      if (url == null) return; // không chọn ảnh
-      _run(() => VehicleService.addImage(widget.vehicleId, url), 'Đã thêm ảnh');
+      final batch = await UploadService.pickManyAndUpload(carOnly: true, maxCount: remaining);
+      var added = 0;
+      for (final url in batch.urls) {
+        try {
+          final v = await VehicleService.addImage(widget.vehicleId, url);
+          if (!mounted) return;
+          setState(() => _v = v);
+          added++;
+        } catch (e) {
+          batch.errors.add(errorMessage(e));
+        }
+      }
+      if (!mounted) return;
+      final parts = <String>[if (added > 0) 'Đã thêm $added ảnh', ...batch.errors];
+      if (parts.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(parts.join('\n')), duration: const Duration(seconds: 6)));
+      }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
