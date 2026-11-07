@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import 'auth/auth_provider.dart';
 import 'booking/notification_service.dart';
 import 'screens/account_screen.dart';
-import 'screens/address_book_screen.dart';
 import 'screens/admin_bookings_screen.dart';
 import 'screens/admin_coupons_screen.dart';
 import 'screens/admin_home_screen.dart';
@@ -58,7 +57,6 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(path: '/vehicles/:id', builder: (_, s) => VehiclePublicScreen(vehicleId: s.pathParameters['id']!, openReviews: s.uri.queryParameters['reviews'] == '1')),
       GoRoute(path: '/me/password', builder: (_, __) => const ChangePasswordScreen()),
       GoRoute(path: '/me/profile', builder: (_, __) => const ProfileScreen()),
-      GoRoute(path: '/me/addresses', builder: (_, __) => const AddressBookScreen()),
       GoRoute(path: '/me/notifications', builder: (_, __) => const NotificationsScreen()),
       GoRoute(path: '/me/owner-bookings', builder: (_, __) => const OwnerBookingsScreen()),
       GoRoute(path: '/me/book/:vehicleId', builder: (_, s) => BookingNewScreen(vehicleId: s.pathParameters['vehicleId']!)),

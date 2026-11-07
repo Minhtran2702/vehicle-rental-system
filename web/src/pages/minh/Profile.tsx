@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { myBookings } from '../../api/dat'
-import { changePassword, deleteAddress, getProfile, listAddresses, saveAddress, updateProfile, uploadImage } from '../../api/minh'
+import { changePassword, getProfile, updateProfile, uploadImage } from '../../api/minh'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
@@ -9,13 +9,10 @@ import { Textarea, Select } from '../../components/Field'
 import Modal from '../../components/Modal'
 import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
-import type { Address, Profile as ProfileT } from '../../types/minh'
-
-const emptyAddr: Omit<Address, 'id'> = { label: '', line: '', district: '', city: '', isDefault: false }
+import type { Profile as ProfileT } from '../../types/minh'
 
 export default function Profile() {
   const [p, setP] = useState<ProfileT | null>(null)
-  const [addrs, setAddrs] = useState<Address[]>([])
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
@@ -23,12 +20,10 @@ export default function Profile() {
   const [trips, setTrips] = useState(0)
   const [pwOpen, setPwOpen] = useState(false)
   const [pw, setPw] = useState({ old: '', next: '', again: '' })
-  const [edit, setEdit] = useState<(Omit<Address, 'id'> & { id?: number }) | null>(null)
 
   useEffect(() => {
     getProfile().then(setP).catch((x) => setErr(errorMessage(x)))
     myBookings().then((b) => setTrips(b.filter((x) => x.status === 'COMPLETED').length)).catch(() => {})
-    listAddresses().then(setAddrs).catch((x) => setErr(errorMessage(x)))
   }, [])
   if (!p) return <Spinner />
 
@@ -60,12 +55,6 @@ export default function Profile() {
       await updateProfile(np) // lưu luôn ảnh đại diện mới
       setP(np); setMsg('Đã đổi ảnh đại diện')
     } catch (x) { setErr(errorMessage(x)) }
-  }
-
-  async function submitAddr(e: FormEvent) {
-    e.preventDefault()
-    if (!edit) return
-    try { setAddrs(await saveAddress(edit)); setEdit(null); setMsg('Đã lưu địa chỉ') } catch (x) { setErr(errorMessage(x)) }
   }
 
   return (
@@ -146,46 +135,6 @@ export default function Profile() {
         <div><h2 className="text-lg font-semibold">Mật khẩu</h2><p className="text-sm text-slate-500">Đổi mật khẩu đăng nhập của bạn.</p></div>
         <Button variant="secondary" onClick={() => setPwOpen(true)}>Đổi mật khẩu</Button>
       </section>
-
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Sổ địa chỉ</h2>
-          <Button onClick={() => setEdit({ ...emptyAddr })}>+ Thêm địa chỉ</Button>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {addrs.map((a) => (
-            <div key={a.id} className="rounded-xl border bg-white p-4 shadow-sm">
-              <div className="mb-1 flex items-center gap-2">
-                <span className="font-semibold">{a.label}</span>
-                {a.isDefault && <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-700">Mặc định</span>}
-              </div>
-              <p className="text-sm text-slate-500">{a.line}, {a.district}, {a.city}</p>
-              <div className="mt-3 flex gap-2">
-                <Button variant="secondary" onClick={() => setEdit(a)}>Sửa</Button>
-                <Button variant="danger" onClick={async () => { if (confirm('Xóa địa chỉ này?')) { setAddrs(await deleteAddress(a.id)); setMsg('Đã xóa địa chỉ') } }}>Xóa</Button>
-              </div>
-            </div>
-          ))}
-          {addrs.length === 0 && <p className="text-sm text-slate-500">Chưa có địa chỉ nào.</p>}
-        </div>
-      </section>
-
-      <Modal open={!!edit} title={edit?.id ? 'Sửa địa chỉ' : 'Thêm địa chỉ'} onClose={() => setEdit(null)}>
-        {edit && (
-          <form onSubmit={submitAddr} className="space-y-3">
-            <Input label="Tên gợi nhớ (Nhà, Công ty…)" value={edit.label} onChange={(e) => setEdit({ ...edit, label: e.target.value })} required />
-            <Input label="Số nhà, đường" value={edit.line} onChange={(e) => setEdit({ ...edit, line: e.target.value })} required />
-            <div className="grid grid-cols-2 gap-3">
-              <Input label="Quận / Huyện" value={edit.district} onChange={(e) => setEdit({ ...edit, district: e.target.value })} />
-              <Input label="Tỉnh / Thành phố" value={edit.city} onChange={(e) => setEdit({ ...edit, city: e.target.value })} required />
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={edit.isDefault} onChange={(e) => setEdit({ ...edit, isDefault: e.target.checked })} /> Đặt làm địa chỉ mặc định
-            </label>
-            <div className="flex justify-end gap-2"><Button variant="secondary" type="button" onClick={() => setEdit(null)}>Hủy</Button><Button type="submit">Lưu</Button></div>
-          </form>
-        )}
-      </Modal>
 
       <Modal open={pwOpen} title="Đổi mật khẩu" onClose={() => setPwOpen(false)}>
         <form onSubmit={submitPw} className="space-y-3">

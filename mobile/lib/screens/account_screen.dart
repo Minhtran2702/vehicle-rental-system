@@ -95,7 +95,6 @@ class AccountScreen extends StatelessWidget {
         _group([
           _tile(context, Icons.person_outline, 'Hồ sơ của tôi', '/me/profile'),
           _tile(context, Icons.lock_outline, 'Đổi mật khẩu', '/me/password'),
-          _tile(context, Icons.location_on_outlined, 'Sổ địa chỉ', '/me/addresses'),
           _tile(context, Icons.notifications_outlined, 'Thông báo', '/me/notifications'),
           _tile(context, Icons.favorite_border, 'Xe yêu thích', '/me/favorites'),
           _tile(context, Icons.star_outline, 'Đánh giá của tôi', '/me/reviews'),
