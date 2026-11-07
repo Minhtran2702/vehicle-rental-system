@@ -45,7 +45,7 @@ export default function AdminCoupons() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-slate-800">Coupon</h1>
+        <h1 className="text-2xl font-bold text-slate-800">Coupons</h1>
         <Button onClick={() => setEditing({ id: null, form: empty() })}>Add coupon</Button>
       </div>
       <div className="overflow-x-auto rounded-xl border bg-white">

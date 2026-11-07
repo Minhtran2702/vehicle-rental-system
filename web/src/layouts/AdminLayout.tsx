@@ -1,12 +1,12 @@
 import { NavLink, Outlet, Link } from 'react-router-dom'
 
 const items = [
-  { to: '/admin', label: 'Statistics', end: true },
+  { to: '/admin', label: 'Overview', end: true },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/bookings', label: 'Bookings' },
   { to: '/admin/vehicles', label: 'Vehicles' },
   { to: '/admin/reviews', label: 'Reviews' },
-  { to: '/admin/reports', label: 'Report vehicle' },
+  { to: '/admin/reports', label: 'Reports' },
   { to: '/admin/coupons', label: 'Coupons' },
   { to: '/admin/notifications', label: 'Notifications' },
 ]

@@ -60,7 +60,7 @@ export default function AdminUsers() {
     <div className="mx-auto max-w-5xl">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-brand-900">User</h1>
+          <h1 className="text-2xl font-extrabold text-brand-900">Users</h1>
           <p className="text-sm text-slate-500">{data ? `${data.totalItems} accounts` : 'Loading…'}</p>
         </div>
         <div className="flex gap-1 rounded-xl bg-slate-100 p-1">

@@ -105,9 +105,9 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                   onRefresh: _load,
                   child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
                     Row(children: [
-                      _card('User', '${s.totalUsers}', '${s.customers} customers · ${s.lockedUsers} locked'),
+                      _card('Users', '${s.totalUsers}', '${s.customers} customers · ${s.lockedUsers} locked'),
                       const SizedBox(width: 12),
-                      _card('Xe', '${s.totalVehicles}', '${s.activeVehicles} being rented'),
+                      _card('Vehicles', '${s.totalVehicles}', '${s.activeVehicles} being rented'),
                     ]),
                     const SizedBox(height: 12),
                     Row(children: [

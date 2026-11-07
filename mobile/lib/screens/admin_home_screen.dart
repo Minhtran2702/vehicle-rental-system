@@ -32,7 +32,7 @@ class AdminHomeScreen extends StatelessWidget {
           ),
           ListTile(
             leading: const Icon(Icons.people),
-            title: const Text('User'),
+            title: const Text('Users'),
             subtitle: const Text('Search, lock / unlock accounts'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/admin/users'),
