@@ -26,8 +26,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _phone = TextEditingController();
   final _dob = TextEditingController(); // dạng 2000-12-31
   final _bio = TextEditingController();
-  final _idCard = TextEditingController();
-  final _license = TextEditingController();
 
   Profile? _profile;
   String? _gender;
@@ -47,8 +45,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     _phone.dispose();
     _dob.dispose();
     _bio.dispose();
-    _idCard.dispose();
-    _license.dispose();
     super.dispose();
   }
 
@@ -64,8 +60,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _phone.text = p.phone ?? '';
         _dob.text = p.dateOfBirth ?? '';
         _bio.text = p.bio ?? '';
-        _idCard.text = p.idCardNumber ?? '';
-        _license.text = p.driverLicenseNumber ?? '';
         _gender = p.gender;
         _loading = false;
       });
@@ -119,8 +113,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         dateOfBirth: _blank(_dob.text),
         gender: _gender,
         bio: _blank(_bio.text),
-        idCardNumber: _blank(_idCard.text),
-        driverLicenseNumber: _blank(_license.text),
+        idCardNumber: p.idCardNumber,
+        driverLicenseNumber: p.driverLicenseNumber,
       ));
       if (!mounted) return;
       await context.read<AuthProvider>().updateName(updated.fullName);
@@ -217,18 +211,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               DropdownMenuItem(value: 'OTHER', child: Text('Khác')),
             ],
             onChanged: (v) => setState(() => _gender = v),
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: _idCard,
-            decoration: const InputDecoration(labelText: 'Số CCCD', prefixIcon: Icon(Icons.badge_outlined)),
-            validator: (v) => (v ?? '').length > 30 ? 'Tối đa 30 ký tự' : null,
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: _license,
-            decoration: const InputDecoration(labelText: 'Số giấy phép lái xe', prefixIcon: Icon(Icons.credit_card)),
-            validator: (v) => (v ?? '').length > 30 ? 'Tối đa 30 ký tự' : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
