@@ -10,7 +10,7 @@ class ApiClient {
     dio = Dio(BaseOptions(
       baseUrl: AppConfig.apiUrl,
       connectTimeout: const Duration(seconds: 15),
-      receiveTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 30),
     ));
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {

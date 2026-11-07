@@ -23,6 +23,9 @@ spring:
     password: ${MAIL_PASSWORD:}      # mật khẩu ứng dụng 16 ký tự của Gmail (không phải mật khẩu đăng nhập)
     properties:
       mail.smtp.auth: true
+      mail.smtp.connectiontimeout: 15000
+      mail.smtp.timeout: 15000
+      mail.smtp.writetimeout: 15000
       mail.smtp.starttls.enable: true
   servlet:
     multipart:

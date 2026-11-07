@@ -26,6 +26,7 @@ public class OtpService {
     private final Map<String, Proof> proofs = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
     private final MailService mail;
+    private final java.util.concurrent.ExecutorService mailPool = java.util.concurrent.Executors.newFixedThreadPool(2);
 
     public OtpService(MailService mail) {
         this.mail = mail;
@@ -39,13 +40,16 @@ public class OtpService {
         if (old != null && now - old.sentAt() < 30_000) throw AppException.badRequest("Vui lòng đợi 30 giây rồi gửi lại mã");
         String code = String.format("%06d", random.nextInt(1_000_000));
         log.info("Mã xác minh cho {}: {}", e, code);
-        try {
-            mail.sendCode(e, code);
-        } catch (Exception ex) {
-            log.warn("Gửi email thất bại: {}", ex.getMessage());
-            throw AppException.badRequest("Không gửi được email, kiểm tra lại cấu hình MAIL_USERNAME / MAIL_PASSWORD");
-        }
         pending.put(e, new Pending(code, now + 300_000, now, 0));
+        // Gửi mail ở luồng riêng: kết nối SMTP lần đầu có thể mất vài chục giây, không để app phải chờ
+        mailPool.execute(() -> {
+            try {
+                mail.sendCode(e, code);
+            } catch (Exception ex) {
+                log.warn("Gửi email tới {} thất bại: {}", e, ex.getMessage());
+                pending.remove(e);   // cho phép gửi lại ngay
+            }
+        });
     }
 
     /** Đúng mã thì trả về proof dùng một lần. */
