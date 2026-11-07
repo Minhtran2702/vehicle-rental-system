@@ -1,21 +1,26 @@
 package com.vehiclerental.user;
 
+import com.vehiclerental.audit.AuditService;
 import com.vehiclerental.common.AppException;
 import com.vehiclerental.common.DataMasking;
 import com.vehiclerental.common.Ownership;
 import com.vehiclerental.user.dto.UserCardDto;
 import com.vehiclerental.common.SecurityUtils;
 import com.vehiclerental.entity.Address;
+import com.vehiclerental.entity.Notification;
 import com.vehiclerental.entity.User;
 import com.vehiclerental.entity.UserProfile;
 import com.vehiclerental.repository.AddressRepository;
+import com.vehiclerental.repository.NotificationRepository;
 import com.vehiclerental.repository.UserProfileRepository;
 import com.vehiclerental.repository.UserRepository;
 import com.vehiclerental.user.dto.AddressDto;
 import com.vehiclerental.user.dto.AddressRequest;
 import com.vehiclerental.user.dto.ProfileDto;
 import com.vehiclerental.user.dto.UpdateProfileRequest;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,11 +32,40 @@ public class UserService {
     private final UserRepository users;
     private final UserProfileRepository profiles;
     private final AddressRepository addresses;
+    private final NotificationRepository notifications;
+    private final AuditService audit;
 
-    public UserService(UserRepository users, UserProfileRepository profiles, AddressRepository addresses) {
+    public UserService(UserRepository users, UserProfileRepository profiles, AddressRepository addresses,
+                       NotificationRepository notifications, AuditService audit) {
         this.users = users;
         this.profiles = profiles;
         this.addresses = addresses;
+        this.notifications = notifications;
+        this.audit = audit;
+    }
+
+    /** Người dùng yêu cầu xoá tài khoản: không xoá ngay mà báo cho mọi admin xử lý. */
+    @Transactional
+    public void requestDeletion(String reason) {
+        User me = currentUser();
+        String r = reason == null ? "" : reason.trim();
+        if (r.length() > 500) throw AppException.badRequest("Lý do tối đa 500 ký tự");
+        String msg = me.getFullName() + " (" + me.getEmail() + ") yêu cầu xoá tài khoản."
+                + (r.isEmpty() ? "" : " Lý do: " + r);
+        if (msg.length() > 1000) msg = msg.substring(0, 1000);
+        List<Notification> list = new ArrayList<>();
+        for (User u : users.findAll()) {
+            if (!"ADMIN".equals(u.getRole().getName()) || !"ACTIVE".equals(u.getStatus())) continue;
+            Notification n = new Notification();
+            n.setUserId(u.getId());
+            n.setTitle("Yêu cầu xoá tài khoản");
+            n.setMessage(msg);
+            n.setType("SYSTEM");
+            n.setRefId(me.getId().toString());
+            list.add(n);
+        }
+        notifications.saveAll(list);
+        audit.log("ACCOUNT_DELETION_REQUEST", "user", me.getId().toString(), null, Map.of("reason", r));
     }
 
     // ---------------- Hồ sơ ----------------

@@ -7,6 +7,7 @@ import com.vehiclerental.user.dto.ProfileDto;
 import com.vehiclerental.user.dto.UpdateProfileRequest;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Map;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,5 +55,11 @@ public class UserController {
     @DeleteMapping("/addresses/{id}")
     public ApiResponse<List<AddressDto>> deleteAddress(@PathVariable Long id) {
         return ApiResponse.ok("Đã xóa địa chỉ", service.deleteAddress(id));
+    }
+
+    @PostMapping("/deletion-request")
+    public ApiResponse<Void> requestDeletion(@RequestBody(required = false) Map<String, String> body) {
+        service.requestDeletion(body == null ? null : body.get("reason"));
+        return ApiResponse.ok("Đã gửi yêu cầu xoá tài khoản", null);
     }
 }

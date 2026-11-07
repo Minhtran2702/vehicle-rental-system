@@ -28,7 +28,6 @@ public class MailService {
         return from != null && !from.isBlank();
     }
 
-    /** Gửi mã xác minh (email HTML có bản chữ thường dự phòng). Trả false nếu chưa cấu hình SMTP; ném lỗi nếu gửi thất bại. */
     public boolean sendCode(String to, String code) {
         if (!enabled()) return false;
         try {

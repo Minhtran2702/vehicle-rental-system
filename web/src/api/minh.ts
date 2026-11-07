@@ -329,3 +329,9 @@ export async function changePassword(oldPassword: string, newPassword: string) {
   if (!USE_MOCKS) { await api.put('/api/users/me/password', { oldPassword, newPassword }); return }
   await delay()
 }
+
+// Yêu cầu xoá tài khoản (admin sẽ xử lý)
+export async function requestAccountDeletion(reason: string) {
+  if (!USE_MOCKS) { await api.post('/api/users/me/deletion-request', { reason }); return }
+  await delay()
+}

@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { myBookings } from '../../api/dat'
-import { changePassword, getProfile, updateProfile, uploadImage } from '../../api/minh'
+import { changePassword, getProfile, requestAccountDeletion, updateProfile, uploadImage } from '../../api/minh'
 import { errorMessage } from '../../api/client'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
@@ -19,6 +19,10 @@ export default function Profile() {
   const [editing, setEditing] = useState(false)
   const [trips, setTrips] = useState(0)
   const [pwOpen, setPwOpen] = useState(false)
+  const [policyOpen, setPolicyOpen] = useState(false)
+  const [delOpen, setDelOpen] = useState(false)
+  const [delReason, setDelReason] = useState('')
+  const [delBusy, setDelBusy] = useState(false)
   const [pw, setPw] = useState({ old: '', next: '', again: '' })
 
   useEffect(() => {
@@ -28,6 +32,11 @@ export default function Profile() {
   if (!p) return <Spinner />
 
   const set = <K extends keyof ProfileT>(k: K, v: ProfileT[K]) => setP({ ...p, [k]: v })
+
+  async function submitDelete(e: FormEvent) {
+    e.preventDefault(); setDelBusy(true)
+    try { await requestAccountDeletion(delReason); setMsg('Đã gửi yêu cầu xoá tài khoản, quản trị viên sẽ liên hệ xử lý'); setDelOpen(false); setDelReason('') } catch (x) { setErr(errorMessage(x)) } finally { setDelBusy(false) }
+  }
 
   async function saveProfile(e: FormEvent) {
     e.preventDefault(); setSaving(true)
@@ -135,6 +144,39 @@ export default function Profile() {
         <div><h2 className="text-lg font-semibold">Mật khẩu</h2><p className="text-sm text-slate-500">Đổi mật khẩu đăng nhập của bạn.</p></div>
         <Button variant="secondary" onClick={() => setPwOpen(true)}>Đổi mật khẩu</Button>
       </section>
+
+      <section className="divide-y rounded-xl border bg-white shadow-sm">
+        <button type="button" onClick={() => setPolicyOpen(true)} className="flex w-full items-center gap-3 p-4 text-left hover:bg-slate-50">
+          <svg className="h-6 w-6 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z" /><rect x="9.5" y="10.5" width="5" height="4" rx="1" /><path d="M10.5 10.5V9a1.5 1.5 0 013 0v1.5" /></svg>
+          <span className="flex-1 font-medium">Chính sách bảo vệ dữ liệu</span>
+          <span className="text-slate-400">›</span>
+        </button>
+        <button type="button" onClick={() => setDelOpen(true)} className="flex w-full items-center gap-3 p-4 text-left hover:bg-red-50">
+          <svg className="h-6 w-6 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11l4 5M14 11l-4 5" /></svg>
+          <span className="flex-1 font-medium text-red-600">Yêu cầu xoá tài khoản</span>
+          <span className="text-slate-400">›</span>
+        </button>
+      </section>
+
+      <Modal open={policyOpen} title="Chính sách bảo vệ dữ liệu" onClose={() => setPolicyOpen(false)}>
+        <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1 text-sm leading-relaxed text-slate-700">
+          <p><b>1. Dữ liệu chúng tôi thu thập.</b> Họ tên, ngày sinh, giới tính, số điện thoại, email, ảnh đại diện, giấy tờ (CCCD, GPLX) khi bạn đăng ký thuê hoặc cho thuê xe, cùng lịch sử đặt xe và thanh toán.</p>
+          <p><b>2. Mục đích sử dụng.</b> Xác thực tài khoản, xử lý đặt xe, liên lạc giữa chủ xe và khách thuê, hỗ trợ và giải quyết tranh chấp, cải thiện chất lượng dịch vụ.</p>
+          <p><b>3. Chia sẻ thông tin.</b> Chỉ chia sẻ họ tên và số điện thoại giữa chủ xe và khách thuê khi có đơn đặt xe hợp lệ. Chúng tôi không bán dữ liệu cá nhân cho bên thứ ba.</p>
+          <p><b>4. Bảo mật.</b> Mật khẩu được mã hoá, thông tin nhạy cảm như CCCD, số điện thoại được che khi hiển thị cho người khác; chỉ chính chủ và quản trị viên được xem đầy đủ.</p>
+          <p><b>5. Quyền của bạn.</b> Bạn có quyền xem, chỉnh sửa hồ sơ, đổi mật khẩu và yêu cầu xoá tài khoản bất cứ lúc nào ngay trong trang này.</p>
+          <p><b>6. Lưu trữ.</b> Dữ liệu giao dịch có thể được giữ lại theo quy định pháp luật dù tài khoản đã xoá.</p>
+        </div>
+        <div className="mt-4 flex justify-end"><Button onClick={() => setPolicyOpen(false)}>Đã hiểu</Button></div>
+      </Modal>
+
+      <Modal open={delOpen} title="Yêu cầu xoá tài khoản" onClose={() => setDelOpen(false)}>
+        <form onSubmit={submitDelete} className="space-y-3">
+          <p className="text-sm text-slate-600">Yêu cầu sẽ được gửi tới quản trị viên. Tài khoản chỉ bị xoá sau khi các đơn thuê đang diễn ra hoàn tất; dữ liệu giao dịch có thể được giữ lại theo quy định.</p>
+          <Textarea label="Lý do (không bắt buộc)" value={delReason} onChange={(e) => setDelReason(e.target.value)} maxLength={500} />
+          <div className="flex justify-end gap-2"><Button variant="secondary" type="button" onClick={() => setDelOpen(false)}>Hủy</Button><Button type="submit" loading={delBusy}>Gửi yêu cầu</Button></div>
+        </form>
+      </Modal>
 
       <Modal open={pwOpen} title="Đổi mật khẩu" onClose={() => setPwOpen(false)}>
         <form onSubmit={submitPw} className="space-y-3">
