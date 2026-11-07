@@ -88,7 +88,8 @@ export default function Profile() {
           <div className="rounded-2xl border px-5 py-3 text-center"><span className="text-3xl font-extrabold text-brand-600">{trips}</span> <span className="text-sm text-slate-500">chuyến</span></div>
         </div>
 
-        <div className="mt-6 flex flex-col items-center gap-2">
+        <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
+        <div className="flex flex-col items-center gap-2">
           {p.avatarUrl
             ? <img src={p.avatarUrl} alt="avatar" className="h-32 w-32 rounded-full object-cover ring-4 ring-brand-100" />
             : <div className="flex h-32 w-32 items-center justify-center rounded-full bg-brand-100 text-4xl font-bold text-brand-700 ring-4 ring-brand-50">{p.fullName.charAt(0).toUpperCase()}</div>}
@@ -101,14 +102,15 @@ export default function Profile() {
           )}
         </div>
 
+        <div>
         {!editing ? (
           <>
-            <dl className="mt-6 space-y-3 rounded-2xl bg-slate-50 p-5 text-sm">
+            <dl className="space-y-3 rounded-2xl bg-slate-50 p-5 text-sm">
               <div className="flex justify-between"><dt className="text-slate-500">Ngày sinh</dt><dd className="font-semibold">{p.dob ? new Date(p.dob).toLocaleDateString('vi-VN') : '--/--/----'}</dd></div>
               <div className="flex justify-between"><dt className="text-slate-500">Giới tính</dt><dd className="font-semibold">{{ MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác' }[p.gender] ?? '—'}</dd></div>
             </dl>
             <div className="mt-2 divide-y text-sm">
-              <div className="flex items-center justify-between py-4"><dt className="text-slate-500">Số điện thoại</dt><dd className="font-semibold">{p.phone || 'Chưa cập nhật'}</dd></div>
+              <div className="flex items-center justify-between py-4"><dt className="text-slate-500">Số điện thoại</dt><dd className="flex items-center gap-3 font-semibold">{p.phone || 'Chưa cập nhật'} <button type="button" onClick={() => setEditing(true)} aria-label="Sửa" className="text-slate-500 hover:text-brand-600"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button></dd></div>
               <div className="flex items-center justify-between py-4"><dt className="flex items-center gap-2 text-slate-500">Email <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">Đã xác thực</span></dt><dd className="font-semibold">{p.email}</dd></div>
               {[['Facebook', '#1877F2', 'f'], ['Google', '#EA4335', 'G']].map(([name, color, ch]) => (
                 <div key={name} className="flex items-center justify-between py-4">
@@ -116,7 +118,7 @@ export default function Profile() {
                     <span className="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: color }}>{ch}</span>{name}
                   </dt>
                   <dd>
-                    <button type="button" onClick={() => setMsg(`Liên kết ${name} sẽ sớm có`)} className="font-semibold text-brand-600 hover:underline">Thêm liên kết</button>
+                    <button type="button" onClick={() => setMsg(`Liên kết ${name} sẽ sớm có`)} className="flex items-center gap-3 font-semibold text-slate-900 hover:text-brand-600">Thêm liên kết <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg></button>
                   </dd>
                 </div>
               ))}
@@ -124,7 +126,7 @@ export default function Profile() {
             </div>
           </>
         ) : (
-          <form onSubmit={saveProfile} className="mt-6 grid gap-4 sm:grid-cols-2">
+          <form onSubmit={saveProfile} className="grid gap-4 sm:grid-cols-2">
             <Input label="Họ và tên" value={p.fullName} onChange={(e) => set('fullName', e.target.value)} required />
             <Input label="Email (không đổi được)" value={p.email} disabled className="bg-slate-100" />
             <Input label="Số điện thoại" value={p.phone} onChange={(e) => set('phone', e.target.value)} />
@@ -136,6 +138,8 @@ export default function Profile() {
             <div className="flex justify-end gap-2 sm:col-span-2"><Button variant="secondary" type="button" onClick={() => setEditing(false)}>Hủy</Button><Button type="submit" loading={saving}>Lưu thay đổi</Button></div>
           </form>
         )}
+        </div>
+        </div>
       </section>
 
       <section className="flex items-center justify-between rounded-xl border bg-white p-4 shadow-sm">
