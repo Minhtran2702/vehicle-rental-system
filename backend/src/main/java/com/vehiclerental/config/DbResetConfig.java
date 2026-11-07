@@ -17,7 +17,7 @@ import org.springframework.context.annotation.Configuration;
  *   app.db.reset-token: "ten-bat-ky"
  *   spring.flyway.clean-disabled: false
  * Lần chạy kế tiếp: xóa toàn bộ bảng, tạo lại từ các file migration rồi nạp dữ liệu mẫu mới (DataInitializer).
- * Sau đó tạo file đánh dấu ".db-reset-{token}" cạnh thư mục chạy để lần sau không xóa nữa. Muốn xóa lại thì đổi token.
+ * Sau đó tạo file đánh dấu ".db-reset-{token}" trong ~/.vehicle-rental để lần sau không xóa nữa. Muốn xóa lại thì đổi token.
  */
 @Configuration
 public class DbResetConfig {
@@ -28,7 +28,10 @@ public class DbResetConfig {
     public FlywayMigrationStrategy migrationStrategy(@Value("${app.db.reset-token:}") String token) {
         return flyway -> {
             if (token != null && !token.isBlank()) {
-                Path marker = Path.of(".db-reset-" + token.trim().replaceAll("[^A-Za-z0-9._-]", "_"));
+                // Đặt file đánh dấu ở thư mục cố định (home của người dùng), không phụ thuộc thư mục chạy (IDE hay terminal chạy ở đâu cũng như nhau)
+                Path dir = Path.of(System.getProperty("user.home"), ".vehicle-rental");
+                try { Files.createDirectories(dir); } catch (IOException e) { log.warn("Không tạo được {}: {}", dir, e.getMessage()); }
+                Path marker = dir.resolve(".db-reset-" + token.trim().replaceAll("[^A-Za-z0-9._-]", "_"));
                 if (!Files.exists(marker)) {
                     log.warn("Đang XÓA SẠCH CSDL theo app.db.reset-token='{}' (chỉ làm một lần)", token);
                     flyway.clean();
