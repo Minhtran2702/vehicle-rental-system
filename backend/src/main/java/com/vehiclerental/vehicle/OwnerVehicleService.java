@@ -55,10 +55,13 @@ public class OwnerVehicleService {
     private final VehicleLocationRepository locations;
     private final MaintenanceRecordRepository maintenance;
     private final AuditService audit;
+    private final com.vehiclerental.repository.BookingRepository bookings;
 
     public OwnerVehicleService(VehicleRepository vehicles, BrandRepository brands, CategoryRepository categories,
                                VehicleImageRepository images, VehicleFeatureRepository features,
-                               VehicleLocationRepository locations, MaintenanceRecordRepository maintenance, AuditService audit) {
+                               VehicleLocationRepository locations, MaintenanceRecordRepository maintenance, AuditService audit,
+                               com.vehiclerental.repository.BookingRepository bookings) {
+        this.bookings = bookings;
         this.vehicles = vehicles;
         this.brands = brands;
         this.categories = categories;
@@ -333,12 +336,20 @@ public class OwnerVehicleService {
         return m;
     }
 
+    /** Giờ trả xe nếu xe đang có khách thuê ngay lúc này (đơn đã xác nhận / đang thuê, đã tới giờ nhận), ngược lại null. */
+    private java.time.LocalDateTime busyUntil(Vehicle v) {
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        return bookings.findBusy(v.getId(), List.of("CONFIRMED", "IN_PROGRESS"), now).stream()
+                .filter(b -> !b.getPickupDatetime().isAfter(now)).map(b -> b.getReturnDatetime())
+                .max(java.time.LocalDateTime::compareTo).orElse(null);
+    }
+
     private VehicleSummary toSummary(Vehicle v) {
         List<VehicleImage> imgs = images.findByVehicleIdOrderByDisplayOrderAscIdAsc(v.getId());
         String cover = imgs.stream().filter(VehicleImage::isPrimaryImage).map(VehicleImage::getImageUrl).findFirst()
                 .orElse(imgs.isEmpty() ? null : imgs.get(0).getImageUrl());
         return new VehicleSummary(v.getId(), v.getBrand().getName() + " " + v.getModel(), v.getLicensePlate(), v.getSeats(),
-                v.getTransmission(), v.getFuelType(), v.getPricePerDay(), v.getStatus(), cover, v.getAverageRating(), v.getTotalReviews());
+                v.getTransmission(), v.getFuelType(), v.getPricePerDay(), v.getStatus(), cover, v.getAverageRating(), v.getTotalReviews(), busyUntil(v));
     }
 
     private VehicleDetail toDetail(Vehicle v) {

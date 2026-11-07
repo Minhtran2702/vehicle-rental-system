@@ -19,7 +19,8 @@ public final class VehicleDtos {
 
     /** Dùng cho danh sách "Xe của tôi". */
     public record VehicleSummary(UUID id, String name, String licensePlate, int seats, String transmission, String fuelType,
-                                 BigDecimal pricePerDay, String status, String coverImageUrl, BigDecimal averageRating, int totalReviews) {}
+                                 BigDecimal pricePerDay, String status, String coverImageUrl, BigDecimal averageRating, int totalReviews,
+                                 java.time.LocalDateTime busyUntil) {}
 
     /** Chi tiết đầy đủ của 1 xe. */
     public record VehicleDetail(UUID id, UUID ownerId, Long brandId, String brand, Long categoryId, String category,

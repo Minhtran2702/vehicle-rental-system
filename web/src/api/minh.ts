@@ -164,7 +164,7 @@ const fromDetail = (d: any, maintenance: MaintenanceRecord[] = []): OwnerVehicle
 const fromSummary = (d: any): OwnerVehicle => ({
   id: d.id, name: d.name, model: d.name, brand: '', brandId: 0, category: '', categoryId: 0, plate: d.licensePlate,
   color: '', mileage: 0, year: 0, seats: d.seats, transmission: d.transmission, fuel: d.fuelType,
-  pricePerDay: Number(d.pricePerDay), deposit: 0, description: '', status: d.status,
+  pricePerDay: Number(d.pricePerDay), deposit: 0, description: '', status: d.status, busyUntil: d.busyUntil ?? null,
   images: d.coverImageUrl ? [{ id: 0, url: d.coverImageUrl, isPrimary: true }] : [],
   features: [], location: { ...DEFAULT_LOC }, maintenance: [],
 })

@@ -98,6 +98,9 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
     );
   }
 
+  /// "2026-11-07T13:05:00" -> "13:05 07/11"
+  String _short(String iso) => iso.length < 16 ? iso : '${iso.substring(11, 16)} ${iso.substring(8, 10)}/${iso.substring(5, 7)}';
+
   Widget _vehicleCard(MyVehicle v) {
     return Card(
       clipBehavior: Clip.antiAlias, // cắt ảnh theo góc bo của thẻ
@@ -130,7 +133,15 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                     const SizedBox(height: 6),
                     Text('${vnd(v.pricePerDay)} / ngày', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
-                    StatusBadge(status: v.status, label: statusLabel(v.status)),
+                    if (v.status == 'ACTIVE' && v.busyUntil != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(color: const Color(0xFFFFEDD5), borderRadius: BorderRadius.circular(999)),
+                        child: Text('Có khách thuê · đến ${_short(v.busyUntil!)}',
+                            style: const TextStyle(color: Color(0xFFC2410C), fontWeight: FontWeight.w700, fontSize: 12)),
+                      )
+                    else
+                      StatusBadge(status: v.status, label: v.status == 'ACTIVE' ? 'Sẵn sàng cho thuê' : statusLabel(v.status)),
                   ],
                 ),
               ),

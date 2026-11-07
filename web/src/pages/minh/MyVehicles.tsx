@@ -61,7 +61,9 @@ export default function MyVehicles() {
               <div className="flex flex-1 flex-col p-4">
                 <div className="mb-1 flex items-start justify-between gap-2">
                   <h3 className="font-semibold">{v.name}</h3>
-                  <Badge status={v.status} label={statusLabel[v.status]} />
+                  {v.status === 'ACTIVE' && v.busyUntil
+                    ? <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-semibold text-orange-700">Có khách thuê · đến {new Date(v.busyUntil).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span>
+                    : <Badge status={v.status} label={v.status === 'ACTIVE' ? 'Sẵn sàng cho thuê' : statusLabel[v.status]} />}
                 </div>
                 <p className="text-xs text-slate-500">{v.plate} • {v.seats} chỗ • {v.transmission === 'AUTO' ? 'Số tự động' : 'Số sàn'}</p>
                 <p className="mt-1 font-bold text-brand-700">{vnd(v.pricePerDay)}<span className="text-xs font-normal text-slate-500"> / ngày</span></p>

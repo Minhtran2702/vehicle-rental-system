@@ -25,6 +25,8 @@ export interface VehicleLocation { address: string; city: string; lat: number; l
 export interface MaintenanceRecord { id: number; date: string; type: string; cost: number; odometer?: number; note: string }
 
 export interface OwnerVehicle {
+  /** Có khách đang thuê xe tới giờ này (chỉ có ở danh sách "Xe của tôi") */
+  busyUntil?: string | null
   id: string // Back-end dùng UUID
   name: string // tên hiển thị (hãng + dòng xe)
   model: string // dòng xe do chủ xe nhập (Vios, CX-5...)

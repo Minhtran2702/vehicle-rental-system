@@ -44,6 +44,7 @@ class MyVehicle {
   final String? coverImageUrl;
   final double rating;
   final int totalReviews;
+  final String? busyUntil; // có khách đang thuê tới giờ này
 
   const MyVehicle({
     required this.id,
@@ -57,6 +58,7 @@ class MyVehicle {
     this.coverImageUrl,
     this.rating = 0,
     this.totalReviews = 0,
+    this.busyUntil,
   });
 
   factory MyVehicle.fromJson(Map<String, dynamic> j) => MyVehicle(
@@ -71,6 +73,7 @@ class MyVehicle {
     coverImageUrl: j['coverImageUrl'] as String?,
     rating: (j['averageRating'] as num?)?.toDouble() ?? 0,
     totalReviews: (j['totalReviews'] as num?)?.toInt() ?? 0,
+    busyUntil: j['busyUntil'] as String?,
   );
 }
 

@@ -314,15 +314,22 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         _card([
           Text(b.status == 'PENDING' ? 'Khách đang chờ bạn chấp nhận đơn này' : 'Cập nhật trạng thái đơn', style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final a in ownerActs)
-              a.$3
-                  ? OutlinedButton(
-                      onPressed: _busy ? null : () => _ownerAct(a.$1, a.$2, true),
-                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                      child: Text(a.$2),
-                    )
-                  : FilledButton(onPressed: _busy ? null : () => _ownerAct(a.$1, a.$2, false), child: Text(a.$2)),
+          Row(children: [
+            for (var k = 0; k < ownerActs.length; k++) ...[
+              if (k > 0) const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 48,
+                  child: ownerActs[k].$3
+                      ? OutlinedButton(
+                          onPressed: _busy ? null : () => _ownerAct(ownerActs[k].$1, ownerActs[k].$2, true),
+                          style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+                          child: Text(ownerActs[k].$2),
+                        )
+                      : FilledButton(onPressed: _busy ? null : () => _ownerAct(ownerActs[k].$1, ownerActs[k].$2, false), child: Text(ownerActs[k].$2)),
+                ),
+              ),
+            ],
           ]),
         ]),
       if (canCancel)
