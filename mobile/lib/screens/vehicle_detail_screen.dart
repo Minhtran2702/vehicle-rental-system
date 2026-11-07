@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../core/config.dart';
@@ -217,19 +219,122 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           setState(() => _v = v);
           added++;
         } catch (e) {
-          batch.errors.add(errorMessage(e));
+          batch.rejected.add(RejectedPhoto(name: 'Ảnh', path: '', message: errorMessage(e)));
         }
       }
       if (!mounted) return;
-      final parts = <String>[if (added > 0) 'Đã thêm $added ảnh', ...batch.errors];
-      if (parts.isNotEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(parts.join('\n')), duration: const Duration(seconds: 6)));
+      if (batch.rejected.isNotEmpty) {
+        await _showRejected(batch, added);
+      } else if (added > 0) {
+        _toast('Đã thêm $added ảnh');
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Bảng báo các ảnh bị loại: ảnh nhỏ, tên file, thanh % giống ô tô so với ngưỡng cần đạt.
+  Future<void> _showRejected(UploadBatch batch, int added) {
+    const need = UploadService.carMinConfidence;
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(4)))),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(color: const Color(0xFFFEECEC), borderRadius: BorderRadius.circular(14)),
+                child: Row(children: [
+                  const CircleAvatar(radius: 20, backgroundColor: Color(0xFFFAD1D1), child: Icon(Icons.block, color: AppColors.danger)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${batch.rejected.length} ảnh không được tải lên', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.danger)),
+                      const SizedBox(height: 2),
+                      Text(added > 0 ? 'Đã thêm $added ảnh hợp lệ. Các ảnh dưới đây không nhận ra là ô tô.' : 'Hệ thống không nhận ra đây là ảnh ô tô.',
+                          style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    ]),
+                  ),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              Flexible(
+                child: ListView(shrinkWrap: true, children: [
+                  for (final r in batch.rejected)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Row(children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: SizedBox(
+                            width: 76,
+                            height: 56,
+                            child: r.path.isEmpty
+                                ? Container(color: AppColors.brandSoft, child: const Icon(Icons.image_not_supported_outlined, color: AppColors.muted))
+                                : Image.file(File(r.path), fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: AppColors.brandSoft)),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                            const SizedBox(height: 6),
+                            if (r.percent != null) ...[
+                              Stack(clipBehavior: Clip.none, children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(99),
+                                  child: LinearProgressIndicator(value: (r.percent! / 100).clamp(0.02, 1.0), minHeight: 8, backgroundColor: AppColors.line, color: AppColors.danger),
+                                ),
+                                // vạch xanh đánh dấu ngưỡng cần đạt
+                                Positioned.fill(
+                                  child: FractionallySizedBox(
+                                    alignment: Alignment.centerLeft,
+                                    widthFactor: need,
+                                    child: Align(alignment: Alignment.centerRight, child: Container(width: 2, height: 14, color: AppColors.success)),
+                                  ),
+                                ),
+                              ]),
+                              const SizedBox(height: 4),
+                              Text.rich(TextSpan(style: const TextStyle(fontSize: 12, color: AppColors.muted), children: [
+                                TextSpan(text: '${r.percent}%', style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w800)),
+                                const TextSpan(text: ' giống ô tô · cần từ '),
+                                TextSpan(text: '${(need * 100).round()}%', style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w800)),
+                              ])),
+                            ] else
+                              Text(r.message, style: const TextStyle(fontSize: 12, color: AppColors.danger)),
+                          ]),
+                        ),
+                      ]),
+                    ),
+                  if (batch.skipped > 0)
+                    Text('${batch.skipped} ảnh bị bỏ qua vì vượt quá 10 ảnh cho mỗi xe.', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
+                child: const Text('Mẹo: chụp toàn bộ chiếc xe, đủ sáng, không bị che khuất; tránh ảnh chụp màn hình hoặc ảnh cắt sát chi tiết.',
+                    style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(width: double.infinity, height: 48, child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đã hiểu'))),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _removeImage(VehicleImage img) async {

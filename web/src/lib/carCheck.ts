@@ -56,10 +56,29 @@ export async function carPercent(file: File): Promise<number> {
   return Math.round(best * 100)
 }
 
+/** Lỗi riêng cho ảnh không đủ giống ô tô, mang theo file và % để hiện thông báo đẹp. */
+export class CarCheckError extends Error {
+  file: File
+  percent: number
+  constructor(file: File, percent: number) {
+    super(`"${file.name}" chỉ giống ô tô ${percent}% (cần từ ${CAR_MIN_PERCENT}% trở lên). Hãy chọn ảnh chụp rõ chiếc xe.`)
+    this.file = file
+    this.percent = percent
+  }
+}
+
+/** Một ảnh bị từ chối để hiện trong hộp thông báo. */
+export interface RejectedImage { name: string; preview: string | null; percent: number | null; message: string }
+
+export function toRejected(file: File, err: unknown): RejectedImage {
+  let preview: string | null = null
+  try { preview = URL.createObjectURL(file) } catch { /* bỏ qua */ }
+  if (err instanceof CarCheckError) return { name: file.name, preview, percent: err.percent, message: 'Không giống ô tô' }
+  return { name: file.name, preview, percent: null, message: err instanceof Error ? err.message : 'Không tải lên được' }
+}
+
 /** Ném lỗi nếu ảnh không đủ giống ô tô. */
 export async function requireCar(file: File): Promise<void> {
   const pct = await carPercent(file)
-  if (pct < CAR_MIN_PERCENT) {
-    throw new Error(`"${file.name}" chỉ giống ô tô ${pct}% (cần từ ${CAR_MIN_PERCENT}% trở lên). Hãy chọn ảnh chụp rõ chiếc xe.`)
-  }
+  if (pct < CAR_MIN_PERCENT) throw new CarCheckError(file, pct)
 }

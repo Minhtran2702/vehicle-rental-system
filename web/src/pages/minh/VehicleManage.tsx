@@ -16,6 +16,8 @@ import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
 import type { MaintenanceRecord, OwnerVehicle, VehicleDraft, VehicleLocation } from '../../types/minh'
 import { FeaturePicker, LocationFields, VehicleInfoFields, validateDraft } from './VehicleForm'
+import RejectedImages from '../../components/RejectedImages'
+import { RejectedImage, toRejected } from '../../lib/carCheck'
 
 const TABS = ['Thông tin', 'Hình ảnh', 'Tiện ích', 'Vị trí', 'Bảo dưỡng'] as const
 const statusLabel = { ACTIVE: 'Đang cho thuê', INACTIVE: 'Đang ẩn', MAINTENANCE: 'Đang bảo dưỡng' } as const
@@ -84,19 +86,24 @@ function InfoTab({ v, onSave }: { v: OwnerVehicle; onSave: (d: VehicleDraft) => 
 
 function ImagesTab({ v, run }: { v: OwnerVehicle; run: Run }) {
   const [uploading, setUploading] = useState(false)
+  const [rejects, setRejects] = useState<RejectedImage[]>([])
+  const [accepted, setAccepted] = useState(0)
   async function onFiles(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from<File>(e.target.files ?? [])
     e.target.value = ''
     setUploading(true)
+    const rejected: RejectedImage[] = []
+    let ok = 0
     try {
       for (const f of files) {
-        if (v.images.length >= 10) break
+        if (v.images.length + ok >= 10) break
         try {
           const url = await uploadCarImage(f)
           await run(() => addImage(v.id, url), 'Đã thêm ảnh')
-        } catch (x) { await run(() => Promise.reject(x), '') }
+          ok++
+        } catch (x) { rejected.push(toRejected(f, x)) }
       }
-    } finally { setUploading(false) }
+    } finally { setUploading(false); if (rejected.length) { setAccepted(ok); setRejects(rejected) } }
   }
   return (
     <div className="rounded-xl border bg-white p-6 shadow-sm">
@@ -121,6 +128,7 @@ function ImagesTab({ v, run }: { v: OwnerVehicle; run: Run }) {
           </label>
         )}
       </div>
+      <RejectedImages items={rejects} accepted={accepted} onClose={() => setRejects([])} />
     </div>
   )
 }

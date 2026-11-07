@@ -5,6 +5,8 @@ import type { Catalog } from '../../api/minh'
 import { errorMessage, USE_MOCKS } from '../../api/client'
 import { ALL_FEATURES } from '../../mocks/minh'
 import Button from '../../components/Button'
+import RejectedImages from '../../components/RejectedImages'
+import { RejectedImage, toRejected } from '../../lib/carCheck'
 import Input from '../../components/Input'
 import { Select, Textarea } from '../../components/Field'
 import AddressSearch from '../../components/AddressSearch'
@@ -122,20 +124,24 @@ export default function VehicleForm() {
   const [checking, setChecking] = useState(false)
 
   const [uploading, setUploading] = useState(false)
+  const [rejects, setRejects] = useState<RejectedImage[]>([])
+  const [accepted, setAccepted] = useState(0)
   async function onFiles(e: ChangeEvent<HTMLInputElement>) {
     const files = Array.from<File>(e.target.files ?? [])
     e.target.value = ''
     setUploading(true); setError('')
-    const rejected: string[] = []
+    const rejected: RejectedImage[] = []
+    let ok = 0
     try {
       for (const f of files) {
-        if (images.length >= 10) break
+        if (images.length + ok >= 10) break
         try {
           const url = await uploadCarImage(f)
           setImages((cur) => [...cur, url].slice(0, 10))
-        } catch (x) { rejected.push(errorMessage(x)) }
+          ok++
+        } catch (x) { rejected.push(toRejected(f, x)) }
       }
-    } finally { setUploading(false); if (rejected.length) setError(rejected.join(' ')) }
+    } finally { setUploading(false); if (rejected.length) { setAccepted(ok); setRejects(rejected) } }
   }
 
   async function next() {
@@ -201,6 +207,7 @@ export default function VehicleForm() {
                 </label>
               )}
             </div>
+            <RejectedImages items={rejects} accepted={accepted} onClose={() => setRejects([])} />
           </div>
         )}
         {step === 2 && (<div><p className="mb-3 text-sm text-slate-500">Chọn các tiện ích xe có sẵn.</p><FeaturePicker value={features} onChange={setFeatures} /></div>)}

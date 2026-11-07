@@ -27,7 +27,7 @@ class UploadService {
         if (_carLabels.contains(l.label.toLowerCase()) && l.confidence > best) best = l.confidence;
       }
       if (best < carMinConfidence) {
-        throw Exception('Ảnh "$name" chỉ giống ô tô ${(best * 100).round()}% (cần từ ${(carMinConfidence * 100).round()}% trở lên). Hãy chọn ảnh chụp rõ chiếc xe.');
+        throw NotCarException((best * 100).round());
       }
     } finally {
       await labeler.close();
@@ -43,10 +43,15 @@ class UploadService {
         if (carOnly) await _requireCar(x.path, x.name);
         batch.urls.add(await _upload(x));
       } catch (e) {
-        batch.errors.add(errorMessage(e));
+        batch.rejected.add(RejectedPhoto(
+          name: x.name,
+          path: x.path,
+          percent: e is NotCarException ? e.percent : null,
+          message: e is NotCarException ? 'Không giống ô tô' : errorMessage(e),
+        ));
       }
     }
-    if (picked.length > maxCount) batch.errors.add('Chỉ nhận thêm tối đa $maxCount ảnh, các ảnh còn lại đã bị bỏ qua.');
+    batch.skipped = picked.length > maxCount ? picked.length - maxCount : 0;
     return batch;
   }
 
@@ -77,8 +82,24 @@ class UploadService {
   }
 }
 
-/// Kết quả chọn nhiều ảnh: đường dẫn các ảnh đã tải lên và lý do các ảnh bị loại.
+/// Ảnh bị loại: không giống ô tô (percent có giá trị) hoặc lỗi khác (message).
+class RejectedPhoto {
+  final String name, path, message;
+  final int? percent;
+  const RejectedPhoto({required this.name, required this.path, required this.message, this.percent});
+}
+
+/// Ảnh không đủ giống ô tô.
+class NotCarException implements Exception {
+  final int percent;
+  const NotCarException(this.percent);
+  @override
+  String toString() => 'Ảnh chỉ giống ô tô $percent%';
+}
+
+/// Kết quả chọn nhiều ảnh: đường dẫn các ảnh đã tải lên, các ảnh bị loại và số ảnh bị bỏ qua vì vượt giới hạn.
 class UploadBatch {
   final List<String> urls = [];
-  final List<String> errors = [];
+  final List<RejectedPhoto> rejected = [];
+  int skipped = 0;
 }
