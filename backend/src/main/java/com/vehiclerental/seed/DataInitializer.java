@@ -70,6 +70,7 @@ public class DataInitializer implements CommandLineRunner {
     private final PaymentRepository payments;
     private final PaymentMethodRepository paymentMethods;
     private final ReviewRepository reviews;
+    private final com.vehiclerental.repository.NotificationRepository notifications;
     private final Map<java.util.UUID, String> vehicleAddress = new java.util.HashMap<>();
 
     public DataInitializer(UserRepository users, RoleRepository roles, UserProfileRepository profiles, BrandRepository brands,
@@ -78,7 +79,8 @@ public class DataInitializer implements CommandLineRunner {
                            MaintenanceRecordRepository maintenance, PasswordEncoder encoder, BookingRepository bookings,
                            BookingStatusHistoryRepository history, PaymentRepository payments,
                            PaymentMethodRepository paymentMethods, ReviewRepository reviews,
-                           com.vehiclerental.repository.CouponRepository coupons) {
+                           com.vehiclerental.repository.CouponRepository coupons,
+                           com.vehiclerental.repository.NotificationRepository notifications) {
         this.users = users;
         this.roles = roles;
         this.profiles = profiles;
@@ -96,6 +98,7 @@ public class DataInitializer implements CommandLineRunner {
         this.payments = payments;
         this.paymentMethods = paymentMethods;
         this.reviews = reviews;
+        this.notifications = notifications;
     }
 
     @Override
@@ -135,9 +138,11 @@ public class DataInitializer implements CommandLineRunner {
         Booking b3 = booking(c3, mazda3, now.minusDays(10), now.minusDays(8), "COMPLETED", null);
         pay(b3, "CASH", false);
         // Đã xác nhận, chưa thanh toán (để thử thanh toán)
-        booking(c1, carnival, now.plusDays(5), now.plusDays(7), "CONFIRMED", null);
+        Booking b4 = booking(c1, carnival, now.plusDays(5), now.plusDays(7), "CONFIRMED", null);
+        notify(c1, "Chủ xe đã xác nhận đơn", "Đơn thuê Kia Carnival của bạn đã được chủ xe xác nhận, hãy thanh toán để giữ xe.", b4);
         // Chờ chủ xe duyệt (để thử chấp nhận / từ chối)
-        booking(c2, vf8, now.plusDays(9), now.plusDays(11), "PENDING", "SAVE100K");
+        Booking b5 = booking(c2, vf8, now.plusDays(9), now.plusDays(11), "PENDING", "SAVE100K");
+        notify(users.findById(vf8.getOwnerId()).orElseThrow(), "Có yêu cầu đặt xe mới", "Xe VinFast VF 8 vừa có yêu cầu đặt từ khách Hoàng Thị Lan.", b5);
         // Đang thuê, đã thanh toán
         Booking b6 = booking(c5, exciter, now.minusDays(1), now.plusDays(1), "IN_PROGRESS", null);
         pay(b6, "VNPAY", false);
@@ -206,6 +211,16 @@ public class DataInitializer implements CommandLineRunner {
             if ("COMPLETED".equals(status)) history.save(new BookingStatusHistory(b.getId(), "COMPLETED", v.getOwnerId(), "Hoàn thành chuyến"));
         }
         return b;
+    }
+
+    private void notify(User to, String title, String message, Booking b) {
+        com.vehiclerental.entity.Notification n = new com.vehiclerental.entity.Notification();
+        n.setUserId(to.getId());
+        n.setTitle(title);
+        n.setMessage(message);
+        n.setType("BOOKING");
+        n.setRefId(b.getId().toString());
+        notifications.save(n);
     }
 
     private void pay(Booking b, String methodCode, boolean refunded) {
