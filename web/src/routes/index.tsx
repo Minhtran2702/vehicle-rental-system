@@ -19,6 +19,7 @@ import AdminBookings from '../pages/dat/AdminBookings'
 import AdminCoupons from '../pages/dat/AdminCoupons'
 import Bookings from '../pages/dat/Bookings'
 import Notifications from '../pages/dat/Notifications'
+import About from '../pages/About'
 import Home from '../pages/Home'
 import Login from '../pages/Login'
 import { Forbidden, NotFound } from '../pages/NotFound'
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
     element: <MainLayout />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'about', element: <About /> },
       { path: 'login', element: <Login /> },
       { path: 'register', element: <Register /> },
       { path: 'forgot-password', element: <ForgotPassword /> },

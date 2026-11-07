@@ -12,8 +12,8 @@ export default function MainLayout() {
   const navigate = useNavigate()
 
   const menu = [
-    { to: '/', label: 'Trang chủ', show: true, end: true },
-    { to: '/vehicles', label: 'Tìm xe', show: true },
+    { to: '/about', label: 'Về Vehicle Rental', show: true },
+    { to: user ? '/my-vehicles/new' : '/register', label: 'Trở thành chủ xe', show: true },
     { to: '/ai', label: 'AI gợi ý', show: !!user },
     { to: '/bookings', label: 'Đơn của tôi', show: !!user },
     { to: '/my-vehicles', label: 'Xe của tôi', show: !!user },
@@ -28,7 +28,7 @@ export default function MainLayout() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/" className="flex items-center" aria-label="Car Rental"><img src="/logo.png" alt="Car Rental" className="h-11 w-auto" /></Link>
           <nav className="hidden gap-1 md:flex">
-            {menu.map((m) => <NavLink key={m.to} to={m.to} end={m.end} className={link}>{m.label}</NavLink>)}
+            {menu.map((m) => <NavLink key={m.to} to={m.to} className={link}>{m.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-2 text-sm">
             {user ? (
@@ -46,7 +46,7 @@ export default function MainLayout() {
           </div>
         </div>
         <nav className="no-scrollbar flex gap-1 overflow-x-auto border-t px-4 md:hidden">
-          {menu.map((m) => <NavLink key={m.to} to={m.to} end={m.end} className={link}>{m.label}</NavLink>)}
+          {menu.map((m) => <NavLink key={m.to} to={m.to} className={link}>{m.label}</NavLink>)}
         </nav>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 pt-4"><Outlet /></main>
