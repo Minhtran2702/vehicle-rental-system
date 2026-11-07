@@ -2,25 +2,20 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { useAuth } from '../auth/AuthContext'
 import Button from '../components/Button'
 import NotificationBell from '../components/NotificationBell'
+import UserMenu from '../components/UserMenu'
 
 const link = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors ${isActive ? 'border-road-500 text-brand-900' : 'border-transparent text-slate-600 hover:text-brand-700'}`
 
 /** Khung chung cho Khách + Người dùng. Menu đổi theo vai trò. Thêm mục menu mới ở mảng bên dưới. */
 export default function MainLayout() {
-  const { user, logout, hasRole } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
   const menu = [
     { to: '/about', label: 'Về Vehicle Rental', show: true },
     { to: user ? '/my-vehicles/new' : '/register', label: 'Trở thành chủ xe', show: true },
-    { to: '/ai', label: 'AI gợi ý', show: !!user },
-    { to: '/bookings', label: 'Đơn của tôi', show: !!user },
-    { to: '/my-vehicles', label: 'Xe của tôi', show: !!user },
-    { to: '/reviews', label: 'Đánh giá', show: !!user },
-    { to: '/favorites', label: 'Yêu thích', show: !!user },
-    { to: '/admin', label: 'Quản trị', show: hasRole('ADMIN') },
   ].filter((m) => m.show)
 
   return (
@@ -35,8 +30,7 @@ export default function MainLayout() {
             {user ? (
               <>
                 <NotificationBell />
-                <Link to="/profile" className="hidden text-slate-700 hover:underline sm:block">{user.fullName}</Link>
-                <Button variant="secondary" onClick={() => { logout(); navigate('/') }}>Đăng xuất</Button>
+                <UserMenu />
               </>
             ) : (
               <>
