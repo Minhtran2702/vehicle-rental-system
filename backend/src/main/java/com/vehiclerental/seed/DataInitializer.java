@@ -172,7 +172,7 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Đã tạo {} user, {} xe mẫu (mật khẩu 123456). Admin: {}", users.count(), vehicles.count(), admin.getEmail());
     }
 
-    private Booking booking(User customer, Vehicle v, LocalDateTime from, LocalDateTime to, String status, String couponCode) {
+    public Booking booking(User customer, Vehicle v, LocalDateTime from, LocalDateTime to, String status, String couponCode) {
         int days = (int) Math.max(1, Math.ceil(java.time.Duration.between(from, to).toMinutes() / 1440.0));
         BigDecimal subtotal = v.getPricePerDay().multiply(BigDecimal.valueOf(days));
         BigDecimal discount = BigDecimal.ZERO;
@@ -193,7 +193,8 @@ public class DataInitializer implements CommandLineRunner {
         b.setVehicleId(v.getId());
         b.setPickupDatetime(from.withNano(0));
         b.setReturnDatetime(to.withNano(0));
-        String where = vehicleAddress.getOrDefault(v.getId(), "TP. Hồ Chí Minh");
+        String where = vehicleAddress.get(v.getId());
+        if (where == null) where = locations.findByVehicleId(v.getId()).map(com.vehiclerental.entity.VehicleLocation::getAddress).orElse("TP. Hồ Chí Minh");
         b.setPickupLocation(where);
         b.setReturnLocation(where);
         b.setTotalDays(BigDecimal.valueOf(days));
@@ -223,7 +224,7 @@ public class DataInitializer implements CommandLineRunner {
         notifications.save(n);
     }
 
-    private void pay(Booking b, String methodCode, boolean refunded) {
+    public void pay(Booking b, String methodCode, boolean refunded) {
         Payment p = new Payment();
         p.setBookingId(b.getId());
         p.setPaymentMethodId(paymentMethods.findByCodeIgnoreCase(methodCode).orElseThrow().getId());
@@ -236,7 +237,7 @@ public class DataInitializer implements CommandLineRunner {
         payments.save(p);
     }
 
-    private void review(Booking b, int rating, String comment) {
+    public void review(Booking b, int rating, String comment) {
         Review r = new Review();
         r.setBookingId(b.getId());
         r.setCustomerId(b.getCustomerId());
@@ -246,7 +247,7 @@ public class DataInitializer implements CommandLineRunner {
         reviews.save(r);
     }
 
-    private void refreshRating(Vehicle v) {
+    public void refreshRating(Vehicle v) {
         var list = reviews.findAll().stream().filter(r -> r.getVehicleId().equals(v.getId())).toList();
         if (list.isEmpty()) return;
         double avg = list.stream().mapToInt(Review::getRating).average().orElse(0);

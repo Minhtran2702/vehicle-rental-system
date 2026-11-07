@@ -4,7 +4,7 @@ import type { ApiResponse } from '../types'
 // CV63: thống kê tổng quan và quản lý người dùng (chỉ admin)
 
 export interface Month { month: string; bookings: number; revenue: number }
-export interface TopVehicle { id: string; name: string; bookings: number }
+export interface TopVehicle { id: string; name: string; bookings: number; rating?: number; reviews?: number }
 export interface Stats {
   totalUsers: number; customers: number; lockedUsers: number; totalVehicles: number; activeVehicles: number
   totalBookings: number; bookingsByStatus: Record<string, number>; revenue: number; commission: number

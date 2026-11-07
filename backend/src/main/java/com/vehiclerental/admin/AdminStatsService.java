@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminStatsService {
 
     public record Month(String month, long bookings, BigDecimal revenue) {}
-    public record TopVehicle(UUID id, String name, long bookings) {}
+    public record TopVehicle(UUID id, String name, long bookings, BigDecimal rating, int reviews) {}
     public record Stats(long totalUsers, long customers, long lockedUsers, long totalVehicles, long activeVehicles,
                         long totalBookings, Map<String, Long> bookingsByStatus, BigDecimal revenue, BigDecimal commission,
                         List<Month> monthly, List<TopVehicle> topVehicles) {}
@@ -71,7 +71,8 @@ public class AdminStatsService {
         // 6 tháng gần nhất, tháng cũ trước
         YearMonth now = YearMonth.now();
         Map<YearMonth, Long> bookingsByMonth = new HashMap<>();
-        for (Booking b : allBookings) bookingsByMonth.merge(YearMonth.from(b.getCreatedAt()), 1L, Long::sum);
+        // đếm theo tháng của chuyến thuê (ngày nhận xe) để biểu đồ phản ánh đúng thời điểm sử dụng
+        for (Booking b : allBookings) bookingsByMonth.merge(YearMonth.from(b.getPickupDatetime()), 1L, Long::sum);
         List<Month> monthly = new ArrayList<>();
         for (int i = 5; i >= 0; i--) {
             YearMonth m = now.minusMonths(i);
@@ -91,7 +92,8 @@ public class AdminStatsService {
                 .limit(5)
                 .map(e -> {
                     Vehicle v = byId.get(e.getKey());
-                    return new TopVehicle(v.getId(), v.getBrand().getName() + " " + v.getModel(), e.getValue());
+                    return new TopVehicle(v.getId(), v.getBrand().getName() + " " + v.getModel(), e.getValue(),
+                            v.getAverageRating() == null ? BigDecimal.ZERO : v.getAverageRating(), v.getTotalReviews() == null ? 0 : v.getTotalReviews());
                 }).toList();
 
         return new Stats(allUsers.size(), customers, locked, allVehicles.size(), activeVehicles, allBookings.size(), byStatus,
