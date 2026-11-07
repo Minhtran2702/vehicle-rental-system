@@ -1,7 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../auth/auth_provider.dart';
+import '../core/config.dart';
 
 import '../booking/booking_models.dart';
 import '../booking/booking_service.dart';
@@ -74,6 +79,39 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     }
   }
 
+  static const _ownerActions = <String, List<(String, String, bool)>>{
+    'PENDING': [('confirm', 'Chấp nhận đơn', false), ('reject', 'Từ chối', true)],
+    'CONFIRMED': [('start', 'Giao xe', false), ('cancel', 'Huỷ đơn', true)],
+    'IN_PROGRESS': [('complete', 'Hoàn thành', false)],
+  };
+
+  Future<void> _ownerAct(String action, String label, bool danger) async {
+    if (danger) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text('$label?'),
+          content: Text(_b?.vehicleName ?? ''),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Không')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: Text(label, style: const TextStyle(color: AppColors.danger))),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    setState(() => _busy = true);
+    try {
+      await BookingService.ownerAction(widget.bookingId, action);
+      _toast('Đã cập nhật đơn');
+      await _load();
+    } catch (e) {
+      _toast(errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _cancel() async {
     try {
       final p = await BookingService.cancelPreview(widget.bookingId);
@@ -133,25 +171,101 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
       );
 
+  Widget _header(Booking b) {
+    final img = b.imageUrl;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (img != null && img.isNotEmpty)
+          AspectRatio(
+            aspectRatio: 16 / 8,
+            child: Image.network(AppConfig.fullUrl(img), fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(color: AppColors.brandSoft, child: const Icon(Icons.directions_car, size: 48, color: AppColors.brand))),
+          ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(b.vehicleName, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20, color: AppColors.ink))),
+              StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
+            ]),
+            const SizedBox(height: 6),
+            Text('Mã đơn #${b.id.substring(0, 8).toUpperCase()} · Đặt lúc ${fmtTime(b.createdAt ?? '')}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+            const SizedBox(height: 6),
+            Text('Thuê ${daysText(b.totalDays)} ngày · ${vnd(b.totalAmount)}', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.brand)),
+          ]),
+        ),
+      ]),
+    );
+  }
+
+  Widget _stop(String tag, Color color, Color soft, String iso, String place) {
+    final time = iso.length >= 16 ? iso.substring(11, 16) : iso;
+    final date = iso.length >= 10 ? '${iso.substring(8, 10)}/${iso.substring(5, 7)}/${iso.substring(0, 4)}' : '';
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: soft, borderRadius: BorderRadius.circular(12)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('● $tag', style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12)),
+          const SizedBox(height: 6),
+          Text(time, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24, color: AppColors.ink)),
+          Text(date, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          const SizedBox(height: 6),
+          Text(place.isEmpty ? 'Chưa có địa điểm' : '📍 $place', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _schedule(Booking b) => _card([
+        const Text('Lịch nhận / trả xe', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 10),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          _stop('NHẬN XE', const Color(0xFF15803D), const Color(0xFFE8F6EC), b.pickupDatetime, b.pickupLocation),
+          const SizedBox(width: 10),
+          _stop('TRẢ XE', const Color(0xFFC2410C), const Color(0xFFFFF0E4), b.returnDatetime, b.returnLocation),
+        ]),
+      ]);
+
+  Widget _person(String title, String? name, String? phone, IconData icon) {
+    final n = (name == null || name.trim().isEmpty) ? '?' : name.trim();
+    return _card([
+      Row(children: [
+        CircleAvatar(radius: 24, backgroundColor: AppColors.brand, child: Text(n[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18))),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title.toUpperCase(), style: const TextStyle(color: AppColors.muted, fontSize: 11, fontWeight: FontWeight.w700)),
+            Text(n == '?' ? 'Chưa cập nhật' : n, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.ink)),
+            Text(phone == null || phone.isEmpty ? '📞 Chưa có số điện thoại' : '📞 $phone', style: TextStyle(color: phone == null || phone.isEmpty ? AppColors.muted : AppColors.brand, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+        if (phone != null && phone.isNotEmpty)
+          IconButton(
+            tooltip: 'Sao chép số điện thoại',
+            icon: const Icon(Icons.copy, size: 20, color: AppColors.brand),
+            onPressed: () { Clipboard.setData(ClipboardData(text: phone)); _toast('Đã sao chép $phone'); },
+          ),
+      ]),
+    ]);
+  }
+
   Widget _body() {
     if (_error != null) return Center(child: Text(_error!, style: const TextStyle(color: AppColors.danger)));
     final b = _b;
     if (b == null) return const Center(child: CircularProgressIndicator());
-    final canPay = (b.status == 'CONFIRMED' || b.status == 'IN_PROGRESS') && _pays.isEmpty;
-    final canCancel = b.status == 'PENDING' || b.status == 'CONFIRMED';
+    final isCustomer = context.read<AuthProvider>().user?.id == b.customerId;
+    final canPay = isCustomer && (b.status == 'CONFIRMED' || b.status == 'IN_PROGRESS') && _pays.isEmpty;
+    final canCancel = isCustomer && (b.status == 'PENDING' || b.status == 'CONFIRMED');
+    final ownerActs = isCustomer ? const <(String, String, bool)>[] : (_ownerActions[b.status] ?? const []);
     return RefreshIndicator(onRefresh: _load, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
-      _card([
-        Row(children: [
-          Expanded(child: Text(b.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18))),
-          StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
-        ]),
-        const SizedBox(height: 10),
-        Text('Nhận xe: ${fmtTime(b.pickupDatetime)}', style: const TextStyle(fontWeight: FontWeight.w600)),
-        Text(b.pickupLocation, style: const TextStyle(color: AppColors.muted)),
-        const SizedBox(height: 6),
-        Text('Trả xe: ${fmtTime(b.returnDatetime)}', style: const TextStyle(fontWeight: FontWeight.w600)),
-        Text(b.returnLocation, style: const TextStyle(color: AppColors.muted)),
-      ]),
+      _header(b),
+      _schedule(b),
+      _person('Khách thuê xe', b.customerName, b.customerPhone, Icons.person),
+      _person('Chủ xe', b.ownerName, b.ownerPhone, Icons.key),
       _card([
         _row('Giá thuê (${daysText(b.totalDays)} ngày)', vnd(b.subtotal)),
         if (b.discount > 0) _row('Giảm giá${b.couponCode != null ? ' (${b.couponCode})' : ''}', '-${vnd(b.discount)}'),
@@ -196,6 +310,21 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           ),
         ],
       ]),
+      if (ownerActs.isNotEmpty)
+        _card([
+          Text(b.status == 'PENDING' ? 'Khách đang chờ bạn chấp nhận đơn này' : 'Cập nhật trạng thái đơn', style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final a in ownerActs)
+              a.$3
+                  ? OutlinedButton(
+                      onPressed: _busy ? null : () => _ownerAct(a.$1, a.$2, true),
+                      style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+                      child: Text(a.$2),
+                    )
+                  : FilledButton(onPressed: _busy ? null : () => _ownerAct(a.$1, a.$2, false), child: Text(a.$2)),
+          ]),
+        ]),
       if (canCancel)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),

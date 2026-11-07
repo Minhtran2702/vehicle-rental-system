@@ -16,7 +16,7 @@ class BookingHistory {
 
 class Booking {
   final String id, vehicleId, vehicleName, customerId, pickupDatetime, returnDatetime, pickupLocation, returnLocation, status;
-  final String? imageUrl, couponCode, customerName, ownerName;
+  final String? imageUrl, couponCode, customerName, ownerName, customerPhone, ownerPhone, createdAt;
   final int subtotal, discount, tax, totalAmount;
   final double totalDays; // có thể là 0.5, 1, 1.5...
   final int? securityDeposit;
@@ -25,7 +25,7 @@ class Booking {
   const Booking({
     required this.id, required this.vehicleId, required this.vehicleName, required this.customerId,
     required this.pickupDatetime, required this.returnDatetime, required this.pickupLocation, required this.returnLocation,
-    required this.status, this.imageUrl, this.couponCode, this.customerName, this.ownerName,
+    required this.status, this.imageUrl, this.couponCode, this.customerName, this.ownerName, this.customerPhone, this.ownerPhone, this.createdAt,
     required this.totalDays, required this.subtotal, required this.discount, required this.tax, required this.totalAmount,
     this.securityDeposit, required this.history,
   });
@@ -44,6 +44,9 @@ class Booking {
         couponCode: j['couponCode'],
         customerName: j['customerName'],
         ownerName: j['ownerName'],
+        customerPhone: j['customerPhone'],
+        ownerPhone: j['ownerPhone'],
+        createdAt: j['createdAt'],
         totalDays: _days(j['totalDays']),
         subtotal: _int(j['subtotal']),
         discount: _int(j['discount']),

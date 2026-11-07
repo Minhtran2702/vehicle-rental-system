@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/config.dart';
 
 import '../booking/booking_models.dart';
 import '../booking/booking_service.dart';
@@ -101,37 +104,91 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
           final b = _items![i];
           final acts = _actions[b.status] ?? const [];
           final isNew = NotificationService.unreadRefs.value.contains(b.id);
-          return Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: isNew ? AppColors.brassSoft : Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: isNew ? AppColors.brass : AppColors.line, width: isNew ? 1.5 : 1),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Expanded(child: Text(b.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-                if (isNew) const Padding(padding: EdgeInsets.only(right: 6), child: _NewChip()),
-                StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
-              ]),
-              const SizedBox(height: 6),
-              Text('Khách: ${b.customerName ?? ''}', style: const TextStyle(fontSize: 13)),
-              Text('${fmtTime(b.pickupDatetime)} → ${fmtTime(b.returnDatetime)}', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-              Text(vnd(b.totalAmount), style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700)),
-              if (acts.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Wrap(spacing: 8, children: [
-                  for (final a in acts)
-                    a.$3
-                        ? OutlinedButton(
-                            onPressed: _busyId == b.id ? null : () => _run(b, a.$1, a.$2, true),
-                            style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
-                            child: Text(a.$2),
-                          )
-                        : FilledButton(onPressed: _busyId == b.id ? null : () => _run(b, a.$1, a.$2, false), child: Text(a.$2)),
+          final img = b.imageUrl;
+          final phone = b.customerPhone;
+          return InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () async {
+              await context.push('/me/bookings/${b.id}');
+              _load();
+            },
+            child: Ink(
+              decoration: BoxDecoration(
+                color: isNew ? AppColors.brassSoft : Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: isNew ? AppColors.brass : AppColors.line, width: isNew ? 1.5 : 1),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox(
+                        width: 84,
+                        height: 64,
+                        child: img == null || img.isEmpty
+                            ? Container(color: AppColors.brandSoft, child: const Icon(Icons.directions_car, color: AppColors.brand))
+                            : Image.network(AppConfig.fullUrl(img), fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(color: AppColors.brandSoft, child: const Icon(Icons.directions_car, color: AppColors.brand))),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          Expanded(child: Text(b.vehicleName, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.ink))),
+                          if (isNew) const Padding(padding: EdgeInsets.only(left: 6), child: _NewChip()),
+                        ]),
+                        const SizedBox(height: 4),
+                        StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
+                      ]),
+                    ),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    const Icon(Icons.person_outline, size: 18, color: AppColors.muted),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(b.customerName ?? 'Khách', style: const TextStyle(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+                    if (phone != null && phone.isNotEmpty) ...[
+                      const Icon(Icons.phone_outlined, size: 16, color: AppColors.brand),
+                      const SizedBox(width: 4),
+                      Text(phone, style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w600, fontSize: 13)),
+                    ],
+                  ]),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    const Icon(Icons.schedule, size: 18, color: AppColors.muted),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text('${fmtTime(b.pickupDatetime)} → ${fmtTime(b.returnDatetime)}', style: const TextStyle(color: AppColors.muted, fontSize: 13))),
+                  ]),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Text(vnd(b.totalAmount), style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w800, fontSize: 16)),
+                    const Spacer(),
+                    const Text('Xem chi tiết', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    const Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+                  ]),
+                  if (acts.isNotEmpty) ...[
+                    const Divider(height: 20),
+                    Row(children: [
+                      for (var k = 0; k < acts.length; k++) ...[
+                        if (k > 0) const SizedBox(width: 8),
+                        Expanded(
+                          child: acts[k].$3
+                              ? OutlinedButton(
+                                  onPressed: _busyId == b.id ? null : () => _run(b, acts[k].$1, acts[k].$2, true),
+                                  style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
+                                  child: Text(acts[k].$2),
+                                )
+                              : FilledButton(onPressed: _busyId == b.id ? null : () => _run(b, acts[k].$1, acts[k].$2, false), child: Text(acts[k].$2)),
+                        ),
+                      ],
+                    ]),
+                  ],
                 ]),
-              ],
-            ]),
+              ),
+            ),
           );
         },
       ),
