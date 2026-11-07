@@ -1,7 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import CarCard from '../components/CarCard'
-import { VehicleCard, searchVehicles } from '../api/vehicles'
+import { searchVehicles } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 
 const TYPES = ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Pickup', 'Luxury', 'Electric']
@@ -18,6 +17,11 @@ const HEROES = [
 ].map(hero)
 const today = () => new Date().toISOString().slice(0, 10)
 
+const PLACES = [
+  { key: 'Hồ Chí Minh', name: 'TP. Hồ Chí Minh', img: hero('7/7a/Saigon_at_Blue_Hour.jpg') },
+  { key: 'Hà Nội', name: 'Hà Nội', img: hero('1/19/Hoan_kiem_lake_turtle_tower_hanoi_2007_01.jpg') },
+  { key: 'Đà Nẵng', name: 'Đà Nẵng', img: hero('d/d1/Da_nang_dragon_bridge.jpg') },
+]
 const STEPS = [
   { n: '1', title: 'Chọn xe', text: 'Tìm theo loại xe, giá, ngày thuê và xem đánh giá thật từ khách trước.' },
   { n: '2', title: 'Đặt xe', text: 'Chọn ngày giờ nhận – trả, áp mã giảm giá và gửi yêu cầu cho chủ xe.' },
@@ -38,9 +42,11 @@ export default function Home() {
   const [loc, setLoc] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
-  const [featured, setFeatured] = useState<VehicleCard[]>([])
+  const [counts, setCounts] = useState<Record<string, number>>({})
 
-  useEffect(() => { searchVehicles({ sort: 'rating', size: 9 }).then((d) => setFeatured(d.items)).catch(() => {}) }, [])
+  useEffect(() => {
+    PLACES.forEach((pl) => searchVehicles({ location: pl.key, size: 1 }).then((d) => setCounts((c) => ({ ...c, [pl.key]: d.totalItems }))).catch(() => {}))
+  }, [])
 
   function search(e: FormEvent) {
     e.preventDefault()
@@ -88,12 +94,21 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mt-10">
-          <div className="mb-4 flex items-end justify-between">
-            <h2 className="text-2xl font-extrabold text-brand-900">Xe dành cho bạn</h2>
-            <Link to="/vehicles" className="text-sm font-semibold text-brand-600 hover:underline">Xem tất cả</Link>
+        <section className="mt-12">
+          <h2 className="mb-6 text-center text-3xl font-extrabold text-brand-900">Địa điểm nổi bật</h2>
+          <div className="grid gap-5 sm:grid-cols-3">
+            {PLACES.map((pl) => (
+              <Link key={pl.key} to={`/vehicles?location=${encodeURIComponent(pl.key)}`}
+                className="group relative block aspect-[3/4] overflow-hidden rounded-3xl bg-brand-100 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+                <img src={pl.img} alt={pl.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" aria-hidden="true" />
+                <div className="absolute bottom-5 left-5 text-white">
+                  <p className="text-xl font-bold">{pl.name}</p>
+                  <p className="text-sm opacity-90">{counts[pl.key] !== undefined ? `${counts[pl.key]} xe` : ' '}</p>
+                </div>
+              </Link>
+            ))}
           </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map((v) => <CarCard key={v.id} v={v} />)}</div>
         </section>
 
         <section className="mt-14">

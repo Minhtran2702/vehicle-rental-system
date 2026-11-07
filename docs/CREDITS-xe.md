@@ -205,3 +205,6 @@
 - [2019_Brilliance-BMW_325i_(front).jpg](https://commons.wikimedia.org/wiki/File:2019_Brilliance-BMW_325i_%28front%29.jpg) — User3204 — CC BY-SA 4.0
 - [2021_BMW_M340i_xDrive_in_Blue,_rear_left.jpg](https://commons.wikimedia.org/wiki/File:2021_BMW_M340i_xDrive_in_Blue%2C_rear_left.jpg) — Mr.choppers — CC BY-SA 3.0
 - [2020_BMW_M340i_xDrive_in_Black_Sapphire_Metallic,_front_left.jpg](https://commons.wikimedia.org/wiki/File:2020_BMW_M340i_xDrive_in_Black_Sapphire_Metallic%2C_front_left.jpg) — Mr.choppers — CC BY-SA 4.0
+
+## Ảnh địa điểm trang chủ
+- [Saigon at Blue Hour.jpg](https://commons.wikimedia.org/wiki/File:Saigon_at_Blue_Hour.jpg), [Hoan kiem lake turtle tower hanoi 2007 01.jpg](https://commons.wikimedia.org/wiki/File:Hoan_kiem_lake_turtle_tower_hanoi_2007_01.jpg), [Da nang dragon bridge.jpg](https://commons.wikimedia.org/wiki/File:Da_nang_dragon_bridge.jpg) — Wikimedia Commons, xem trang tệp để biết tác giả và giấy phép.
