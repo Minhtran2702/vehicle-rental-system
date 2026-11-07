@@ -4,13 +4,17 @@ import com.vehiclerental.entity.Booking;
 import com.vehiclerental.entity.User;
 import com.vehiclerental.entity.Vehicle;
 import com.vehiclerental.repository.BookingRepository;
+import com.vehiclerental.entity.UserProfile;
 import com.vehiclerental.repository.ReviewRepository;
+import com.vehiclerental.repository.UserProfileRepository;
 import com.vehiclerental.repository.UserRepository;
 import com.vehiclerental.repository.VehicleRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,13 +46,31 @@ public class ActivitySeeder implements CommandLineRunner {
             {"Trải nghiệm tuyệt vời! Xe như mới, chủ xe cực kỳ chu đáo.", "Chuyến đi đường dài rất êm, xe vận hành mượt, chắc chắn sẽ giới thiệu bạn bè.", "Dịch vụ 10 điểm, xe sạch bóng, giao nhận đúng hẹn.", "Xe đẹp hơn mong đợi, chủ xe còn tặng nước và khăn lạnh.", "Thuê lần thứ hai rồi, lần nào cũng hài lòng. Rất đáng tiền."}
     };
 
+    /** Ngày sinh và giới tính của các tài khoản mẫu (email -> {yyyy-MM-dd, MALE|FEMALE|OTHER}). */
+    private static final Map<String, String[]> PROFILES = Map.ofEntries(
+            Map.entry("admin.vrs2026@gmail.com", new String[]{"1990-05-12", "OTHER"}),
+            Map.entry("nguyenvanhung.chuxe@gmail.com", new String[]{"1984-03-21", "MALE"}),
+            Map.entry("tranthimai.chuxe@gmail.com", new String[]{"1988-11-02", "FEMALE"}),
+            Map.entry("levanduc.chuxe@gmail.com", new String[]{"1979-07-15", "MALE"}),
+            Map.entry("phamthihanh.chuxe@gmail.com", new String[]{"1992-01-28", "FEMALE"}),
+            Map.entry("vohoangnam.chuxe@gmail.com", new String[]{"1986-09-09", "MALE"}),
+            Map.entry("dangminhkhoa.chuxe@gmail.com", new String[]{"1995-04-30", "MALE"}),
+            Map.entry("phamquocbao.khach@gmail.com", new String[]{"1998-08-19", "MALE"}),
+            Map.entry("hoangthilan.khach@gmail.com", new String[]{"2000-02-14", "FEMALE"}),
+            Map.entry("vominhtuan.khach@gmail.com", new String[]{"1996-12-05", "MALE"}),
+            Map.entry("dangthuha.khach@gmail.com", new String[]{"1999-06-23", "FEMALE"}),
+            Map.entry("buiquangvinh.khach@gmail.com", new String[]{"1994-10-11", "MALE"}),
+            Map.entry("ngothanhtam.khach@gmail.com", new String[]{"2001-03-08", "FEMALE"}));
+
+    private final UserProfileRepository profiles;
     private final DataInitializer base;
     private final UserRepository users;
     private final VehicleRepository vehicles;
     private final BookingRepository bookings;
     private final ReviewRepository reviews;
 
-    public ActivitySeeder(DataInitializer base, UserRepository users, VehicleRepository vehicles, BookingRepository bookings, ReviewRepository reviews) {
+    public ActivitySeeder(UserProfileRepository profiles, DataInitializer base, UserRepository users, VehicleRepository vehicles, BookingRepository bookings, ReviewRepository reviews) {
+        this.profiles = profiles;
         this.base = base;
         this.users = users;
         this.vehicles = vehicles;
@@ -56,9 +78,29 @@ public class ActivitySeeder implements CommandLineRunner {
         this.reviews = reviews;
     }
 
+    /** Điền ngày sinh / giới tính cho tài khoản mẫu còn thiếu (không ghi đè dữ liệu người dùng đã nhập). */
+    private void fillProfiles() {
+        int n = 0;
+        for (var e : PROFILES.entrySet()) {
+            var u = users.findByEmailIgnoreCase(e.getKey()).orElse(null);
+            if (u == null) continue;
+            UserProfile p = profiles.findByUserId(u.getId()).orElseGet(() -> {
+                UserProfile np = new UserProfile();
+                np.setUserId(u.getId());
+                return np;
+            });
+            boolean changed = false;
+            if (p.getDateOfBirth() == null) { p.setDateOfBirth(LocalDate.parse(e.getValue()[0])); changed = true; }
+            if (p.getGender() == null || p.getGender().isBlank()) { p.setGender(e.getValue()[1]); changed = true; }
+            if (changed) { profiles.save(p); n++; }
+        }
+        if (n > 0) log.info("Đã điền ngày sinh, giới tính cho {} tài khoản mẫu", n);
+    }
+
     @Override
     @Transactional
     public void run(String... args) {
+        fillProfiles();
         if (reviews.count() >= 120) return;
         List<User> customers = new ArrayList<>();
         for (String email : CUSTOMERS) users.findByEmailIgnoreCase(email).ifPresent(customers::add);

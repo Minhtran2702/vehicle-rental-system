@@ -40,7 +40,7 @@ export async function verifyEmailCode(email: string, code: string): Promise<stri
   return 'mock-proof'
 }
 
-export async function register(data: { fullName: string; email: string; phone: string; password: string; otpProof?: string }) {
+export async function register(data: { fullName: string; email: string; phone: string; password: string; dateOfBirth: string; otpProof?: string }) {
   if (!USE_MOCKS) {
     await api.post('/api/auth/register', data)
     return

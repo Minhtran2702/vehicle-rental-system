@@ -2,8 +2,11 @@ package com.vehiclerental.auth.dto;
 
 import com.vehiclerental.auth.EmailRules;
 import com.vehiclerental.auth.PhoneRules;
+import java.time.LocalDate;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
@@ -14,6 +17,7 @@ public record RegisterRequest(
         @NotBlank(message = "Vui lòng nhập mật khẩu")
         @Size(min = 8, max = 72, message = "Mật khẩu từ 8 đến 72 ký tự")
         @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "Mật khẩu cần có cả chữ và số") String password,
+        @NotNull(message = "Vui lòng nhập ngày sinh") @Past(message = "Ngày sinh phải ở quá khứ") LocalDate dateOfBirth,
         /** Chứng nhận từ /api/auth/otp/verify sau khi nhập đúng mã gửi về email. */
         String otpProof) {
 }

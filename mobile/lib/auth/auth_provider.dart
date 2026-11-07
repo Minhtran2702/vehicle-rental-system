@@ -83,6 +83,7 @@ class AuthProvider extends ChangeNotifier {
     required String email,
     required String phone,
     required String password,
+    required String dateOfBirth, // yyyy-MM-dd
     String? otpProof,
   }) async {
     if (AppConfig.useMocks) {
@@ -99,6 +100,7 @@ class AuthProvider extends ChangeNotifier {
           'email': email,
           'phone': phone,
           'password': password,
+          'dateOfBirth': dateOfBirth,
           if (otpProof != null) 'otpProof': otpProof,
         });
       } on DioException catch (e) {

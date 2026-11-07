@@ -29,6 +29,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _phone = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+  final _dob = TextEditingController(); // hiển thị dd/MM/yyyy
+  String _dobValue = ''; // gửi lên server dạng yyyy-MM-dd
   final _otp = TextEditingController();
 
   int _step = 0; // 0 = nhập thông tin, 1 = nhập mã OTP
@@ -43,8 +45,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _phone.dispose();
     _password.dispose();
     _confirm.dispose();
+    _dob.dispose();
     _otp.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDob() async {
+    final now = DateTime.now();
+    final latest = DateTime(now.year - 18, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _dobValue.isEmpty ? latest : DateTime.parse(_dobValue),
+      firstDate: DateTime(1940),
+      lastDate: latest,
+      helpText: 'Chọn ngày sinh',
+    );
+    if (picked == null) return;
+    String two(int n) => n.toString().padLeft(2, '0');
+    setState(() {
+      _dobValue = '${picked.year}-${two(picked.month)}-${two(picked.day)}';
+      _dob.text = '${two(picked.day)}/${two(picked.month)}/${picked.year}';
+    });
   }
 
   // Bước 1: kiểm tra form rồi gửi mã OTP
@@ -86,6 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         email: _email.text.trim(),
         phone: _phone.text.trim(),
         password: _password.text,
+        dateOfBirth: _dobValue,
         otpProof: EmailOtp.otpProof,
       );
       if (!mounted) return;
@@ -140,6 +162,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             keyboardType: TextInputType.phone,
             decoration: const InputDecoration(labelText: 'Số điện thoại', prefixIcon: Icon(Icons.phone_outlined)),
             validator: (v) => RegExp(r'^(03|05|07|08|09)\d{8}$').hasMatch(v?.trim() ?? '') ? null : 'Số điện thoại gồm 10 số',
+          ),
+          const SizedBox(height: 14),
+          TextFormField(
+            controller: _dob,
+            readOnly: true,
+            onTap: _pickDob,
+            decoration: const InputDecoration(labelText: 'Ngày sinh (đủ 18 tuổi)', prefixIcon: Icon(Icons.cake_outlined), suffixIcon: Icon(Icons.calendar_month_outlined)),
+            validator: (v) => _dobValue.isEmpty ? 'Vui lòng chọn ngày sinh' : null,
           ),
           const SizedBox(height: 14),
           TextFormField(

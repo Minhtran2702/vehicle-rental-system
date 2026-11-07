@@ -8,9 +8,16 @@ import Input from '../../components/Input'
 // Giống quy tắc của backend (EmailRules): đuôi email phải nằm trong danh sách cho phép
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.(com|net|org|edu|gov|info|biz|io|co|me|dev|app|xyz|vn|us|uk|jp|kr|cn|fr|de|au|ca|sg|th|tw|hk|in|ru)$/i
 
+/** Ngày sinh lớn nhất được chọn (đủ 18 tuổi), dạng yyyy-MM-dd. */
+function maxDob() {
+  const d = new Date()
+  d.setFullYear(d.getFullYear() - 18)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export default function Register() {
   const navigate = useNavigate()
-  const [f, setF] = useState({ fullName: '', email: '', phone: '', password: '', confirm: '' })
+  const [f, setF] = useState({ fullName: '', email: '', phone: '', dob: '', password: '', confirm: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -23,6 +30,9 @@ export default function Register() {
     if (f.fullName.trim().length < 2) e.fullName = 'Vui lòng nhập họ tên'
     if (!EMAIL_RE.test(f.email)) e.email = 'Email không hợp lệ (ví dụ: ten@gmail.com)'
     if (!/^(03|05|07|08|09)\d{8}$/.test(f.phone)) e.phone = 'Số điện thoại gồm 10 số'
+    if (!f.dob) e.dob = 'Vui lòng nhập ngày sinh'
+    else if (f.dob > maxDob()) e.dob = 'Bạn cần đủ 18 tuổi để đăng ký'
+    else if (f.dob < '1900-01-01') e.dob = 'Ngày sinh không hợp lệ'
     if (f.password.length < 8) e.password = 'Mật khẩu tối thiểu 8 ký tự'
     else if (!/[A-Za-z]/.test(f.password) || !/\d/.test(f.password)) e.password = 'Mật khẩu cần có cả chữ và số'
     if (f.confirm !== f.password) e.confirm = 'Mật khẩu nhập lại không khớp'
@@ -48,7 +58,7 @@ export default function Register() {
     setLoading(true)
     try {
       const proof = await verifyEmailCode(f.email.trim(), code.trim())
-      await register({ fullName: f.fullName, email: f.email, phone: f.phone, password: f.password, otpProof: proof })
+      await register({ fullName: f.fullName, email: f.email, phone: f.phone, password: f.password, dateOfBirth: f.dob, otpProof: proof })
       navigate('/login', { state: { registered: true } })
     } catch (err) { setServerError(errorMessage(err)) } finally { setLoading(false) }
   }
@@ -63,6 +73,7 @@ export default function Register() {
       <Input label="Họ và tên" value={f.fullName} onChange={set('fullName')} error={errors.fullName} />
       <Input label="Email" type="email" value={f.email} onChange={set('email')} error={errors.email} />
       <Input label="Số điện thoại" value={f.phone} onChange={set('phone')} error={errors.phone} />
+      <Input label="Ngày sinh" type="date" value={f.dob} max={maxDob()} onChange={set('dob')} error={errors.dob} />
       <Input label="Mật khẩu" type="password" value={f.password} onChange={set('password')} error={errors.password} />
       <Input label="Nhập lại mật khẩu" type="password" value={f.confirm} onChange={set('confirm')} error={errors.confirm} />
         </>

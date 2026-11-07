@@ -16,7 +16,9 @@ import com.vehiclerental.repository.RefreshTokenRepository;
 import com.vehiclerental.repository.RoleRepository;
 import com.vehiclerental.repository.UserProfileRepository;
 import com.vehiclerental.repository.UserRepository;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Period;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -68,6 +70,9 @@ public class AuthService {
         if (!otp.consumeProof(req.otpProof(), email)) {
             throw AppException.badRequest("Vui lòng xác minh email bằng mã gửi về hộp thư trước khi đăng ký");
         }
+        if (Period.between(req.dateOfBirth(), LocalDate.now()).getYears() < 18) {
+            throw AppException.badRequest("Bạn cần đủ 18 tuổi để đăng ký tài khoản thuê xe");
+        }
         Role role = roles.findByName("CUSTOMER").orElseThrow(() -> new IllegalStateException("Thiếu vai trò CUSTOMER trong CSDL"));
         User u = new User();
         u.setRole(role);
@@ -80,6 +85,7 @@ public class AuthService {
         u = users.save(u);
         UserProfile p = new UserProfile();
         p.setUserId(u.getId());
+        p.setDateOfBirth(req.dateOfBirth());
         profiles.save(p);
         audit.log(u.getId(), "USER_REGISTER", "user", u.getId(), null, Map.of("email", email));
         return toDto(u);
