@@ -98,3 +98,14 @@ export async function listReports(p: { status?: string; page: number }): Promise
 export async function handleReport(id: string, action: 'HIDE_VEHICLE' | 'RESOLVE' | 'DISMISS', note: string): Promise<VehicleReportRow> {
   return (await api.put<ApiResponse<VehicleReportRow>>(`/api/admin/reports/${id}`, { action, note })).data.data
 }
+
+export interface Period { revenue: number; commission: number; requests: number; accepted: number; rejected: number; cancelled: number; completed: number; newUsers: number; newVehicles: number }
+export interface VehicleRef { id: string; name: string; owner: string; rating: number; reviews: number }
+export interface Attention { openReports: number; pendingBookings: number; stalePendingBookings: number; overdueRentals: number; lowRatedCount: number; idleCount: number; lowRated: VehicleRef[]; idle: VehicleRef[] }
+export interface CategoryRow { name: string; bookings: number; revenue: number }
+export interface OwnerRow { id: string; name: string; vehicles: number; trips: number; revenue: number }
+export interface Insights { current: Period; previous: Period; utilization: number; activeFleet: number; attention: Attention; categories: CategoryRow[]; topOwners: OwnerRow[] }
+
+export async function getInsights(): Promise<Insights> {
+  return (await api.get<ApiResponse<Insights>>('/api/admin/stats/insights')).data.data
+}

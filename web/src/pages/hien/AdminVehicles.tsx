@@ -54,7 +54,7 @@ export default function AdminVehicles() {
     <div className="mx-auto max-w-5xl">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-brand-900">Xe</h1>
+          <h1 className="text-2xl font-extrabold text-brand-900">Vehicles</h1>
           <p className="text-sm text-slate-500">{data ? `${data.totalItems} xe` : 'Loading…'}</p>
         </div>
         <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">

@@ -1,5 +1,6 @@
 package com.vehiclerental.admin;
 
+import com.vehiclerental.admin.AdminStatsService.Insights;
 import com.vehiclerental.admin.AdminStatsService.Stats;
 import com.vehiclerental.common.ApiResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,5 +23,10 @@ public class AdminStatsController {
     @GetMapping
     public ApiResponse<Stats> stats() {
         return ApiResponse.ok(service.stats());
+    }
+
+    @GetMapping("/insights")
+    public ApiResponse<Insights> insights() {
+        return ApiResponse.ok(service.insights());
     }
 }

@@ -43,7 +43,7 @@ export default function AdminBookings() {
       {!data ? <Spinner /> : (
         <div className="overflow-x-auto rounded-xl border bg-white">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">Xe</th><th className="p-3">Customer</th><th className="p-3">Owner</th><th className="p-3">Time</th><th className="p-3">Total</th><th className="p-3">Status</th></tr></thead>
+            <thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">Vehicle</th><th className="p-3">Customer</th><th className="p-3">Owner</th><th className="p-3">Time</th><th className="p-3">Total</th><th className="p-3">Status</th></tr></thead>
             <tbody>
               {data.items.map((b) => (
                 <tr key={b.id} className="border-t hover:bg-slate-50">
