@@ -6,7 +6,7 @@ import type { ApiResponse } from '../types'
 export interface VehicleCard {
   id: string; name: string; brand: string; category: string; seats: number
   transmission: string; fuelType: string; pricePerDay: number
-  imageUrl: string | null; rating: number; reviewCount: number
+  imageUrl: string | null; rating: number; reviewCount: number; location?: string | null
 }
 export interface Paged<T> { items: T[]; page: number; size: number; totalItems: number; totalPages: number }
 export interface VehicleImage { id: number; imageUrl: string; primaryImage: boolean; displayOrder: number }

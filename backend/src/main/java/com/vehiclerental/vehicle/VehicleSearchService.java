@@ -166,7 +166,8 @@ public class VehicleSearchService {
         String cover = imgs.stream().filter(VehicleImage::isPrimaryImage).map(VehicleImage::getImageUrl).findFirst()
                 .orElse(imgs.isEmpty() ? null : imgs.get(0).getImageUrl());
         return new Card(v.getId(), v.getBrand().getName() + " " + v.getModel(), v.getBrand().getName(), v.getCategory().getName(),
-                v.getSeats(), v.getTransmission(), v.getFuelType(), v.getPricePerDay(), cover, v.getAverageRating(), v.getTotalReviews());
+                v.getSeats(), v.getTransmission(), v.getFuelType(), v.getPricePerDay(), cover, v.getAverageRating(), v.getTotalReviews(),
+                locations.findByVehicleId(v.getId()).map(com.vehiclerental.entity.VehicleLocation::getAddress).orElse(null));
     }
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }

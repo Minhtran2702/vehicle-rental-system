@@ -43,7 +43,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Tạo dữ liệu mẫu khi chạy lần đầu (bảng users còn trống): 34 mẫu ô tô (ảnh Wikimedia Commons, xem docs/CREDITS-xe.md),
+ * Tạo dữ liệu mẫu khi chạy lần đầu (bảng users còn trống): 34 mẫu ô tô (84 xe) (ảnh Wikimedia Commons, xem docs/CREDITS-xe.md),
  * chủ xe/khách thuê tên đầy đủ, vài đơn đặt xe ở đủ trạng thái kèm đánh giá. Mật khẩu mọi tài khoản mẫu: 123456
  * Admin: admin.vrs2026@gmail.com
  */
@@ -70,6 +70,7 @@ public class DataInitializer implements CommandLineRunner {
     private final PaymentRepository payments;
     private final PaymentMethodRepository paymentMethods;
     private final ReviewRepository reviews;
+    private final Map<java.util.UUID, String> vehicleAddress = new java.util.HashMap<>();
 
     public DataInitializer(UserRepository users, RoleRepository roles, UserProfileRepository profiles, BrandRepository brands,
                            CategoryRepository categories, VehicleRepository vehicles, VehicleImageRepository images,
@@ -153,6 +154,14 @@ public class DataInitializer implements CommandLineRunner {
             review(bb, 4 + (k % 2), cmts[k % cmts.length]);
             k++; off += 3;
         }
+        int extra = 0;
+        for (var e : byId.entrySet()) {
+            if (!e.getKey().contains("#") || extra >= 14) continue;
+            Booking bb = booking(cs[extra % 5], e.getValue(), now.minusDays(off), now.minusDays(off - 3), "COMPLETED", null);
+            pay(bb, "MOMO", false);
+            review(bb, 4 + (extra % 2), cmts[(extra + 2) % cmts.length]);
+            extra++; off += 4;
+        }
         byId.values().forEach(this::refreshRating);
 
         log.info("Đã tạo {} user, {} xe mẫu (mật khẩu 123456). Admin: {}", users.count(), vehicles.count(), admin.getEmail());
@@ -179,8 +188,9 @@ public class DataInitializer implements CommandLineRunner {
         b.setVehicleId(v.getId());
         b.setPickupDatetime(from.withNano(0));
         b.setReturnDatetime(to.withNano(0));
-        b.setPickupLocation("Quận 1, TP. Hồ Chí Minh");
-        b.setReturnLocation("Quận 1, TP. Hồ Chí Minh");
+        String where = vehicleAddress.getOrDefault(v.getId(), "TP. Hồ Chí Minh");
+        b.setPickupLocation(where);
+        b.setReturnLocation(where);
         b.setTotalDays(BigDecimal.valueOf(days));
         b.setSubtotal(subtotal);
         b.setDiscount(discount);
@@ -246,18 +256,28 @@ public class DataInitializer implements CommandLineRunner {
         return u;
     }
 
-    private static final String[] COLORS = {"Trắng", "Đen", "Bạc", "Xám", "Đỏ", "Xanh", "Nâu"};
-    private static final double[][] CITIES = {{10.7769, 106.7009}, {21.0285, 105.8542}, {16.0544, 108.2022}};
-    private static final String[][] ADDR = {
-            {"Quận 1, TP. Hồ Chí Minh", "Quận 7, TP. Hồ Chí Minh", "TP. Thủ Đức, TP. Hồ Chí Minh"},
-            {"Quận Ba Đình, Hà Nội", "Quận Cầu Giấy, Hà Nội", "Quận Hoàn Kiếm, Hà Nội"},
-            {"Quận Hải Châu, Đà Nẵng", "Quận Sơn Trà, Đà Nẵng", "Quận Thanh Khê, Đà Nẵng"}};
-    private static final String[] PLATE_PREFIX = {"51", "30", "43"};
+    private static final String[] COLORS = {"Trắng", "Đen", "Bạc", "Xám", "Đỏ", "Xanh", "Nâu", "Cam"};
+    // Khu vực nhận xe: {tên quận, vĩ độ, kinh độ}. Mỗi chủ xe hoạt động ở một thành phố nên xe của họ cùng thành phố.
+    private static final String[][][] AREAS = {
+            {{"Quận 1, TP. Hồ Chí Minh", "10.7769", "106.7009"}, {"Quận 3, TP. Hồ Chí Minh", "10.7843", "106.6844"}, {"Quận 7, TP. Hồ Chí Minh", "10.7340", "106.7220"},
+                    {"Quận Bình Thạnh, TP. Hồ Chí Minh", "10.8106", "106.7091"}, {"TP. Thủ Đức, TP. Hồ Chí Minh", "10.8494", "106.7537"}, {"Quận Tân Bình, TP. Hồ Chí Minh", "10.8014", "106.6526"}},
+            {{"Quận Ba Đình, Hà Nội", "21.0340", "105.8190"}, {"Quận Cầu Giấy, Hà Nội", "21.0333", "105.7940"}, {"Quận Hoàn Kiếm, Hà Nội", "21.0285", "105.8542"},
+                    {"Quận Đống Đa, Hà Nội", "21.0180", "105.8290"}, {"Quận Nam Từ Liêm, Hà Nội", "21.0122", "105.7600"}},
+            {{"Quận Hải Châu, Đà Nẵng", "16.0471", "108.2208"}, {"Quận Sơn Trà, Đà Nẵng", "16.0838", "108.2400"}, {"Quận Thanh Khê, Đà Nẵng", "16.0678", "108.1900"},
+                    {"Quận Ngũ Hành Sơn, Đà Nẵng", "16.0010", "108.2590"}}};
+    private static final int[] OWNER_CITY = {0, 0, 0, 1, 1, 2};   // 3 chủ xe ở TP.HCM, 2 ở Hà Nội, 1 ở Đà Nẵng
+    private static final String[] PLATE = {"51", "30", "43"};
+    // Xe phổ biến, có thêm một đời/ màu khác nữa trong danh sách
+    private static final List<String> POPULAR = List.of("vios", "city", "accent", "creta", "cx5", "xpander", "grand-i10", "morning", "brio",
+            "vf5", "ertiga", "corolla-cross", "mazda2", "seltos", "hrv", "crv");
     private static final String[] DESC = {
             "Xe %s đời %d, nội thất sạch sẽ, bảo dưỡng định kỳ, phù hợp đi phố và đi tỉnh.",
             "%s %d còn rất mới, vận hành êm, tiết kiệm nhiên liệu, giao nhận linh hoạt.",
-            "Xe %s %d chính chủ, đầy đủ giấy tờ, bảo hiểm thân vỏ, sẵn sàng cho chuyến đi của bạn."};
+            "Xe %s %d chính chủ, đầy đủ giấy tờ, bảo hiểm thân vỏ, sẵn sàng cho chuyến đi của bạn.",
+            "%s %d được chủ xe chăm sóc kỹ, máy lạnh mát, ghế sạch, giao xe đúng giờ.",
+            "Xe %s %d phù hợp đi gia đình và công tác, có hỗ trợ giao nhận tận nơi trong khu vực."};
 
+    /** Tạo xe: mỗi mẫu một chiếc, rồi thêm 50 chiếc nữa (đời, màu, giá, khu vực khác nhau; ảnh đổi thứ tự để ảnh bìa khác nhau). */
     private Map<String, Vehicle> seedVehicles(List<User> owners) {
         Map<String, String[]> specs = new LinkedHashMap<>();
         for (String line : readLines("seed/vehicle-specs.tsv")) {
@@ -265,13 +285,23 @@ public class DataInitializer implements CommandLineRunner {
             String[] p = line.split("\t");
             specs.put(p[0], p);
         }
-        Map<String, Vehicle> out = new LinkedHashMap<>();
-        int i = 0;
+        List<String[]> models = new java.util.ArrayList<>();
         for (String line : readLines("seed/vehicle-images.tsv")) {
             if (line.isBlank()) continue;
             String[] p = line.split("\t");
+            if (specs.containsKey(p[0])) models.add(p);
+        }
+        List<String[]> plan = new java.util.ArrayList<>(models);                    // 1 chiếc mỗi mẫu
+        for (int k = 0; k < 50; k++) {                                              // +50 chiếc
+            String id = k < models.size() ? models.get((k * 5 + 3) % models.size())[0] : POPULAR.get((k - models.size()) % POPULAR.size());
+            plan.add(models.stream().filter(m -> m[0].equals(id)).findFirst().orElseThrow());
+        }
+        Map<String, Vehicle> out = new LinkedHashMap<>();
+        Map<String, Integer> seen = new java.util.HashMap<>();
+        int n = 0;
+        for (String[] p : plan) {
+            int unit = seen.merge(p[0], 1, Integer::sum) - 1;                       // 0 = chiếc đầu của mẫu này
             String[] sp = specs.get(p[0]);
-            if (sp == null) continue;
             List<String> urls = new java.util.ArrayList<>();
             for (int j = 3; j < p.length; j++) {
                 String path = p[j].split("\\|")[0];
@@ -279,8 +309,12 @@ public class DataInitializer implements CommandLineRunner {
                 String dir = path.substring(0, slash), file = path.substring(slash + 1);
                 urls.add("https://upload.wikimedia.org/wikipedia/commons/thumb/" + dir + "/" + file + "/960px-" + file);
             }
+            java.util.Collections.rotate(urls, -unit);                              // chiếc sau có ảnh bìa khác
             String cat = sp[1], fuel = sp[4];
-            int seats = Integer.parseInt(sp[2]), year = Integer.parseInt(sp[5]);
+            int seats = Integer.parseInt(sp[2]);
+            int year = Math.max(2018, Integer.parseInt(sp[5]) - unit * (1 + n % 2));
+            long price = Long.parseLong(sp[6]) * 1000;
+            if (unit > 0) price = Math.round(price * (0.88 + (n % 4) * 0.04) / 10000.0) * 10000L;
             List<String> feats = new java.util.ArrayList<>(List.of("Bluetooth", "Camera lùi", "Cảm biến lùi", "Màn hình giải trí"));
             if ("AUTO".equals(sp[3])) feats.add("Apple CarPlay");
             if (cat.equals("SUV") || cat.equals("Luxury")) feats.add("Cửa sổ trời");
@@ -288,15 +322,17 @@ public class DataInitializer implements CommandLineRunner {
             if (fuel.equals("ELECTRIC")) { feats.add("Sạc nhanh"); feats.add("Cảnh báo điểm mù"); }
             if (cat.equals("MPV")) feats.add("Ghế ngả linh hoạt");
             if (cat.equals("Pickup")) feats.add("Thùng sau rộng");
-            double[] city = CITIES[i % 3];
-            double lat = city[0] + ((i * 37) % 100 - 50) / 1500.0, lng = city[1] + ((i * 53) % 100 - 50) / 1500.0;
-            String plate = PLATE_PREFIX[i % 3] + (char) ('A' + (i % 6)) + "-" + String.format("%03d.%02d", 101 + i * 17 % 800, (i * 29) % 90 + 10);
-            String name = p[1] + " " + p[2];
-            Vehicle v = vehicle(owners.get(i % owners.size()), p[1], cat, p[2], plate, COLORS[i % COLORS.length], sp[3], fuel, seats, year,
-                    8000 + (i * 3700) % 60000, Long.parseLong(sp[6]) * 1000, Long.parseLong(sp[7]) * 1000,
-                    String.format(DESC[i % DESC.length], name, year), feats, lat, lng, urls, ADDR[i % 3][i / 3 % 3]);
-            out.put(p[0], v);
-            i++;
+            if (n % 3 == 0) feats.add("Giao xe tận nơi");
+            int oi = n % owners.size(), city = OWNER_CITY[oi];
+            String[][] areas = AREAS[city];
+            String[] area = areas[(n / owners.size() + oi) % areas.length];
+            double lat = Double.parseDouble(area[1]) + ((n * 37) % 20 - 10) / 5000.0, lng = Double.parseDouble(area[2]) + ((n * 53) % 20 - 10) / 5000.0;
+            String plate = PLATE[city] + (char) ('A' + (n * 7 % 8)) + "-" + String.format("%03d.%02d", 100 + (n * 37 + 11) % 900, 10 + (n * 13) % 90);
+            Vehicle v = vehicle(owners.get(oi), p[1], cat, p[2], plate, COLORS[(n * 3 + unit) % COLORS.length], sp[3], fuel, seats, year,
+                    6000 + (n * 4100) % 70000 + unit * 9000, price, Long.parseLong(sp[7]) * 1000,
+                    String.format(DESC[n % DESC.length], p[1] + " " + p[2], year), feats, lat, lng, urls, area[0]);
+            out.put(unit == 0 ? p[0] : p[0] + "#" + unit, v);
+            n++;
         }
         return out;
     }
@@ -351,6 +387,7 @@ public class DataInitializer implements CommandLineRunner {
         VehicleLocation l = new VehicleLocation();
         l.setVehicleId(v.getId());
         l.setAddress(address);
+        vehicleAddress.put(v.getId(), address);
         l.setLatitude(BigDecimal.valueOf(lat));
         l.setLongitude(BigDecimal.valueOf(lng));
         l.setSpeed(BigDecimal.ZERO);

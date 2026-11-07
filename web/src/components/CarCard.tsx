@@ -32,6 +32,7 @@ export default function CarCard({ v, onUnfavorite }: { v: VehicleCard; onUnfavor
       </div>
       <div className="p-4">
         <h3 className="truncate text-base font-bold text-brand-900">{v.name}</h3>
+        {v.location && <p className="mt-1 truncate text-xs text-slate-500">📍 {v.location}</p>}
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600">
           <span className="rounded bg-slate-100 px-2 py-0.5">{v.seats} chỗ</span>
           <span className="rounded bg-slate-100 px-2 py-0.5">{transmissionLabel[v.transmission] ?? v.transmission}</span>

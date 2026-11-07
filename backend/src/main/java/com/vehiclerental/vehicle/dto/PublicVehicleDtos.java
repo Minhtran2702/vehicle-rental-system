@@ -13,7 +13,7 @@ public final class PublicVehicleDtos {
 
     /** Một dòng trong danh sách tìm kiếm. */
     public record Card(UUID id, String name, String brand, String category, int seats, String transmission, String fuelType,
-                       BigDecimal pricePerDay, String imageUrl, BigDecimal rating, int reviewCount) {}
+                       BigDecimal pricePerDay, String imageUrl, BigDecimal rating, int reviewCount, String location) {}
 
     public record Owner(UUID id, String name, String avatarUrl) {}
 
