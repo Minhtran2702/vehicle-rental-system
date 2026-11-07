@@ -129,6 +129,16 @@ class VehicleService {
     return _call(() async => _detail(await ApiClient.instance.dio.patch('/api/owner/vehicles/$id/status', data: {'status': status})));
   }
 
+  /// Xoá hẳn xe (chỉ khi xe chưa từng có đơn thuê).
+  static Future<void> delete(String id) async {
+    if (AppConfig.useMocks) {
+      await delay();
+      _store.removeWhere((v) => v.id == id);
+      return;
+    }
+    await _call(() async => ApiClient.instance.dio.delete('/api/owner/vehicles/$id'));
+  }
+
   // ---- ảnh ----
   static Future<VehicleDetail> addImage(String id, String url) async {
     if (AppConfig.useMocks) {

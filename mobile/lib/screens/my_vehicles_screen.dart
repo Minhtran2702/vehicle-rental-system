@@ -48,6 +48,29 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
     if (mounted) _load();
   }
 
+  Future<void> _delete(MyVehicle v) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Xoá xe này?'),
+        content: Text('${v.name} (${v.licensePlate})\nKhông thể hoàn tác. Xe đã từng có đơn thuê thì không xoá được, bạn chỉ có thể chọn Tạm ẩn.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Không')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xoá xe', style: TextStyle(color: AppColors.danger))),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await VehicleService.delete(v.id);
+      if (!mounted) return;
+      _toast('Đã xoá "${v.name}"');
+      _load();
+    } catch (e) {
+      if (mounted) _toast(errorMessage(e));
+    }
+  }
+
   Future<void> _setStatus(MyVehicle v, String status) async {
     try {
       await VehicleService.setStatus(v.id, status);
@@ -148,11 +171,13 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
             ),
             PopupMenuButton<String>(
               tooltip: 'Đổi trạng thái',
-              onSelected: (s) => _setStatus(v, s),
+              onSelected: (s) => s == 'DELETE' ? _delete(v) : _setStatus(v, s),
               itemBuilder: (_) => const [
                 PopupMenuItem(value: 'ACTIVE', child: Text('Cho thuê')),
                 PopupMenuItem(value: 'INACTIVE', child: Text('Tạm ẩn')),
                 PopupMenuItem(value: 'MAINTENANCE', child: Text('Đang bảo dưỡng')),
+                PopupMenuDivider(),
+                PopupMenuItem(value: 'DELETE', child: Text('Xoá xe', style: TextStyle(color: AppColors.danger))),
               ],
             ),
           ],

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { listMyVehicles, setVehicleStatus } from '../../api/minh'
+import { deleteMyVehicle, listMyVehicles, setVehicleStatus } from '../../api/minh'
 import { errorMessage } from '../../api/client'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
@@ -28,6 +28,15 @@ export default function MyVehicles() {
       const updated = await setVehicleStatus(v.id, next)
       setItems((cur) => (cur ?? []).map((x) => (x.id === v.id ? { ...x, status: updated.status } : x)))
       setMsg(next === 'ACTIVE' ? 'Đã hiện tin đăng' : 'Đã ẩn tin đăng')
+    } catch (e) { setErr(errorMessage(e)) }
+  }
+
+  async function remove(v: OwnerVehicle) {
+    if (!window.confirm(`Xoá xe "${v.name}" (${v.plate})? Không thể hoàn tác.`)) return
+    try {
+      await deleteMyVehicle(v.id)
+      setItems((cur) => (cur ?? []).filter((x) => x.id !== v.id))
+      setMsg('Đã xoá xe')
     } catch (e) { setErr(errorMessage(e)) }
   }
 
@@ -72,6 +81,7 @@ export default function MyVehicles() {
                   {v.status !== 'MAINTENANCE' && (
                     <Button variant="ghost" onClick={() => toggle(v)}>{v.status === 'ACTIVE' ? 'Ẩn tin' : 'Hiện tin'}</Button>
                   )}
+                  <Button variant="danger" onClick={() => remove(v)}>Xoá</Button>
                 </div>
               </div>
             </div>

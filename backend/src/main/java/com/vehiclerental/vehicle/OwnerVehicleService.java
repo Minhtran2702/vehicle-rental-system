@@ -79,6 +79,18 @@ public class OwnerVehicleService {
         return vehicles.findByOwnerIdOrderByCreatedAtDesc(me).stream().map(this::toSummary).toList();
     }
 
+    /** Xoá hẳn xe. Xe đã từng có đơn thuê thì không xoá được (còn lịch sử, biên lai) mà chỉ nên chuyển sang Tạm ẩn. */
+    @Transactional
+    public void delete(UUID id) {
+        Vehicle v = load(id, true);
+        if (bookings.existsByVehicleId(id)) {
+            throw AppException.conflict("Xe này đã có đơn thuê nên không thể xoá (còn lịch sử và biên lai). Bạn có thể chọn \"Tạm ẩn\" để ngừng cho thuê.");
+        }
+        Map<String, Object> before = snapshot(v);
+        vehicles.delete(v);
+        audit.log("VEHICLE_DELETE", "vehicle", id, before, null);
+    }
+
     @Transactional(readOnly = true)
     public VehicleDetail get(UUID id) {
         return toDetail(load(id, true));
