@@ -20,7 +20,7 @@ export default function MainLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 print:hidden border-b bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <Link to="/" onClick={(e) => { if (location.pathname === '/') { e.preventDefault(); window.location.reload() } }} className="flex items-center" aria-label="Car Rental"><img src="/logo.png" alt="Car Rental" className="h-11 w-auto" /></Link>
           <nav className="hidden gap-1 md:flex">
@@ -45,7 +45,7 @@ export default function MainLayout() {
         </nav>
       </header>
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-6"><Outlet /></main>
-      <footer className="mt-10 border-t bg-white text-slate-600">
+      <footer className="mt-10 print:hidden border-t bg-white text-slate-600">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.3fr_1fr]">
           <div>
             <img src="/logo.png" alt="Car Rental" className="h-14 w-auto" />

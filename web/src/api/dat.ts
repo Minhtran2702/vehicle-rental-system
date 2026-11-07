@@ -97,7 +97,8 @@ export async function cancelBooking(id: string, note?: string): Promise<Booking>
 // ---- CV72: biên lai ----
 export interface Receipt {
   receiptNo: string; paidAt: string; bookingId: string; vehicleName: string; licensePlate: string
-  customerName: string; customerEmail: string; ownerName: string
+  customerName: string; customerEmail: string; customerPhone: string | null
+  ownerName: string; ownerEmail: string | null; ownerPhone: string | null
   pickupDatetime: string; returnDatetime: string; pickupLocation: string; returnLocation: string
   totalDays: number; pricePerDay: number; subtotal: number; discount: number; couponCode: string | null; tax: number
   totalAmount: number; refundAmount: number; securityDeposit: number; methodName: string; status: string

@@ -147,7 +147,8 @@ public class PaymentService {
         var owner = users.findById(v.getOwnerId()).orElse(null);
         String coupon = b.getCouponId() == null ? null : coupons.findById(b.getCouponId()).map(c -> c.getCode()).orElse(null);
         return new Receipt(p.getTransactionRef(), p.getPaidAt(), b.getId(), v.getBrand().getName() + " " + v.getModel(), v.getLicensePlate(),
-                customer == null ? null : customer.getFullName(), customer == null ? null : customer.getEmail(), owner == null ? null : owner.getFullName(),
+                customer == null ? null : customer.getFullName(), customer == null ? null : customer.getEmail(), customer == null ? null : customer.getPhone(),
+                owner == null ? null : owner.getFullName(), owner == null ? null : owner.getEmail(), owner == null ? null : owner.getPhone(),
                 b.getPickupDatetime(), b.getReturnDatetime(), b.getPickupLocation(), b.getReturnLocation(), b.getTotalDays(), v.getPricePerDay(),
                 b.getSubtotal(), b.getDiscount(), coupon, b.getTax(), b.getTotalAmount(), p.getRefundAmount(), v.getSecurityDeposit(),
                 m == null ? null : m.getName(), p.getStatus());

@@ -27,7 +27,7 @@ public final class PaymentDtos {
 
     /** Biên lai của đơn đã thanh toán. */
     public record Receipt(String receiptNo, LocalDateTime paidAt, UUID bookingId, String vehicleName, String licensePlate,
-                          String customerName, String customerEmail, String ownerName,
+                          String customerName, String customerEmail, String customerPhone, String ownerName, String ownerEmail, String ownerPhone,
                           LocalDateTime pickupDatetime, LocalDateTime returnDatetime, String pickupLocation, String returnLocation,
                           BigDecimal totalDays, BigDecimal pricePerDay, BigDecimal subtotal, BigDecimal discount, String couponCode, BigDecimal tax,
                           BigDecimal totalAmount, BigDecimal refundAmount, BigDecimal securityDeposit, String methodName, String status) {
