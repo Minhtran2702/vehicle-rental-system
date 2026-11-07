@@ -36,7 +36,7 @@ export async function verifyEmailCode(email: string, code: string): Promise<stri
     return res.data.data.proof as string
   }
   await delay()
-  if (code !== '123456') throw new Error('Mã xác minh không đúng')
+  if (code !== '123456') throw new Error('Verification code is incorrect')
   return 'mock-proof'
 }
 
@@ -46,7 +46,7 @@ export async function register(data: { fullName: string; email: string; phone: s
     return
   }
   await delay()
-  if (mockUsers.some((u) => u.email === data.email)) throw new Error('Email đã được sử dụng')
+  if (mockUsers.some((u) => u.email === data.email)) throw new Error('Email is already in use')
   mockUsers.push({ id: String(newId()), email: data.email, fullName: data.fullName, role: 'CUSTOMER', password: data.password })
 }
 
@@ -76,8 +76,8 @@ export async function updateProfile(p: Profile): Promise<Profile> {
 }
 /** Tải một file ảnh lên server, trả về đường dẫn ảnh ("/uploads/xxx.jpg"). Chạy dữ liệu giả thì dùng link tạm của trình duyệt. */
 export async function uploadImage(file: File): Promise<string> {
-  if (!file.type.startsWith('image/')) throw new Error('Chỉ chấp nhận file ảnh')
-  if (file.size > 5 * 1024 * 1024) throw new Error('Mỗi ảnh tối đa 5MB')
+  if (!file.type.startsWith('image/')) throw new Error('Only image files are accepted')
+  if (file.size > 5 * 1024 * 1024) throw new Error('Each photo must be 5 MB or smaller')
   if (USE_MOCKS) return URL.createObjectURL(file)
   const form = new FormData()
   form.append('file', file)
@@ -85,7 +85,7 @@ export async function uploadImage(file: File): Promise<string> {
 }
 /** Ảnh xe: phải nhận diện được là ô tô (từ ngưỡng % trở lên) mới cho tải lên. */
 export async function uploadCarImage(file: File): Promise<string> {
-  if (!file.type.startsWith('image/')) throw new Error('Chỉ chấp nhận file ảnh')
+  if (!file.type.startsWith('image/')) throw new Error('Only image files are accepted')
   await requireCar(file)
   return uploadImage(file)
 }
@@ -192,7 +192,7 @@ export async function getMyVehicle(id: string): Promise<OwnerVehicle> {
   }
   await delay()
   const v = vehicles.find((x) => x.id === id)
-  if (!v) throw new Error('Không tìm thấy xe')
+  if (!v) throw new Error('Vehicle not found')
   return clone(v)
 }
 export async function createVehicle(
@@ -205,7 +205,7 @@ export async function createVehicle(
     return fromDetail(res.data.data)
   }
   await delay()
-  if (vehicles.some((v) => v.plate.toLowerCase() === d.plate.toLowerCase())) throw new Error('Biển số đã tồn tại')
+  if (vehicles.some((v) => v.plate.toLowerCase() === d.plate.toLowerCase())) throw new Error('License plate already exists')
   const v: OwnerVehicle = {
     ...d, name: `${d.brand} ${d.model}`.trim(), id: String(newId()),
     images: images.map((url, i) => ({ id: newId(), url, isPrimary: i === 0 })),
@@ -216,14 +216,14 @@ export async function createVehicle(
 }
 function mutate(id: string, fn: (v: OwnerVehicle) => void): OwnerVehicle {
   const v = vehicles.find((x) => x.id === id)
-  if (!v) throw new Error('Không tìm thấy xe')
+  if (!v) throw new Error('Vehicle not found')
   fn(v)
   return clone(v)
 }
 export async function updateVehicle(id: string, d: VehicleDraft) {
   if (!USE_MOCKS) { await api.put(`/api/owner/vehicles/${id}`, toRequest(d)); return getMyVehicle(id) }
   await delay()
-  if (vehicles.some((v) => v.id !== id && v.plate.toLowerCase() === d.plate.toLowerCase())) throw new Error('Biển số đã tồn tại')
+  if (vehicles.some((v) => v.id !== id && v.plate.toLowerCase() === d.plate.toLowerCase())) throw new Error('License plate already exists')
   return mutate(id, (v) => Object.assign(v, d, { name: `${d.brand} ${d.model}`.trim() }))
 }
 export async function setVehicleStatus(id: string, status: OwnerVehicle['status']) {
@@ -304,7 +304,7 @@ export async function submitReview(bookingId: string | number, rating: number, c
   if (!USE_MOCKS) { await api.post('/api/reviews', { bookingId, rating, comment }); return }
   await delay()
   const p = pending.find((x) => x.bookingId === bookingId)
-  if (!p) throw new Error('Đơn này đã được đánh giá')
+  if (!p) throw new Error('This booking has already been reviewed')
   pending = pending.filter((x) => x.bookingId !== bookingId)
   myReviews = [{ id: newId(), vehicleName: p.vehicleName, rating, comment, createdAt: new Date().toISOString().slice(0, 10) }, ...myReviews]
 }
@@ -319,7 +319,7 @@ export async function forgotPassword(email: string) {
 export async function resetPassword(email: string, code: string, newPassword: string) {
   if (!USE_MOCKS) { await api.post('/api/auth/reset-password', { email, code, newPassword }); return }
   await delay()
-  if (code !== '123456') throw new Error('Mã xác minh không đúng')
+  if (code !== '123456') throw new Error('Verification code is incorrect')
   const u = mockUsers.find((x) => x.email === email)
   if (u) u.password = newPassword
 }

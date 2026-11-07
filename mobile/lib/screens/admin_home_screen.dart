@@ -12,10 +12,10 @@ class AdminHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Quản trị'),
+        title: const Text('Admin'),
         actions: [
           IconButton(
-            tooltip: 'Đăng xuất',
+            tooltip: 'Sign out',
             icon: const Icon(Icons.logout),
             onPressed: () async { await context.read<AuthProvider>().logout(); if (context.mounted) context.go('/'); },
           ),
@@ -25,29 +25,29 @@ class AdminHomeScreen extends StatelessWidget {
         children: [
           ListTile(
             leading: const Icon(Icons.bar_chart),
-            title: const Text('Thống kê'),
-            subtitle: const Text('Người dùng, xe, đơn, doanh thu'),
+            title: const Text('Statistics'),
+            subtitle: const Text('Users, vehicles, bookings, revenue'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/admin/stats'),
           ),
           ListTile(
             leading: const Icon(Icons.people),
-            title: const Text('Người dùng'),
-            subtitle: const Text('Tìm kiếm, khoá / mở khoá tài khoản'),
+            title: const Text('User'),
+            subtitle: const Text('Search, lock / unlock accounts'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/admin/users'),
           ),
           ListTile(
             leading: const Icon(Icons.receipt_long),
-            title: const Text('Đơn đặt xe'),
-            subtitle: const Text('Xem mọi đơn, đổi trạng thái, huỷ và hoàn tiền'),
+            title: const Text('Bookings'),
+            subtitle: const Text('View all bookings, change status, cancel and refund'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/admin/bookings'),
           ),
           ListTile(
             leading: const Icon(Icons.local_offer_outlined),
-            title: const Text('Mã giảm giá'),
-            subtitle: const Text('Thêm, sửa, bật / tắt coupon'),
+            title: const Text('Coupons'),
+            subtitle: const Text('Add, edit, enable / disable coupons'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push('/admin/coupons'),
           ),

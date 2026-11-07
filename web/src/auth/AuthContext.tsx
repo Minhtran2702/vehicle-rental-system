@@ -34,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (USE_MOCKS) {
       await delay()
       const found = mockUsers.find((u) => u.email === email && u.password === password)
-      if (!found) throw new Error('Sai email hoặc mật khẩu')
+      if (!found) throw new Error('Incorrect email or password')
       const { password: _pw, ...u } = found
       tokenStore.set({ accessToken: `mock-access-${u.id}`, refreshToken: `mock-refresh-${u.id}` })
       localStorage.setItem(USER_KEY, JSON.stringify(u))
@@ -66,6 +66,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const v = useContext(Ctx)
-  if (!v) throw new Error('useAuth phải nằm trong AuthProvider')
+  if (!v) throw new Error('useAuth must be used inside AuthProvider')
   return v
 }

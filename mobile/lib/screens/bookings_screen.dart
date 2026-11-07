@@ -53,10 +53,10 @@ class _BookingsScreenState extends State<BookingsScreen> {
         length: 2,
         child: Scaffold(
           appBar: AppBar(
-            title: const Text('Đơn của tôi'),
+            title: const Text('My bookings'),
             bottom: TabBar(tabs: [
-              _tab('Xe tôi thuê', unread.where(_mine.contains).length),
-              _tab('Xe tôi cho thuê', unread.where(_incoming.contains).length),
+              _tab('Cars I rent', unread.where(_mine.contains).length),
+              _tab('Cars I rent out', unread.where(_incoming.contains).length),
             ]),
           ),
           body: const TabBarView(children: [_RenterBookings(), OwnerBookingsScreen(embedded: true)]),
@@ -108,12 +108,12 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, style: const TextStyle(color: AppColors.danger), textAlign: TextAlign.center),
-          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Thử lại')),
+          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Try again')),
         ]),
       );
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
-    if (_items!.isEmpty) return const Center(child: Text('Bạn chưa thuê xe nào', style: TextStyle(color: AppColors.muted)));
+    if (_items!.isEmpty) return const Center(child: Text('You have not rented any cars yet', style: TextStyle(color: AppColors.muted)));
     return ValueListenableBuilder<Set<String>>(
       valueListenable: NotificationService.unreadRefs,
       builder: (_, __, ___) => RefreshIndicator(
@@ -146,7 +146,7 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
                       margin: const EdgeInsets.only(right: 6),
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(999)),
-                      child: const Text('Mới', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                      child: const Text('New', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
                     ),
                   StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
                 ]),

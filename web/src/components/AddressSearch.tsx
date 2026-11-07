@@ -14,17 +14,17 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
 
   async function choose(p: Place) {
     setResults([])
-    setMsg('Đã chọn: ' + p.name)
+    setMsg('Selected: ' + p.name)
     try {
       let { lat, lng } = p
       if ((lat === undefined || lng === undefined) && p.placeId) {
         const loc = await goongPlaceLatLng(p.placeId) // Goong chỉ trả toạ độ khi chọn một địa chỉ cụ thể
-        if (!loc) { setMsg('Không lấy được toạ độ của địa chỉ này'); return }
+        if (!loc) { setMsg('Could not get the coordinates of this address'); return }
         lat = loc.lat; lng = loc.lng
       }
       if (lat !== undefined && lng !== undefined) onPick(Math.round(lat * 1e6) / 1e6, Math.round(lng * 1e6) / 1e6, p.name)
     } catch {
-      setMsg('Không lấy được toạ độ lúc này, hãy bấm thẳng lên bản đồ')
+      setMsg('Could not get coordinates right now, please click on the map')
     }
   }
 
@@ -45,10 +45,10 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
         const data: { display_name: string; lat: string; lon: string }[] = await res.json()
         list = data.map((d) => ({ name: d.display_name, lat: Number(d.lat), lng: Number(d.lon) }))
       }
-      if (list.length === 0) { setMsg('Không tìm thấy địa chỉ này, thử ghi thêm quận hoặc thành phố'); return }
+      if (list.length === 0) { setMsg('Address not found, try adding the district or city'); return }
       if (list.length === 1) choose(list[0]); else setResults(list)
     } catch {
-      setMsg('Không tìm được địa chỉ lúc này, hãy bấm thẳng lên bản đồ')
+      setMsg('Could not search the address right now, please click on the map')
     } finally {
       setBusy(false)
     }
@@ -56,18 +56,18 @@ export default function AddressSearch({ onPick }: { onPick: (lat: number, lng: n
 
   return (
     <div className="space-y-2">
-      <label className="block text-sm font-medium text-slate-700">Tìm địa chỉ nhận xe</label>
+      <label className="block text-sm font-medium text-slate-700">Find pickup address</label>
       {/* Không dùng thẻ form: trang đăng xe đã nằm trong một form, form lồng nhau sẽ làm Enter gửi cả form ngoài */}
       <div className="flex gap-2">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void search() } }}
-          placeholder="Ví dụ: 39/7/32 Phú Thọ, P1, Q11"
+          placeholder="Example: 39/7/32 Phú Thọ, Ward 1, District 11"
           className="min-w-0 flex-1 rounded-lg border px-3 py-2 text-sm outline-none focus:border-slate-400"
         />
         <button type="button" onClick={() => void search()} disabled={busy || !q.trim()} className="shrink-0 rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
-          {busy ? 'Đang tìm...' : 'Tìm'}
+          {busy ? 'Searching...' : 'Search'}
         </button>
       </div>
       {msg && <p className="text-xs text-slate-500">{msg}</p>}

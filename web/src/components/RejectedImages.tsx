@@ -11,8 +11,8 @@ export default function RejectedImages({ items, accepted = 0, onClose }: { items
         <div className="flex items-start gap-3 bg-red-50 px-5 py-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-xl">🚫</div>
           <div>
-            <h3 className="text-base font-extrabold text-red-700">{items.length} ảnh không được tải lên</h3>
-            <p className="text-sm text-red-700/80">Hệ thống không nhận ra đây là ảnh ô tô.{accepted > 0 ? ` (${accepted} ảnh hợp lệ đã được thêm.)` : ''}</p>
+            <h3 className="text-base font-extrabold text-red-700">{items.length} photos were not uploaded</h3>
+            <p className="text-sm text-red-700/80">The system did not recognize this as a car photo.{accepted > 0 ? ` (${accepted} valid photos were added.)` : ''}</p>
           </div>
         </div>
         <ul className="max-h-72 space-y-3 overflow-y-auto px-5 py-4">
@@ -27,9 +27,9 @@ export default function RejectedImages({ items, accepted = 0, onClose }: { items
                   <>
                     <div className="relative mt-1.5 h-2 rounded-full bg-slate-200">
                       <div className="h-2 rounded-full bg-red-500" style={{ width: `${Math.max(it.percent, 2)}%` }} />
-                      <div className="absolute -top-1 h-4 w-0.5 bg-emerald-600" style={{ left: `${CAR_MIN_PERCENT}%` }} title={`Cần từ ${CAR_MIN_PERCENT}%`} />
+                      <div className="absolute -top-1 h-4 w-0.5 bg-emerald-600" style={{ left: `${CAR_MIN_PERCENT}%` }} title={`Needs at least ${CAR_MIN_PERCENT}%`} />
                     </div>
-                    <p className="mt-1 text-xs text-slate-500"><b className="text-red-600">{it.percent}%</b> giống ô tô · cần từ <b className="text-emerald-700">{CAR_MIN_PERCENT}%</b></p>
+                    <p className="mt-1 text-xs text-slate-500"><b className="text-red-600">{it.percent}%</b> looks like a car · needs at least <b className="text-emerald-700">{CAR_MIN_PERCENT}%</b></p>
                   </>
                 ) : (
                   <p className="mt-0.5 text-xs text-red-600">{it.message}</p>
@@ -39,11 +39,11 @@ export default function RejectedImages({ items, accepted = 0, onClose }: { items
           ))}
         </ul>
         <div className="border-t bg-slate-50 px-5 py-3 text-xs text-slate-600">
-          <p className="font-semibold text-slate-700">Mẹo để ảnh được nhận:</p>
-          <p>Chụp toàn bộ chiếc xe, đủ sáng, không bị che khuất và không dùng ảnh chụp màn hình hay ảnh cắt sát chi tiết.</p>
+          <p className="font-semibold text-slate-700">Tips for photos to be accepted:</p>
+          <p>Photograph the whole car in good light with nothing blocking it, and do not use screenshots or close-ups of small details.</p>
         </div>
         <div className="flex justify-end px-5 py-3">
-          <button onClick={onClose} className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:opacity-90">Đã hiểu</button>
+          <button onClick={onClose} className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:opacity-90">Got it</button>
         </div>
       </div>
     </div>

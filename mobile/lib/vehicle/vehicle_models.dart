@@ -230,18 +230,18 @@ class VehicleInput {
 
 // ---- đổi mã của Back-end sang chữ tiếng Việt để hiển thị ----
 String statusLabel(String s) => switch (s) {
-  'ACTIVE' => 'Đang cho thuê',
-  'INACTIVE' => 'Tạm ẩn',
-  'MAINTENANCE' => 'Đang bảo dưỡng',
+  'ACTIVE' => 'Being rented',
+  'INACTIVE' => 'Hidden',
+  'MAINTENANCE' => 'Under maintenance',
   _ => s,
 };
 
-String transmissionLabel(String s) => s == 'AUTO' ? 'Số tự động' : 'Số sàn';
+String transmissionLabel(String s) => s == 'AUTO' ? 'Automatic' : 'Manual';
 
 String fuelLabel(String s) => switch (s) {
-  'GASOLINE' => 'Xăng',
-  'DIESEL' => 'Dầu',
-  'ELECTRIC' => 'Điện',
+  'GASOLINE' => 'Gasoline',
+  'DIESEL' => 'Diesel',
+  'ELECTRIC' => 'Electric',
   'HYBRID' => 'Hybrid',
   _ => s,
 };

@@ -17,12 +17,12 @@ export default function UserMenu() {
   if (!user) return null
 
   const items = [
-    { to: '/profile', label: 'Tài khoản' },
-    { to: '/favorites', label: 'Xe yêu thích' },
-    { to: '/bookings', label: 'Chuyến của tôi' },
-    { to: '/my-vehicles', label: 'Xe của tôi' },
-    { to: '/reviews', label: 'Đánh giá' },
-    ...(hasRole('ADMIN') ? [{ to: '/admin', label: 'Quản trị' }] : []),
+    { to: '/profile', label: 'Account' },
+    { to: '/favorites', label: 'Favorite cars' },
+    { to: '/bookings', label: 'My trips' },
+    { to: '/my-vehicles', label: 'My vehicles' },
+    { to: '/reviews', label: 'Reviews' },
+    ...(hasRole('ADMIN') ? [{ to: '/admin', label: 'Admin' }] : []),
   ]
   return (
     <div className="relative" ref={box}>
@@ -38,7 +38,7 @@ export default function UserMenu() {
             <Link key={i.to} to={i.to} role="menuitem" onClick={() => setOpen(false)} className="block px-5 py-2.5 text-sm text-slate-700 hover:bg-slate-50">{i.label}</Link>
           ))}
           <div className="my-1 border-t" />
-          <button role="menuitem" onClick={() => { setOpen(false); logout(); navigate('/') }} className="block w-full px-5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50">Đăng xuất</button>
+          <button role="menuitem" onClick={() => { setOpen(false); logout(); navigate('/') }} className="block w-full px-5 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-50">Sign out</button>
         </div>
       )}
     </div>

@@ -33,45 +33,45 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<UserDto> register(@Valid @RequestBody RegisterRequest req) {
-        return ApiResponse.ok("Đăng ký thành công", service.register(req));
+        return ApiResponse.ok("Registration successful", service.register(req));
     }
 
     @GetMapping("/check")
     public ApiResponse<Void> check(@RequestParam String email, @RequestParam(required = false) String phone) {
         service.checkAvailable(email, phone);
-        return ApiResponse.ok("Có thể đăng ký", null);
+        return ApiResponse.ok("Available for registration", null);
     }
 
     /** Gửi mã xác minh về email. Body: {"email":"a@gmail.com"} */
     @PostMapping("/otp/send")
     public ApiResponse<Void> otpSend(@RequestBody java.util.Map<String, String> body) {
         otp.send(body.get("email"));
-        return ApiResponse.ok("Đã gửi mã xác minh về email", null);
+        return ApiResponse.ok("Verification code sent to your email", null);
     }
 
     /** Kiểm tra mã. Đúng thì trả về proof để gửi kèm lúc đăng ký. Body: {"email":"...","code":"123456"} */
     @PostMapping("/otp/verify")
     public ApiResponse<java.util.Map<String, String>> otpVerify(@RequestBody java.util.Map<String, String> body) {
-        return ApiResponse.ok("Xác minh thành công", java.util.Map.of("proof", otp.verify(body.get("email"), body.get("code"))));
+        return ApiResponse.ok("Verification successful", java.util.Map.of("proof", otp.verify(body.get("email"), body.get("code"))));
     }
 
     /** Quên mật khẩu: gửi mã về email. Body: {"email":"..."} */
     @PostMapping("/forgot-password")
     public ApiResponse<Void> forgotPassword(@RequestBody java.util.Map<String, String> body) {
         service.forgotPassword(body.get("email"));
-        return ApiResponse.ok("Nếu email đã đăng ký, mã xác minh đã được gửi", null);
+        return ApiResponse.ok("If the email is registered, a verification code has been sent", null);
     }
 
     /** Đặt lại mật khẩu. Body: {"email":"...","code":"123456","newPassword":"..."} */
     @PostMapping("/reset-password")
     public ApiResponse<Void> resetPassword(@RequestBody java.util.Map<String, String> body) {
         service.resetPassword(body.get("email"), body.get("code"), body.get("newPassword"));
-        return ApiResponse.ok("Đã đặt lại mật khẩu, hãy đăng nhập", null);
+        return ApiResponse.ok("Password has been reset, please sign in", null);
     }
 
     @PostMapping("/login")
     public ApiResponse<AuthResponse> login(@Valid @RequestBody LoginRequest req) {
-        return ApiResponse.ok("Đăng nhập thành công", service.login(req));
+        return ApiResponse.ok("Signed in successfully", service.login(req));
     }
 
     @PostMapping("/refresh")
@@ -82,6 +82,6 @@ public class AuthController {
     @PostMapping("/logout")
     public ApiResponse<Void> logout(@Valid @RequestBody RefreshRequest req) {
         service.logout(req);
-        return ApiResponse.ok("Đã đăng xuất", null);
+        return ApiResponse.ok("Signed out", null);
     }
 }

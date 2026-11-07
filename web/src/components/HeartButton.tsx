@@ -57,12 +57,12 @@ export default function HeartButton({ vehicleId, withLabel = false, className = 
   }
 
   return (
-    <button type="button" onClick={toggle} aria-pressed={on} aria-label={on ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'} title={on ? 'Bỏ yêu thích' : 'Thêm vào yêu thích'}
+    <button type="button" onClick={toggle} aria-pressed={on} aria-label={on ? 'Remove from favorites' : 'Add to favorites'} title={on ? 'Remove from favorites' : 'Add to favorites'}
       className={`inline-flex items-center gap-1.5 transition ${withLabel ? 'rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-red-50' : 'h-9 w-9 justify-center rounded-full bg-white/95 shadow hover:scale-110'} ${on ? 'text-red-600' : 'text-slate-500'} ${className}`}>
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
         <path d="M12 21s-7.5-4.6-9.6-9.3C1 8.5 2.6 5 6 5c2 0 3.4 1.1 4 2.2h4C14.6 6.1 16 5 18 5c3.4 0 5 3.5 3.6 6.7C19.5 16.4 12 21 12 21z" />
       </svg>
-      {withLabel && (on ? 'Đã yêu thích' : 'Yêu thích')}
+      {withLabel && (on ? 'Favorited' : 'Favorite')}
     </button>
   )
 }

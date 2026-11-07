@@ -44,14 +44,14 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Đơn đặt xe')),
+      appBar: AppBar(title: const Text('Bookings')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
           child: TextField(
             controller: _search,
             textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(hintText: 'Tìm theo tên khách hoặc tên xe', prefixIcon: Icon(Icons.search), isDense: true),
+            decoration: const InputDecoration(hintText: 'Search by customer or vehicle name', prefixIcon: Icon(Icons.search), isDense: true),
             onSubmitted: (v) { setState(() { _q = v; _items = null; }); _load(); },
           ),
         ),
@@ -65,7 +65,7 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(f.isEmpty ? 'Tất cả' : bookingStatusLabel[f] ?? f),
+                    label: Text(f.isEmpty ? 'All' : bookingStatusLabel[f] ?? f),
                     selected: _status == f,
                     onSelected: (_) { setState(() { _status = f; _items = null; }); _load(); },
                   ),
@@ -83,12 +83,12 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, style: const TextStyle(color: AppColors.danger), textAlign: TextAlign.center),
-          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Thử lại')),
+          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Try again')),
         ]),
       );
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
-    if (_items!.isEmpty) return const Center(child: Text('Không có đơn nào', style: TextStyle(color: AppColors.muted)));
+    if (_items!.isEmpty) return const Center(child: Text('No bookings', style: TextStyle(color: AppColors.muted)));
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
@@ -106,11 +106,11 @@ class _AdminBookingsScreenState extends State<AdminBookingsScreen> {
                 StatusBadge(status: b.status, label: bookingStatusLabel[b.status]),
               ]),
               const SizedBox(height: 4),
-              Text('Khách: ${b.customerName ?? '—'}', style: const TextStyle(fontSize: 13)),
-              Text('Chủ xe: ${b.ownerName ?? '—'}', style: const TextStyle(fontSize: 13)),
+              Text('Customer: ${b.customerName ?? '—'}', style: const TextStyle(fontSize: 13)),
+              Text('Owner: ${b.ownerName ?? '—'}', style: const TextStyle(fontSize: 13)),
               Text('${fmtTime(b.pickupDatetime)} → ${fmtTime(b.returnDatetime)}', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
               Text(vnd(b.totalAmount), style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700)),
-              Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => context.push('/me/bookings/${b.id}'), child: const Text('Chi tiết'))),
+              Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => context.push('/me/bookings/${b.id}'), child: const Text('Details'))),
             ]),
           );
         },

@@ -33,14 +33,14 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  static const _adminWebOnly = 'Tài khoản quản trị chỉ đăng nhập được trên web';
+  static const _adminWebOnly = 'Admin accounts can only sign in on the web';
 
   Future<AuthUser> login(String email, String password) async {
     AuthUser u;
     if (AppConfig.useMocks) {
       await delay();
       final found = [...mockUsers, ..._registered].where((m) => m.user.email == email && m.password == password);
-      if (found.isEmpty) throw Exception('Sai email hoặc mật khẩu');
+      if (found.isEmpty) throw Exception('Incorrect email or password');
       u = found.first.user;
       if (u.isAdmin) throw Exception(_adminWebOnly);
       await TokenStore.saveTokens('mock-access-${u.id}', 'mock-refresh-${u.id}');
@@ -67,7 +67,7 @@ class AuthProvider extends ChangeNotifier {
       await delay();
       final exists = [...mockUsers, ..._registered]
           .any((m) => m.user.email.toLowerCase() == email.toLowerCase());
-      if (exists) throw Exception('Email đã được sử dụng');
+      if (exists) throw Exception('Email is already in use');
       return;
     }
     try {
@@ -90,7 +90,7 @@ class AuthProvider extends ChangeNotifier {
       await delay();
       final exists = [...mockUsers, ..._registered]
           .any((m) => m.user.email.toLowerCase() == email.toLowerCase());
-      if (exists) throw Exception('Email đã được sử dụng');
+      if (exists) throw Exception('Email is already in use');
       final id = '${100 + _registered.length}';
       _registered.add(MockUser(AuthUser(id: id, email: email, fullName: fullName, role: 'CUSTOMER'), password));
     } else {

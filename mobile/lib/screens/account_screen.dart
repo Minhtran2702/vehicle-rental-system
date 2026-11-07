@@ -15,7 +15,7 @@ class AccountScreen extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final u = auth.user;
     return Scaffold(
-      appBar: AppBar(title: const Text('Tài khoản')),
+      appBar: AppBar(title: const Text('Account')),
       body: u == null ? _guest(context) : _member(context, auth),
     );
   }
@@ -30,14 +30,14 @@ class AccountScreen extends StatelessWidget {
           children: [
             Image.asset('assets/images/logo_icon.png', height: 84),
             const SizedBox(height: 20),
-            const Text('Đăng nhập để bắt đầu', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
+            const Text('Sign in to get started', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
             const SizedBox(height: 6),
-            const Text('Đặt xe, đăng xe cho thuê và theo dõi chuyến đi của bạn.',
+            const Text('Book cars, list your vehicles for rent and track your trips.',
                 textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
             const SizedBox(height: 24),
-            ElevatedButton(onPressed: () => context.go('/login'), child: const Text('Đăng nhập')),
+            ElevatedButton(onPressed: () => context.go('/login'), child: const Text('Sign in')),
             const SizedBox(height: 4),
-            TextButton(onPressed: () => context.go('/register'), child: const Text('Tạo tài khoản mới')),
+            TextButton(onPressed: () => context.go('/register'), child: const Text('Create a new account')),
           ],
         ),
       ),
@@ -76,7 +76,7 @@ class AccountScreen extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                           decoration: BoxDecoration(color: AppColors.brandSoft, borderRadius: BorderRadius.circular(999)),
-                          child: const Text('Quản trị viên', style: TextStyle(color: AppColors.brand, fontSize: 12, fontWeight: FontWeight.w700)),
+                          child: const Text('Administrator', style: TextStyle(color: AppColors.brand, fontSize: 12, fontWeight: FontWeight.w700)),
                         ),
                       ],
                     ],
@@ -86,23 +86,23 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ),
-        _section('Cho thuê xe'),
+        _section('Rent out a car'),
         _group([
           const _MyVehiclesTile(),
-          _tile(context, Icons.add_circle_outline, 'Đăng xe mới', '/me/vehicles/new'),
+          _tile(context, Icons.add_circle_outline, 'List a new vehicle', '/me/vehicles/new'),
         ]),
-        _section('Cá nhân'),
+        _section('Personal'),
         _group([
-          _tile(context, Icons.person_outline, 'Hồ sơ của tôi', '/me/profile'),
-          _tile(context, Icons.lock_outline, 'Đổi mật khẩu', '/me/password'),
-          _tile(context, Icons.notifications_outlined, 'Thông báo', '/me/notifications'),
-          _tile(context, Icons.favorite_border, 'Xe yêu thích', '/me/favorites'),
-          _tile(context, Icons.star_outline, 'Đánh giá của tôi', '/me/reviews'),
+          _tile(context, Icons.person_outline, 'My profile', '/me/profile'),
+          _tile(context, Icons.lock_outline, 'Change password', '/me/password'),
+          _tile(context, Icons.notifications_outlined, 'Notifications', '/me/notifications'),
+          _tile(context, Icons.favorite_border, 'Favorite cars', '/me/favorites'),
+          _tile(context, Icons.star_outline, 'My reviews', '/me/reviews'),
         ]),
         if (u.isAdmin) ...[
-          _section('Quản trị'),
+          _section('Admin'),
           _group([
-            _tile(context, Icons.admin_panel_settings_outlined, 'Trang quản trị', '/admin', go: true),
+            _tile(context, Icons.admin_panel_settings_outlined, 'Admin dashboard', '/admin', go: true),
           ]),
         ],
         const SizedBox(height: 24),
@@ -112,7 +112,7 @@ class AccountScreen extends StatelessWidget {
             if (context.mounted) context.go('/');
           },
           icon: const Icon(Icons.logout),
-          label: const Text('Đăng xuất'),
+          label: const Text('Sign out'),
           style: OutlinedButton.styleFrom(
             foregroundColor: AppColors.danger,
             side: BorderSide(color: AppColors.danger.withValues(alpha: 0.4)),
@@ -162,7 +162,7 @@ class _MyVehiclesTile extends StatefulWidget {
 }
 
 class _MyVehiclesTileState extends State<_MyVehiclesTile> {
-  String _subtitle = 'Đang tải...';
+  String _subtitle = 'Loading...';
 
   @override
   void initState() {
@@ -176,14 +176,14 @@ class _MyVehiclesTileState extends State<_MyVehiclesTile> {
       if (!mounted) return;
       setState(() {
         if (list.isEmpty) {
-          _subtitle = 'Chưa đăng xe nào';
+          _subtitle = 'No vehicles listed yet';
         } else {
           final names = list.take(2).map((v) => v.name).join(', ');
-          _subtitle = '${list.length} xe đã đăng · $names${list.length > 2 ? '...' : ''}';
+          _subtitle = '${list.length} vehicles listed · ${names}${list.length > 2 ? '...' : ''}';
         }
       });
     } catch (_) {
-      if (mounted) setState(() => _subtitle = 'Bấm để xem danh sách xe');
+      if (mounted) setState(() => _subtitle = 'Tap to see your vehicle list');
     }
   }
 
@@ -197,7 +197,7 @@ class _MyVehiclesTileState extends State<_MyVehiclesTile> {
         decoration: BoxDecoration(color: AppColors.brandSoft, borderRadius: BorderRadius.circular(12)),
         child: const Icon(Icons.directions_car_outlined, color: AppColors.brand, size: 22),
       ),
-      title: const Text('Xe của tôi', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink)),
+      title: const Text('My vehicles', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink)),
       subtitle: Text(_subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
       trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
       onTap: () async {

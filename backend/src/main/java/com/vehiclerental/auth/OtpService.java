@@ -34,21 +34,21 @@ public class OtpService {
 
     public void send(String email) {
         String e = normalize(email);
-        if (!e.matches(EmailRules.REGEX)) throw AppException.badRequest("Email không hợp lệ (ví dụ: ten@gmail.com)");
+        if (!e.matches(EmailRules.REGEX)) throw AppException.badRequest("Invalid email (for example: name@gmail.com)");
         String fix = EmailRules.suggestion(e);
-        if (fix != null) throw AppException.badRequest("Email có vẻ bị gõ nhầm, ý bạn là @" + fix + " ?");
+        if (fix != null) throw AppException.badRequest("The email looks mistyped, did you mean @" + fix + " ?");
         long now = System.currentTimeMillis();
         Pending old = pending.get(e);
-        if (old != null && now - old.sentAt() < 30_000) throw AppException.badRequest("Vui lòng đợi 30 giây rồi gửi lại mã");
+        if (old != null && now - old.sentAt() < 30_000) throw AppException.badRequest("Please wait 30 seconds before requesting another code");
         String code = String.format("%06d", random.nextInt(1_000_000));
-        log.info("Mã xác minh cho {}: {}", e, code);
+        log.info("Verification code for {}: {}", e, code);
         pending.put(e, new Pending(code, now + 300_000, now, 0));
         // Gửi mail ở luồng riêng: kết nối SMTP lần đầu có thể mất vài chục giây, không để app phải chờ
         mailPool.execute(() -> {
             try {
                 mail.sendCode(e, code);
             } catch (Exception ex) {
-                log.warn("Gửi email tới {} thất bại: {}", e, ex.getMessage());
+                log.warn("Failed to send email to {}: {}", e, ex.getMessage());
                 pending.remove(e);   // cho phép gửi lại ngay
             }
         });
@@ -58,11 +58,11 @@ public class OtpService {
     public String verify(String email, String code) {
         String e = normalize(email);
         Pending pd = pending.get(e);
-        if (pd == null || pd.expiresAt() < System.currentTimeMillis()) throw AppException.badRequest("Mã đã hết hạn, vui lòng gửi lại");
-        if (pd.attempts() >= 5) throw AppException.badRequest("Nhập sai quá nhiều lần, vui lòng gửi lại mã mới");
+        if (pd == null || pd.expiresAt() < System.currentTimeMillis()) throw AppException.badRequest("Code has expired, please request a new one");
+        if (pd.attempts() >= 5) throw AppException.badRequest("Too many wrong attempts, please request a new code");
         if (code == null || !pd.code().equals(code.trim())) {
             pending.put(e, new Pending(pd.code(), pd.expiresAt(), pd.sentAt(), pd.attempts() + 1));
-            throw AppException.badRequest("Mã xác minh không đúng");
+            throw AppException.badRequest("Verification code is incorrect");
         }
         pending.remove(e);
         String proof = UUID.randomUUID().toString();

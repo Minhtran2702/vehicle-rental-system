@@ -28,9 +28,9 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
 
   /// Nút hiện theo trạng thái đơn: (action, nhãn, nguy hiểm?)
   static const _actions = <String, List<(String, String, bool)>>{
-    'PENDING': [('confirm', 'Chấp nhận', false), ('reject', 'Từ chối', true)],
-    'CONFIRMED': [('start', 'Giao xe', false), ('cancel', 'Huỷ đơn', true)],
-    'IN_PROGRESS': [('complete', 'Hoàn thành', false)],
+    'PENDING': [('confirm', 'Accept', false), ('reject', 'Reject', true)],
+    'CONFIRMED': [('start', 'Giao xe', false), ('cancel', 'Cancel booking', true)],
+    'IN_PROGRESS': [('complete', 'Completed', false)],
   };
 
   @override
@@ -54,10 +54,10 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (_) => AlertDialog(
-          title: Text('$label đơn này?'),
+          title: Text('${label} this booking?'),
           content: Text(b.vehicleName),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Không')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('No')),
             TextButton(onPressed: () => Navigator.pop(context, true), child: Text(label, style: const TextStyle(color: AppColors.danger))),
           ],
         ),
@@ -78,7 +78,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
   @override
   Widget build(BuildContext context) {
     if (widget.embedded) return _body();
-    return Scaffold(appBar: AppBar(title: const Text('Đơn nhận')), body: _body());
+    return Scaffold(appBar: AppBar(title: const Text('Incoming bookings')), body: _body());
   }
 
   Widget _body() {
@@ -86,12 +86,12 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, style: const TextStyle(color: AppColors.danger), textAlign: TextAlign.center),
-          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Thử lại')),
+          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Try again')),
         ]),
       );
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
-    if (_items!.isEmpty) return const Center(child: Text('Chưa có khách nào đặt xe của bạn', style: TextStyle(color: AppColors.muted)));
+    if (_items!.isEmpty) return const Center(child: Text('No customers have booked your cars yet', style: TextStyle(color: AppColors.muted)));
     return ValueListenableBuilder<Set<String>>(
       valueListenable: NotificationService.unreadRefs,
       builder: (_, __, ___) => RefreshIndicator(
@@ -149,7 +149,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                   Row(children: [
                     const Icon(Icons.person_outline, size: 18, color: AppColors.muted),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(b.customerName ?? 'Khách', style: const TextStyle(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
+                    Expanded(child: Text(b.customerName ?? 'Customer', style: const TextStyle(fontWeight: FontWeight.w700), overflow: TextOverflow.ellipsis)),
                     if (phone != null && phone.isNotEmpty) ...[
                       const Icon(Icons.phone_outlined, size: 16, color: AppColors.brand),
                       const SizedBox(width: 4),
@@ -166,7 +166,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                   Row(children: [
                     Text(vnd(b.totalAmount), style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w800, fontSize: 16)),
                     const Spacer(),
-                    const Text('Xem chi tiết', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    const Text('View details', style: TextStyle(color: AppColors.muted, fontSize: 12)),
                     const Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
                   ]),
                   if (acts.isNotEmpty) ...[
@@ -202,6 +202,6 @@ class _NewChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(color: AppColors.danger, borderRadius: BorderRadius.circular(999)),
-        child: const Text('Mới', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+        child: const Text('New', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
       );
 }

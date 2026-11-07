@@ -27,8 +27,8 @@ export interface VehicleQuery {
   transmission?: string; fuelType?: string; from?: string; to?: string; sort?: string; page?: number; size?: number
 }
 
-export const transmissionLabel: Record<string, string> = { AUTO: 'Số tự động', MANUAL: 'Số sàn' }
-export const fuelLabel: Record<string, string> = { GASOLINE: 'Xăng', DIESEL: 'Dầu', ELECTRIC: 'Điện', HYBRID: 'Hybrid' }
+export const transmissionLabel: Record<string, string> = { AUTO: 'Automatic', MANUAL: 'Manual' }
+export const fuelLabel: Record<string, string> = { GASOLINE: 'Gasoline', DIESEL: 'Diesel', ELECTRIC: 'Electric', HYBRID: 'Hybrid' }
 
 export async function searchVehicles(q: VehicleQuery): Promise<Paged<VehicleCard>> {
   const params: Record<string, string | number> = {}

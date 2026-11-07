@@ -22,10 +22,10 @@ class VehiclesScreen extends StatefulWidget {
 class _VehiclesScreenState extends State<VehiclesScreen> {
   static const _pageSize = 12;
   static const _sorts = {
-    'newest': 'Mới nhất',
-    'price_asc': 'Giá thấp đến cao',
-    'price_desc': 'Giá cao đến thấp',
-    'rating': 'Đánh giá cao nhất',
+    'newest': 'Newest',
+    'price_asc': 'Price: low to high',
+    'price_desc': 'Price: high to low',
+    'rating': 'Top rated',
   };
 
   late CatalogFilter _f = widget.initial;
@@ -122,7 +122,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
   Widget build(BuildContext context) {
     final n = _f.activeCount;
     return Scaffold(
-      appBar: AppBar(title: const Text('Tìm xe', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink))),
+      appBar: AppBar(title: const Text('Find a car', style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink))),
       body: Column(
         children: [
           Padding(
@@ -143,7 +143,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
                       _debounce = Timer(const Duration(milliseconds: 350), () => _apply(_f.copyWith(q: v.trim())));
                     },
                     decoration: InputDecoration(
-                      hintText: 'Hãng, mẫu xe, loại xe…',
+                      hintText: 'Brand, model, category…',
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _q.text.isEmpty
                           ? null
@@ -175,7 +175,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
             padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
             child: Row(
               children: [
-                Expanded(child: Text(_firstLoad ? '' : '$_total xe phù hợp', style: const TextStyle(color: AppColors.muted, fontSize: 13))),
+                Expanded(child: Text(_firstLoad ? '' : '${_total} matching vehicles', style: const TextStyle(color: AppColors.muted, fontSize: 13))),
                 PopupMenuButton<String>(
                   initialValue: _f.sort,
                   onSelected: (v) => _apply(_f.copyWith(sort: v)),
@@ -207,7 +207,7 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: _reload, child: const Text('Thử lại')),
+            OutlinedButton(onPressed: _reload, child: const Text('Try again')),
           ]),
         ),
       );
@@ -219,16 +219,16 @@ class _VehiclesScreenState extends State<VehiclesScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.directions_car_outlined, size: 48, color: AppColors.muted),
             const SizedBox(height: 8),
-            const Text('Không có xe nào phù hợp', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
+            const Text('No matching vehicles', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
             const SizedBox(height: 4),
-            const Text('Thử bỏ bớt điều kiện lọc hoặc đổi ngày thuê.', style: TextStyle(color: AppColors.muted)),
+            const Text('Try removing some filters or changing the rental dates.', style: TextStyle(color: AppColors.muted)),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () {
                 _q.clear();
                 _apply(const CatalogFilter());
               },
-              child: const Text('Xoá bộ lọc'),
+              child: const Text('Clear filters'),
             ),
           ]),
         ),
@@ -324,7 +324,7 @@ class _FilterSheetState extends State<_FilterSheet> {
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: now.add(const Duration(days: 365)),
       initialDateRange: _from != null && _to != null ? DateTimeRange(start: _from!, end: _to!) : null,
-      helpText: 'Chọn ngày nhận và ngày trả',
+      helpText: 'Select pickup and return dates',
     );
     if (r != null) setState(() {
           _from = r.start;
@@ -364,10 +364,10 @@ class _FilterSheetState extends State<_FilterSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 12, 0),
               child: Row(children: [
-                const Expanded(child: Text('Bộ lọc', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink))),
+                const Expanded(child: Text('Filters', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink))),
                 TextButton(
                   onPressed: () => Navigator.pop(context, CatalogFilter(q: widget.current.q, sort: widget.current.sort)),
-                  child: const Text('Xoá lọc'),
+                  child: const Text('Clear'),
                 ),
               ]),
             ),
@@ -376,39 +376,39 @@ class _FilterSheetState extends State<_FilterSheet> {
                 controller: scroll,
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                 children: [
-                  _title('Loại xe'),
+                  _title('Category'),
                   _chips<String>([for (final c in _cats) (c.name, c.name)], _category, (v) => _category = v),
-                  _title('Hãng xe'),
+                  _title('Brand'),
                   DropdownButtonFormField<String>(
                     value: _brands.any((b) => b.name == _brand) ? _brand : null,
                     isExpanded: true,
-                    hint: const Text('Tất cả'),
+                    hint: const Text('All'),
                     items: [for (final b in _brands) DropdownMenuItem(value: b.name, child: Text(b.name))],
                     onChanged: (v) => setState(() => _brand = v),
                     decoration: const InputDecoration(isDense: true, border: OutlineInputBorder()),
                   ),
-                  _title('Giá thuê / ngày (đ)'),
+                  _title('Rental price / day (VND)'),
                   Row(children: [
-                    Expanded(child: TextField(controller: _min, keyboardType: TextInputType.number, decoration: const InputDecoration(hintText: 'Từ', isDense: true, border: OutlineInputBorder()))),
+                    Expanded(child: TextField(controller: _min, keyboardType: TextInputType.number, decoration: const InputDecoration(hintText: 'From', isDense: true, border: OutlineInputBorder()))),
                     const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('–')),
-                    Expanded(child: TextField(controller: _max, keyboardType: TextInputType.number, decoration: const InputDecoration(hintText: 'Đến', isDense: true, border: OutlineInputBorder()))),
+                    Expanded(child: TextField(controller: _max, keyboardType: TextInputType.number, decoration: const InputDecoration(hintText: 'To', isDense: true, border: OutlineInputBorder()))),
                   ]),
-                  _title('Số chỗ'),
-                  _chips<int>([for (final n in [2, 4, 5, 7, 16]) (n, '$n chỗ')], _seats, (v) => _seats = v),
-                  _title('Hộp số'),
+                  _title('Seats'),
+                  _chips<int>([for (final n in [2, 4, 5, 7, 16]) (n, '${n} seats')], _seats, (v) => _seats = v),
+                  _title('Transmission'),
                   _chips<String>([for (final e in transmissionNames.entries) (e.key, e.value)], _trans, (v) => _trans = v),
-                  _title('Nhiên liệu'),
+                  _title('Fuel'),
                   _chips<String>([for (final e in fuelNames.entries) (e.key, e.value)], _fuel, (v) => _fuel = v),
-                  _title('Ngày thuê (chỉ hiện xe còn trống)'),
+                  _title('Rental dates (only available vehicles are shown)'),
                   OutlinedButton.icon(
                     onPressed: _pickDates,
                     icon: const Icon(Icons.date_range),
-                    label: Text(_from != null && _to != null ? '${_d(_from!)} → ${_d(_to!)}' : 'Chọn ngày nhận và ngày trả'),
+                    label: Text(_from != null && _to != null ? '${_d(_from!)} → ${_d(_to!)}' : 'Select pickup and return dates'),
                   ),
                   if (_from != null)
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: TextButton(onPressed: () => setState(() => _from = _to = null), child: const Text('Bỏ chọn ngày')),
+                      child: TextButton(onPressed: () => setState(() => _from = _to = null), child: const Text('Clear dates')),
                     ),
                 ],
               ),
@@ -419,7 +419,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: SizedBox(
                   width: double.infinity,
-                  child: FilledButton(onPressed: () => Navigator.pop(context, _build()), child: const Text('Áp dụng')),
+                  child: FilledButton(onPressed: () => Navigator.pop(context, _build()), child: const Text('Apply')),
                 ),
               ),
             ),

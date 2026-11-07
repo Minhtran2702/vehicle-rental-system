@@ -23,6 +23,6 @@ public class PasswordController {
     @PutMapping
     public ApiResponse<Void> change(@RequestBody Map<String, String> body) {
         service.changePassword(SecurityUtils.current().id(), body.get("oldPassword"), body.get("newPassword"));
-        return ApiResponse.ok("Đã đổi mật khẩu", null);
+        return ApiResponse.ok("Password changed", null);
     }
 }

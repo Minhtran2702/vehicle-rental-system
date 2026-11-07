@@ -58,7 +58,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       initialDate: _dobValue.isEmpty ? latest : DateTime.parse(_dobValue),
       firstDate: DateTime(1940),
       lastDate: latest,
-      helpText: 'Chọn ngày sinh',
+      helpText: 'Select date of birth',
     );
     if (picked == null) return;
     String two(int n) => n.toString().padLeft(2, '0');
@@ -100,7 +100,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() { _loading = true; _error = null; });
     try {
       final ok = await EmailOtp.verify(_otp.text.trim());
-      if (!ok) throw Exception('Mã xác minh không đúng');
+      if (!ok) throw Exception('Verification code is incorrect');
       if (!mounted) return;
       await context.read<AuthProvider>().register(
         fullName: _name.text.trim(),
@@ -111,7 +111,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         otpProof: EmailOtp.otpProof,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đăng ký thành công, hãy đăng nhập')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Registration successful, please sign in')));
       context.go('/login');
     } catch (e) {
       final msg = errorMessage(e);
@@ -129,7 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Đăng ký')),
+      appBar: AppBar(title: const Text('Sign up')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -146,44 +146,44 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Họ và tên', prefixIcon: Icon(Icons.person_outline)),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Vui lòng nhập họ tên' : null,
+            decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline)),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your full name' : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
-            validator: (v) => _emailRe.hasMatch((v ?? '').trim()) ? null : 'Email không hợp lệ (ví dụ: ten@gmail.com)',
+            validator: (v) => _emailRe.hasMatch((v ?? '').trim()) ? null : 'Invalid email (for example: name@gmail.com)',
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Số điện thoại', prefixIcon: Icon(Icons.phone_outlined)),
-            validator: (v) => RegExp(r'^(03|05|07|08|09)\d{8}$').hasMatch(v?.trim() ?? '') ? null : 'Số điện thoại gồm 10 số',
+            decoration: const InputDecoration(labelText: 'Phone number', prefixIcon: Icon(Icons.phone_outlined)),
+            validator: (v) => RegExp(r'^(03|05|07|08|09)\d{8}$').hasMatch(v?.trim() ?? '') ? null : 'Phone number must have 10 digits',
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _dob,
             readOnly: true,
             onTap: _pickDob,
-            decoration: const InputDecoration(labelText: 'Ngày sinh (đủ 18 tuổi)', prefixIcon: Icon(Icons.cake_outlined), suffixIcon: Icon(Icons.calendar_month_outlined)),
-            validator: (v) => _dobValue.isEmpty ? 'Vui lòng chọn ngày sinh' : null,
+            decoration: const InputDecoration(labelText: 'Date of birth (must be 18 or older)', prefixIcon: Icon(Icons.cake_outlined), suffixIcon: Icon(Icons.calendar_month_outlined)),
+            validator: (v) => _dobValue.isEmpty ? 'Please select your date of birth' : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _password,
             obscureText: _hide,
             decoration: InputDecoration(
-              labelText: 'Mật khẩu',
+              labelText: 'Password',
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(icon: Icon(_hide ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _hide = !_hide)),
             ),
             validator: (v) {
               final p = v ?? '';
-              if (p.length < 8 || p.length > 72) return 'Mật khẩu từ 8 đến 72 ký tự';
-              if (!RegExp(r'[A-Za-z]').hasMatch(p) || !RegExp(r'\d').hasMatch(p)) return 'Mật khẩu phải có cả chữ và số';
+              if (p.length < 8 || p.length > 72) return 'Password must be 8 to 72 characters';
+              if (!RegExp(r'[A-Za-z]').hasMatch(p) || !RegExp(r'\d').hasMatch(p)) return 'Password must contain both letters and digits';
               return null;
             },
           ),
@@ -191,17 +191,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
           TextFormField(
             controller: _confirm,
             obscureText: _hide,
-            decoration: const InputDecoration(labelText: 'Nhập lại mật khẩu', prefixIcon: Icon(Icons.lock_outline)),
-            validator: (v) => v != _password.text ? 'Mật khẩu nhập lại không khớp' : null,
+            decoration: const InputDecoration(labelText: 'Confirm password', prefixIcon: Icon(Icons.lock_outline)),
+            validator: (v) => v != _password.text ? 'Passwords do not match' : null,
           ),
           const SizedBox(height: 20),
           ElevatedButton(
             onPressed: _loading ? null : _sendOtp,
             child: _loading
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Gửi mã xác thực'),
+                : const Text('Send verification code'),
           ),
-          TextButton(onPressed: () => context.go('/login'), child: const Text('Đã có tài khoản? Đăng nhập')),
+          TextButton(onPressed: () => context.go('/login'), child: const Text('Already have an account? Sign in')),
         ],
       ),
     );
@@ -214,9 +214,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           const Icon(Icons.mark_email_read_outlined, size: 56, color: AppColors.brand),
           const SizedBox(height: 12),
-          Text('Mã xác minh đã gửi tới email ${_email.text.trim()}', textAlign: TextAlign.center),
+          Text('Verification code sent to ${_email.text.trim()}', textAlign: TextAlign.center),
           const SizedBox(height: 4),
-          const Text('Demo: nhập 123456', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          const Text('Demo: enter 123456', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 16),
           TextFormField(
             controller: _otp,
@@ -225,7 +225,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 24, letterSpacing: 8),
             decoration: const InputDecoration(counterText: ''),
-            validator: (v) => (v == null || v.trim().length != 6) ? 'Nhập mã gồm 6 số' : null,
+            validator: (v) => (v == null || v.trim().length != 6) ? 'Enter the 6-digit code' : null,
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
@@ -236,11 +236,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
             onPressed: _loading ? null : _verifyAndRegister,
             child: _loading
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Xác nhận và đăng ký'),
+                : const Text('Confirm and sign up'),
           ),
           TextButton(
             onPressed: _loading ? null : () => setState(() { _step = 0; _error = null; _otp.clear(); }),
-            child: const Text('Quay lại sửa thông tin'),
+            child: const Text('Go back and edit details'),
           ),
         ],
       ),

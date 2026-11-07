@@ -7,7 +7,7 @@ import Button from '../../components/Button'
 import Toast from '../../components/Toast'
 import { vnd } from '../../components/CarCard'
 
-const fmt = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
 
 /** Đặt xe: chọn giờ nhận/trả, thấy giá tạm tính ngay, áp mã giảm giá rồi gửi yêu cầu cho chủ xe. */
 export default function BookingNew() {
@@ -63,47 +63,47 @@ export default function BookingNew() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <h1 className="mb-4 text-2xl font-extrabold text-brand-900">Đặt xe</h1>
+      <h1 className="mb-4 text-2xl font-extrabold text-brand-900">Book now</h1>
       <div className="grid gap-6 md:grid-cols-[1.2fr_1fr]">
         <form onSubmit={submit} className="space-y-4 rounded-2xl border bg-white p-5">
           <BusyCalendar busy={avail?.busy ?? []} from={from.slice(0, 10)} to={to.slice(0, 10)} onChange={pickDays} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Nhận xe lúc</span>
+            <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Pickup at</span>
               <input type="datetime-local" required value={from} onChange={(e) => setFrom(e.target.value)} className={input} /></label>
-            <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Trả xe lúc</span>
+            <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Return at</span>
               <input type="datetime-local" required min={from} value={to} onChange={(e) => setTo(e.target.value)} className={input} /></label>
           </div>
-          <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Nơi nhận xe</span>
-            <input value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="Để trống = nhận tại chủ xe" className={input} /></label>
-          <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Nơi trả xe</span>
-            <input value={dropoff} onChange={(e) => setDropoff(e.target.value)} placeholder="Để trống = trả tại chủ xe" className={input} /></label>
+          <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Pickup location</span>
+            <input value={pickup} onChange={(e) => setPickup(e.target.value)} placeholder="Leave empty = pick up at the owner's location" className={input} /></label>
+          <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Return location</span>
+            <input value={dropoff} onChange={(e) => setDropoff(e.target.value)} placeholder="Leave empty = return at the owner's location" className={input} /></label>
           <div className="flex items-end gap-2">
-            <label className="block flex-1 text-sm"><span className="mb-1 block font-medium text-slate-700">Mã giảm giá</span>
+            <label className="block flex-1 text-sm"><span className="mb-1 block font-medium text-slate-700">Coupons</span>
               <input value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} placeholder="VD: WELCOME10" className={input} /></label>
-            <Button type="button" variant="secondary" onClick={() => setAppliedCoupon(coupon.trim())}>Áp dụng</Button>
+            <Button type="button" variant="secondary" onClick={() => setAppliedCoupon(coupon.trim())}>Apply</Button>
           </div>
 
           {blocked && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{avail!.reason}</p>}
           {quoteErr && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{quoteErr}</p>}
           {avail && avail.busy.length > 0 && (
             <div className="text-sm text-slate-600">
-              <p className="font-medium text-slate-700">Xe đã có lịch:</p>
+              <p className="font-medium text-slate-700">Booked dates:</p>
               <ul className="mt-1 list-disc pl-5">{avail.busy.map((b, i) => <li key={i}>{fmt(b.from)} → {fmt(b.to)}</li>)}</ul>
             </div>
           )}
-          <Button type="submit" loading={busy} disabled={!quote || !!blocked} className="w-full !py-3">Gửi yêu cầu đặt xe</Button>
+          <Button type="submit" loading={busy} disabled={!quote || !!blocked} className="w-full !py-3">Send booking request</Button>
         </form>
 
         <aside className="h-fit rounded-2xl border bg-white p-5">
-          <h2 className="mb-3 font-bold text-brand-900">Tạm tính</h2>
-          {!quote ? <p className="text-sm text-slate-500">Chọn giờ nhận và trả xe để xem giá.</p> : (
+          <h2 className="mb-3 font-bold text-brand-900">Estimate</h2>
+          {!quote ? <p className="text-sm text-slate-500">Choose pickup and return times to see the price.</p> : (
             <dl className="space-y-2 text-sm">
               <p className="font-semibold">{quote.vehicleName}</p>
-              <Row k={`${vnd(quote.pricePerDay)} × ${quote.totalDays} ngày`} v={vnd(quote.subtotal)} />
-              {quote.discount > 0 && <Row k={`Giảm giá (${quote.couponCode})`} v={`− ${vnd(quote.discount)}`} />}
-              <Row k="Thuế VAT 10%" v={vnd(quote.tax)} />
-              <div className="border-t pt-2"><Row k="Tổng tiền thuê" v={vnd(quote.totalAmount)} bold /></div>
-              <p className="text-xs text-slate-500">Tiền cọc {vnd(quote.securityDeposit)} chủ xe thu riêng, chưa tính vào tổng.</p>
+              <Row k={`${vnd(quote.pricePerDay)} × ${quote.totalDays} days`} v={vnd(quote.subtotal)} />
+              {quote.discount > 0 && <Row k={`Discount (${quote.couponCode})`} v={`− ${vnd(quote.discount)}`} />}
+              <Row k="VAT 10%" v={vnd(quote.tax)} />
+              <div className="border-t pt-2"><Row k="Total rental fee" v={vnd(quote.totalAmount)} bold /></div>
+              <p className="text-xs text-slate-500">Deposit {vnd(quote.securityDeposit)} is collected separately by the owner and not included in the total.</p>
             </dl>
           )}
         </aside>

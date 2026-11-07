@@ -57,11 +57,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Xoá thông báo đã đọc?'),
-        content: const Text('Các thông báo đã đọc sẽ bị xoá hẳn và không khôi phục được. Thông báo chưa đọc vẫn được giữ lại.'),
+        title: const Text('Delete read notifications?'),
+        content: const Text('Read notifications will be permanently deleted and cannot be restored. Unread notifications are kept.'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Không xoá')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Xoá', style: TextStyle(color: AppColors.danger))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Keep')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete', style: TextStyle(color: AppColors.danger))),
         ],
       ),
     );
@@ -73,13 +73,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Thông báo'),
+        title: const Text('Notifications'),
         actions: [
           PopupMenuButton<String>(
             onSelected: (v) => v == 'all' ? _readAll() : _clearRead(),
             itemBuilder: (_) => const [
-              PopupMenuItem(value: 'all', child: Text('Đánh dấu tất cả đã đọc')),
-              PopupMenuItem(value: 'clear', child: Text('Xoá thông báo đã đọc')),
+              PopupMenuItem(value: 'all', child: Text('Mark all as read')),
+              PopupMenuItem(value: 'clear', child: Text('Delete read notifications')),
             ],
           ),
         ],
@@ -93,12 +93,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, style: const TextStyle(color: AppColors.danger), textAlign: TextAlign.center),
-          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Thử lại')),
+          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Try again')),
         ]),
       );
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
-    if (_items!.isEmpty) return const Center(child: Text('Bạn chưa có thông báo nào', style: TextStyle(color: AppColors.muted)));
+    if (_items!.isEmpty) return const Center(child: Text('You have no notifications yet', style: TextStyle(color: AppColors.muted)));
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(

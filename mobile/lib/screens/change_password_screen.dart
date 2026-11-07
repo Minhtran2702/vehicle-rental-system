@@ -36,7 +36,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     try {
       await PasswordService.change(_old.text, _new.text);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã đổi mật khẩu')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password changed')));
       context.pop();
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(e));
@@ -48,7 +48,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Đổi mật khẩu')),
+      appBar: AppBar(title: const Text('Change password')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -60,25 +60,25 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   controller: _old,
                   obscureText: _hide,
                   decoration: InputDecoration(
-                    labelText: 'Mật khẩu hiện tại',
+                    labelText: 'Current password',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(icon: Icon(_hide ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _hide = !_hide)),
                   ),
-                  validator: (v) => (v == null || v.isEmpty) ? 'Vui lòng nhập mật khẩu hiện tại' : null,
+                  validator: (v) => (v == null || v.isEmpty) ? 'Please enter your current password' : null,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _new,
                   obscureText: _hide,
-                  decoration: const InputDecoration(labelText: 'Mật khẩu mới', prefixIcon: Icon(Icons.lock_reset)),
+                  decoration: const InputDecoration(labelText: 'New password', prefixIcon: Icon(Icons.lock_reset)),
                   validator: validateNewPassword,
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _again,
                   obscureText: _hide,
-                  decoration: const InputDecoration(labelText: 'Nhập lại mật khẩu mới', prefixIcon: Icon(Icons.lock_reset)),
-                  validator: (v) => v != _new.text ? 'Mật khẩu nhập lại không khớp' : null,
+                  decoration: const InputDecoration(labelText: 'Confirm new password', prefixIcon: Icon(Icons.lock_reset)),
+                  validator: (v) => v != _new.text ? 'Passwords do not match' : null,
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
@@ -89,7 +89,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   onPressed: _loading ? null : _submit,
                   child: _loading
                       ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Text('Đổi mật khẩu'),
+                      : const Text('Change password'),
                 ),
               ],
             ),

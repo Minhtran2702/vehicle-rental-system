@@ -47,8 +47,8 @@ public class FavoriteService {
     @Transactional
     public void add(UUID vehicleId) {
         UUID me = SecurityUtils.current().id();
-        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
-        if ("INACTIVE".equals(v.getStatus()) || "HIDDEN".equals(v.getStatus())) throw AppException.notFound("Không tìm thấy xe");
+        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Vehicle not found"));
+        if ("INACTIVE".equals(v.getStatus()) || "HIDDEN".equals(v.getStatus())) throw AppException.notFound("Vehicle not found");
         if (favorites.findByUserIdAndVehicleId(me, vehicleId).isPresent()) return;
         Favorite f = new Favorite();
         f.setUserId(me);

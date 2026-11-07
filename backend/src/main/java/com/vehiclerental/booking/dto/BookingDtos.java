@@ -12,17 +12,17 @@ public final class BookingDtos {
 
     /** Xem giá tạm tính (chưa tạo đơn). */
     public record QuoteRequest(
-            @NotNull(message = "Vui lòng chọn xe") UUID vehicleId,
-            @NotNull(message = "Vui lòng chọn giờ nhận xe") LocalDateTime pickupDatetime,
-            @NotNull(message = "Vui lòng chọn giờ trả xe") LocalDateTime returnDatetime,
+            @NotNull(message = "Please choose a vehicle") UUID vehicleId,
+            @NotNull(message = "Please choose a pickup time") LocalDateTime pickupDatetime,
+            @NotNull(message = "Please choose a return time") LocalDateTime returnDatetime,
             @Size(max = 30) String couponCode) {
     }
 
     /** Tạo đơn đặt xe. */
     public record CreateBookingRequest(
-            @NotNull(message = "Vui lòng chọn xe") UUID vehicleId,
-            @NotNull(message = "Vui lòng chọn giờ nhận xe") LocalDateTime pickupDatetime,
-            @NotNull(message = "Vui lòng chọn giờ trả xe") LocalDateTime returnDatetime,
+            @NotNull(message = "Please choose a vehicle") UUID vehicleId,
+            @NotNull(message = "Please choose a pickup time") LocalDateTime pickupDatetime,
+            @NotNull(message = "Please choose a return time") LocalDateTime returnDatetime,
             @Size(max = 255) String pickupLocation,
             @Size(max = 255) String returnLocation,
             @Size(max = 30) String couponCode) {

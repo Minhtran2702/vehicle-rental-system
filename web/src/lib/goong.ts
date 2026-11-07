@@ -24,7 +24,7 @@ export function loadGoong(): Promise<any> {
     const js = document.createElement('script')
     js.src = JS
     js.onload = () => { w.goongjs.accessToken = GOONG_MAPTILES_KEY; resolve(w.goongjs) }
-    js.onerror = () => { loading = null; reject(new Error('Không tải được bản đồ Goong')) }
+    js.onerror = () => { loading = null; reject(new Error('Could not load the Goong map')) }
     document.body.appendChild(js)
   })
   return loading

@@ -9,10 +9,10 @@ import { vnd } from '../../components/CarCard'
 
 const RANK = ['bg-amber-400 text-white', 'bg-slate-300 text-slate-700', 'bg-orange-300 text-white']
 
-/** Số tiền rút gọn: 95,1 tr / 1,2 tỷ. */
+/** Short amount: 95.1M / 1.2B. */
 function short(n: number): string {
-  if (n >= 1e9) return (n / 1e9).toFixed(1).replace('.', ',') + ' tỷ'
-  if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',').replace(',0', '') + ' tr'
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B'
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.0', '') + 'M'
   if (n >= 1e3) return Math.round(n / 1e3) + ' K'
   return String(n)
 }
@@ -35,7 +35,7 @@ function RevenueChart({ data }: { data: Month[] }) {
   const hv = hover != null ? data[hover] : null
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Biểu đồ doanh thu và số đơn theo tháng">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Chart of monthly revenue and number of bookings">
         <defs>
           <linearGradient id="revBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f6c453" /><stop offset="100%" stopColor="#e8a317" /></linearGradient>
           <linearGradient id="bkArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2b5788" stopOpacity="0.18" /><stop offset="100%" stopColor="#2b5788" stopOpacity="0" /></linearGradient>
@@ -71,14 +71,14 @@ function RevenueChart({ data }: { data: Month[] }) {
       </svg>
       {hv && hover != null && (
         <div className="pointer-events-none absolute top-2 rounded-xl border bg-white px-3 py-2 text-xs shadow-lg" style={{ left: `${Math.min(Math.max((x(hover) / W) * 100, 14), 80)}%`, transform: 'translateX(-50%)' }}>
-          <p className="font-bold text-brand-900">Tháng {hv.month.slice(5)}/{hv.month.slice(0, 4)}</p>
+          <p className="font-bold text-brand-900">Month {hv.month.slice(5)}/{hv.month.slice(0, 4)}</p>
           <p><i className="mr-1.5 inline-block h-2 w-2 rounded-sm bg-amber-400" />Doanh thu: <b>{vnd(hv.revenue)}</b></p>
-          <p><i className="mr-1.5 inline-block h-2 w-2 rounded-full bg-brand-600" />Số đơn: <b>{hv.bookings}</b></p>
+          <p><i className="mr-1.5 inline-block h-2 w-2 rounded-full bg-brand-600" />Bookings: <b>{hv.bookings}</b></p>
         </div>
       )}
       <div className="mt-1 flex justify-center gap-5 text-xs text-slate-600">
-        <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded bg-amber-400" />Doanh thu (trục trái)</span>
-        <span className="flex items-center gap-1.5"><i className="inline-block h-0.5 w-4 rounded bg-brand-600" />Số đơn (trục phải)</span>
+        <span className="flex items-center gap-1.5"><i className="inline-block h-3 w-3 rounded bg-amber-400" />Revenue (left axis)</span>
+        <span className="flex items-center gap-1.5"><i className="inline-block h-0.5 w-4 rounded bg-brand-600" />Bookings (right axis)</span>
       </div>
     </div>
   )
@@ -108,17 +108,17 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-brand-900">Thống kê tổng quan</h1>
+      <h1 className="text-2xl font-extrabold text-brand-900">Overview</h1>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card title="Người dùng" value={String(s.totalUsers)} sub={`${s.customers} khách · ${s.lockedUsers} bị khoá`} to="/admin/users" />
-        <Card title="Xe" value={String(s.totalVehicles)} sub={`${s.activeVehicles} đang cho thuê`} />
-        <Card title="Đơn đặt xe" value={String(s.totalBookings)} sub={`${s.bookingsByStatus.PENDING ?? 0} chờ duyệt`} to="/admin/bookings" />
-        <Card title="Doanh thu (đã thanh toán)" value={vnd(s.revenue)} sub={`Hoa hồng nền tảng 10%: ${vnd(s.commission)}`} />
+        <Card title="User" value={String(s.totalUsers)} sub={`${s.customers} customers · ${s.lockedUsers} locked`} to="/admin/users" />
+        <Card title="Xe" value={String(s.totalVehicles)} sub={`${s.activeVehicles} being rented`} />
+        <Card title="Bookings" value={String(s.totalBookings)} sub={`${s.bookingsByStatus.PENDING ?? 0} pending approval`} to="/admin/bookings" />
+        <Card title="Revenue (paid)" value={vnd(s.revenue)} sub={`10% platform commission: ${vnd(s.commission)}`} />
       </div>
 
       <section className="rounded-2xl border bg-white p-5">
-        <h2 className="mb-4 font-bold text-brand-900">Đơn theo trạng thái</h2>
+        <h2 className="mb-4 font-bold text-brand-900">Bookings by status</h2>
         <div className="flex flex-wrap gap-3">
           {Object.entries(s.bookingsByStatus).map(([k, n]) => (
             <div key={k} className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-sm">
@@ -132,21 +132,21 @@ export default function AdminDashboard() {
         <section className="rounded-2xl border bg-white p-6 shadow-sm xl:col-span-3">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-extrabold text-brand-900">Doanh thu &amp; số đơn 6 tháng gần nhất</h2>
-              <p className="text-xs text-slate-500">Cột là doanh thu đã thanh toán, đường là số chuyến thuê theo tháng nhận xe</p>
+              <h2 className="text-lg font-extrabold text-brand-900">Revenue &amp; bookings over the last 6 months</h2>
+              <p className="text-xs text-slate-500">Bars show paid revenue, the line shows the number of trips by pickup month</p>
             </div>
             <div className="flex gap-3 text-right">
-              <div className="rounded-xl bg-amber-50 px-3 py-2"><p className="text-[11px] font-semibold text-amber-700">Doanh thu 6 tháng</p><p className="text-base font-extrabold text-brand-900">{short(totalRev)}</p></div>
-              <div className="rounded-xl bg-brand-50 px-3 py-2"><p className="text-[11px] font-semibold text-brand-600">Tổng số đơn</p><p className="text-base font-extrabold text-brand-900">{totalBk}</p></div>
+              <div className="rounded-xl bg-amber-50 px-3 py-2"><p className="text-[11px] font-semibold text-amber-700">6-month revenue</p><p className="text-base font-extrabold text-brand-900">{short(totalRev)}</p></div>
+              <div className="rounded-xl bg-brand-50 px-3 py-2"><p className="text-[11px] font-semibold text-brand-600">Total bookings</p><p className="text-base font-extrabold text-brand-900">{totalBk}</p></div>
             </div>
           </div>
           <RevenueChart data={s.monthly} />
         </section>
 
         <section className="rounded-2xl border bg-white p-6 shadow-sm xl:col-span-2">
-          <h2 className="text-lg font-extrabold text-brand-900">Xe được đặt nhiều nhất</h2>
-          <p className="mb-4 text-xs text-slate-500">Top 5 theo số chuyến thuê (không tính đơn bị từ chối / huỷ)</p>
-          {s.topVehicles.length === 0 ? <p className="text-sm text-slate-500">Chưa có đơn nào.</p> : (
+          <h2 className="text-lg font-extrabold text-brand-900">Most booked vehicles</h2>
+          <p className="mb-4 text-xs text-slate-500">Top 5 by number of trips (rejected / cancelled bookings excluded)</p>
+          {s.topVehicles.length === 0 ? <p className="text-sm text-slate-500">No bookings yet.</p> : (
             <ol className="space-y-4">
               {s.topVehicles.map((v, i) => (
                 <li key={v.id} className="flex items-center gap-3">
@@ -154,14 +154,14 @@ export default function AdminDashboard() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <Link to={`/vehicles/${v.id}`} className="truncate font-semibold text-brand-900 hover:underline">{v.name}</Link>
-                      <span className="shrink-0 text-sm font-extrabold text-brand-600">{v.bookings} <span className="text-xs font-medium text-slate-500">đơn</span></span>
+                      <span className="shrink-0 text-sm font-extrabold text-brand-600">{v.bookings} <span className="text-xs font-medium text-slate-500">bookings</span></span>
                     </div>
                     <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100">
                       <div className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700 transition-all" style={{ width: `${Math.max((v.bookings / maxTop) * 100, 4)}%` }} />
                     </div>
                     {v.reviews ? (
-                      <p className="mt-1 text-xs text-slate-500"><span className="text-amber-500">★</span> <b className="text-slate-700">{Number(v.rating ?? 0).toFixed(1)}</b> · {v.reviews} đánh giá</p>
-                    ) : <p className="mt-1 text-xs text-slate-400">Chưa có đánh giá</p>}
+                      <p className="mt-1 text-xs text-slate-500"><span className="text-amber-500">★</span> <b className="text-slate-700">{Number(v.rating ?? 0).toFixed(1)}</b> · {v.reviews} reviews</p>
+                    ) : <p className="mt-1 text-xs text-slate-400">No reviews yet</p>}
                   </div>
                 </li>
               ))}

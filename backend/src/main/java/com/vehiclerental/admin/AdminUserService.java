@@ -56,7 +56,7 @@ public class AdminUserService {
     /** Hồ sơ cá nhân của một người dùng + số liệu hoạt động, để admin xem. */
     @Transactional(readOnly = true)
     public UserDetail detail(UUID id) {
-        User u = users.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        User u = users.findById(id).orElseThrow(() -> AppException.notFound("User not found"));
         var p = profiles.findByUserId(id).orElse(null);
         var owned = vehicles.findByOwnerIdOrderByCreatedAtDesc(id).stream()
                 .map(v -> new OwnedVehicle(v.getId(), v.getBrand().getName() + " " + v.getModel(), v.getLicensePlate(), v.getStatus())).toList();
@@ -89,13 +89,13 @@ public class AdminUserService {
     @Transactional
     public UserRow setStatus(UUID id, String status, String reason) {
         String s = status == null ? "" : status.trim().toUpperCase();
-        if (!s.equals("ACTIVE") && !s.equals("LOCKED")) throw AppException.badRequest("Trạng thái chỉ có thể là ACTIVE hoặc LOCKED");
-        User u = users.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
-        if (u.getId().equals(SecurityUtils.current().id())) throw AppException.badRequest("Bạn không thể tự khoá tài khoản của mình");
-        if (s.equals("LOCKED") && "ADMIN".equals(u.getRole().getName())) throw AppException.badRequest("Không thể khoá tài khoản admin");
+        if (!s.equals("ACTIVE") && !s.equals("LOCKED")) throw AppException.badRequest("Status must be ACTIVE or LOCKED");
+        User u = users.findById(id).orElseThrow(() -> AppException.notFound("User not found"));
+        if (u.getId().equals(SecurityUtils.current().id())) throw AppException.badRequest("You cannot lock your own account");
+        if (s.equals("LOCKED") && "ADMIN".equals(u.getRole().getName())) throw AppException.badRequest("Admin accounts cannot be locked");
         String why = reason == null ? "" : reason.trim();
-        if (s.equals("LOCKED") && why.isEmpty()) throw AppException.badRequest("Vui lòng nhập lý do khoá tài khoản");
-        if (why.length() > 300) throw AppException.badRequest("Lý do tối đa 300 ký tự");
+        if (s.equals("LOCKED") && why.isEmpty()) throw AppException.badRequest("Please enter a reason for locking the account");
+        if (why.length() > 300) throw AppException.badRequest("Reason is limited to 300 characters");
         String old = u.getStatus();
         u.setStatus(s);
         u.setLockReason(s.equals("LOCKED") ? why : null);

@@ -76,8 +76,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
       builder: (ctx) => AlertDialog(
         content: Text(message),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Huỷ')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Đồng ý')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('OK')),
         ],
       ),
     );
@@ -102,10 +102,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
             onPressed: () { if (form.currentState!.validate()) Navigator.pop(ctx, c.text.trim()); },
-            child: const Text('Thêm'),
+            child: const Text('Add'),
           ),
         ],
       ),
@@ -122,35 +122,35 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     // Xin quyền rồi đọc toạ độ hiện tại điền vào 2 ô; trả về dòng thông báo cho nút.
     Future<String> fillGps(TextEditingController la, TextEditingController ln) async {
       try {
-        if (!await Geolocator.isLocationServiceEnabled()) return 'GPS đang tắt, hãy bật định vị';
+        if (!await Geolocator.isLocationServiceEnabled()) return 'GPS is off, please turn on location';
         var perm = await Geolocator.checkPermission();
         if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
         if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) {
-          return 'Chưa được cấp quyền vị trí';
+          return 'Location permission not granted';
         }
         final p = await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
         );
         la.text = p.latitude.toStringAsFixed(6);
         ln.text = p.longitude.toStringAsFixed(6);
-        return 'Đã lấy vị trí hiện tại';
+        return 'Current location retrieved';
       } catch (_) {
-        return 'Không lấy được vị trí, thử lại';
+        return 'Could not get location, please try again';
       }
     }
     const kb = TextInputType.numberWithOptions(decimal: true, signed: true);
     return showDialog<VehicleLocation>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Vị trí xe'),
+        title: const Text('Vehicle location'),
         content: StatefulBuilder(builder: (ctx, setSt) => Form(
           key: form,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             OutlinedButton.icon(
               icon: const Icon(Icons.my_location),
-              label: Text(gps ?? 'Lấy vị trí hiện tại (GPS)'),
+              label: Text(gps ?? 'Use current location (GPS)'),
               onPressed: () async {
-                setSt(() => gps = 'Đang lấy vị trí...');
+                setSt(() => gps = 'Getting location...');
                 final msg = await fillGps(lat, lng);
                 setSt(() => gps = msg);
               },
@@ -159,40 +159,40 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             TextFormField(
               controller: addr,
               maxLength: 300,
-              decoration: const InputDecoration(labelText: 'Địa chỉ nhận xe (số nhà, tên đường)'),
+              decoration: const InputDecoration(labelText: 'Pickup address (house number, street)'),
             ),
             TextFormField(
               controller: lat,
               keyboardType: kb,
-              decoration: const InputDecoration(labelText: 'Vĩ độ (-90 đến 90)'),
+              decoration: const InputDecoration(labelText: 'Latitude (-90 to 90)'),
               validator: (v) {
                 final n = parse(v ?? '');
-                if (n == null) return 'Vui lòng nhập số';
-                return (n < -90 || n > 90) ? 'Từ -90 đến 90' : null;
+                if (n == null) return 'Please enter a number';
+                return (n < -90 || n > 90) ? 'From -90 to 90' : null;
               },
             ),
             const SizedBox(height: 10),
             TextFormField(
               controller: lng,
               keyboardType: kb,
-              decoration: const InputDecoration(labelText: 'Kinh độ (-180 đến 180)'),
+              decoration: const InputDecoration(labelText: 'Longitude (-180 to 180)'),
               validator: (v) {
                 final n = parse(v ?? '');
-                if (n == null) return 'Vui lòng nhập số';
-                return (n < -180 || n > 180) ? 'Từ -180 đến 180' : null;
+                if (n == null) return 'Please enter a number';
+                return (n < -180 || n > 180) ? 'From -180 to 180' : null;
               },
             ),
             const SizedBox(height: 8),
-            const Text('Ví dụ TP. Hồ Chí Minh: 10.7769, 106.7009', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+            const Text('Example for Ho Chi Minh City: 10.7769, 106.7009', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ]),
         )),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Huỷ')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           TextButton(
             onPressed: () {
               if (form.currentState!.validate()) Navigator.pop(ctx, VehicleLocation(parse(lat.text)!, parse(lng.text)!, addr.text.trim().isEmpty ? null : addr.text.trim()));
             },
-            child: const Text('Lưu'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -205,7 +205,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     if (_busy) return;
     final remaining = 10 - (_v?.images.length ?? 0);
     if (remaining <= 0) {
-      _toast('Mỗi xe tối đa 10 ảnh');
+      _toast('Up to 10 photos per vehicle');
       return;
     }
     setState(() => _busy = true);
@@ -219,14 +219,14 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           setState(() => _v = v);
           added++;
         } catch (e) {
-          batch.rejected.add(RejectedPhoto(name: 'Ảnh', path: '', message: errorMessage(e)));
+          batch.rejected.add(RejectedPhoto(name: 'Photos', path: '', message: errorMessage(e)));
         }
       }
       if (!mounted) return;
       if (batch.rejected.isNotEmpty) {
         await _showRejected(batch, added);
       } else if (added > 0) {
-        _toast('Đã thêm $added ảnh');
+        _toast('Added ${added} photos');
       }
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
@@ -259,9 +259,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${batch.rejected.length} ảnh không được tải lên', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.danger)),
+                      Text('${batch.rejected.length} photos were not uploaded', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppColors.danger)),
                       const SizedBox(height: 2),
-                      Text(added > 0 ? 'Đã thêm $added ảnh hợp lệ. Các ảnh dưới đây không nhận ra là ô tô.' : 'Hệ thống không nhận ra đây là ảnh ô tô.',
+                      Text(added > 0 ? 'Added ${added} valid photos. The photos below were not recognized as cars.' : 'The system did not recognize this as a car photo.',
                           style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                     ]),
                   ),
@@ -307,7 +307,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                               const SizedBox(height: 4),
                               Text.rich(TextSpan(style: const TextStyle(fontSize: 12, color: AppColors.muted), children: [
                                 TextSpan(text: '${r.percent}%', style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w800)),
-                                const TextSpan(text: ' giống ô tô · cần từ '),
+                                const TextSpan(text: ' looks like a car · needs at least '),
                                 TextSpan(text: '${(need * 100).round()}%', style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w800)),
                               ])),
                             ] else
@@ -317,7 +317,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                       ]),
                     ),
                   if (batch.skipped > 0)
-                    Text('${batch.skipped} ảnh bị bỏ qua vì vượt quá 10 ảnh cho mỗi xe.', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    Text('${batch.skipped} photos were skipped because a vehicle can have at most 10 photos.', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
               ),
               const SizedBox(height: 8),
@@ -325,11 +325,11 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(12)),
-                child: const Text('Mẹo: chụp toàn bộ chiếc xe, đủ sáng, không bị che khuất; tránh ảnh chụp màn hình hoặc ảnh cắt sát chi tiết.',
+                child: const Text('Tip: photograph the whole car in good light with nothing blocking it; avoid screenshots or close-ups of small details.',
                     style: TextStyle(fontSize: 12, color: AppColors.muted)),
               ),
               const SizedBox(height: 12),
-              SizedBox(width: double.infinity, height: 48, child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Đã hiểu'))),
+              SizedBox(width: double.infinity, height: 48, child: FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Got it'))),
             ]),
           ),
         ),
@@ -338,25 +338,25 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   }
 
   Future<void> _removeImage(VehicleImage img) async {
-    if (!await _confirm('Xoá ảnh này?')) return;
-    _run(() => VehicleService.removeImage(widget.vehicleId, img.id), 'Đã xoá ảnh');
+    if (!await _confirm('Delete this photo?')) return;
+    _run(() => VehicleService.removeImage(widget.vehicleId, img.id), 'Photo deleted');
   }
 
   Future<void> _addFeature(VehicleDetail v) async {
-    if (v.features.length >= 30) return _toast('Tối đa 30 tiện ích');
-    final name = await _askText('Thêm tiện ích', 'Tên tiện ích', (s) {
-      if (s.isEmpty) return 'Vui lòng nhập tên tiện ích';
-      return s.length > 50 ? 'Tối đa 50 ký tự' : null;
+    if (v.features.length >= 30) return _toast('Maximum 30 features');
+    final name = await _askText('Add feature', 'Feature name', (s) {
+      if (s.isEmpty) return 'Please enter a feature name';
+      return s.length > 50 ? 'Maximum 50 characters' : null;
     });
     if (name == null) return;
-    if (v.features.any((f) => f.toLowerCase() == name.toLowerCase())) return _toast('Tiện ích này đã có');
-    _run(() => VehicleService.saveFeatures(widget.vehicleId, [...v.features, name]), 'Đã thêm tiện ích');
+    if (v.features.any((f) => f.toLowerCase() == name.toLowerCase())) return _toast('This feature already exists');
+    _run(() => VehicleService.saveFeatures(widget.vehicleId, [...v.features, name]), 'Feature added');
   }
 
   Future<void> _editLocation(VehicleDetail v) async {
     final loc = await _askLocation(v.location);
     if (loc == null) return;
-    _run(() => VehicleService.saveLocation(widget.vehicleId, loc), 'Đã lưu vị trí');
+    _run(() => VehicleService.saveLocation(widget.vehicleId, loc), 'Location saved');
   }
 
   // ---- giao diện ----
@@ -364,9 +364,9 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Quản lý xe'),
+        title: const Text('Manage vehicle'),
         actions: [
-          if (_v != null) IconButton(tooltip: 'Sửa thông tin', icon: const Icon(Icons.edit_outlined), onPressed: _edit),
+          if (_v != null) IconButton(tooltip: 'Edit details', icon: const Icon(Icons.edit_outlined), onPressed: _edit),
         ],
       ),
       body: _body(),
@@ -379,10 +379,10 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
     if (v == null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_error ?? 'Không tải được xe', style: const TextStyle(color: AppColors.danger)),
+          Text(_error ?? 'Could not load the vehicle', style: const TextStyle(color: AppColors.danger)),
           TextButton(
             onPressed: () { setState(() { _loading = true; _error = null; }); _load(); },
-            child: const Text('Thử lại'),
+            child: const Text('Try again'),
           ),
         ]),
       );
@@ -396,27 +396,27 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             children: [
               _infoCard(v),
               const SizedBox(height: 20),
-              _sectionTitle('Hình ảnh (${v.images.length})', 'Thêm ảnh', Icons.add_photo_alternate_outlined, _addImage),
+              _sectionTitle('Photos (${v.images.length})', 'Add photos', Icons.add_photo_alternate_outlined, _addImage),
               _images(v),
               const SizedBox(height: 20),
-              _sectionTitle('Tiện ích', null, null, null),
+              _sectionTitle('Features', null, null, null),
               _features(v),
               const SizedBox(height: 20),
-              _sectionTitle('Vị trí', v.location == null ? 'Đặt vị trí' : 'Đổi vị trí', Icons.place_outlined, () => _editLocation(v)),
+              _sectionTitle('Location', v.location == null ? 'Set location' : 'Change location', Icons.place_outlined, () => _editLocation(v)),
               Text(
                 v.location == null
-                    ? 'Chưa đặt vị trí'
+                    ? 'Location not set'
                     : ((v.location!.address ?? '').isNotEmpty
                         ? v.location!.address!
-                        : 'Vĩ độ ${v.location!.latitude.toStringAsFixed(5)}, kinh độ ${v.location!.longitude.toStringAsFixed(5)}'),
+                        : 'Latitude ${v.location!.latitude.toStringAsFixed(5)}, longitude ${v.location!.longitude.toStringAsFixed(5)}'),
                 style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 20),
-              _sectionTitle('Bảo dưỡng', null, null, null),
+              _sectionTitle('Maintenance', null, null, null),
               OutlinedButton.icon(
                 onPressed: () => context.push('/me/vehicles/${v.id}/maintenance'),
                 icon: const Icon(Icons.build_circle_outlined),
-                label: const Text('Xem lịch sử bảo dưỡng'),
+                label: const Text('View maintenance history'),
               ),
               const SizedBox(height: 24),
             ],
@@ -447,13 +447,13 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           children: [
             Text(v.name, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text('${v.licensePlate} · ${v.brand} · ${v.category} · ${v.seats} chỗ',
+            Text('${v.licensePlate} · ${v.brand} · ${v.category} · ${v.seats} seats',
                 style: const TextStyle(color: AppColors.muted)),
             Text('${transmissionLabel(v.transmission)} · ${fuelLabel(v.fuelType)} · ${v.year} · ${v.mileage} km',
                 style: const TextStyle(color: AppColors.muted)),
             const SizedBox(height: 10),
-            Text('${vnd(v.pricePerDay)} / ngày', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700, fontSize: 18)),
-            Text('Tiền cọc: ${vnd(v.securityDeposit)}', style: const TextStyle(color: AppColors.muted)),
+            Text('${vnd(v.pricePerDay)} / day', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700, fontSize: 18)),
+            Text('Deposit: ${vnd(v.securityDeposit)}', style: const TextStyle(color: AppColors.muted)),
             if (v.description != null && v.description!.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(v.description!),
@@ -463,16 +463,16 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
               children: [
                 StatusBadge(status: v.status, label: statusLabel(v.status)),
                 const Spacer(),
-                const Text('Đổi trạng thái: ', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                const Text('Change status: ', style: TextStyle(color: AppColors.muted, fontSize: 12)),
                 DropdownButton<String>(
                   value: v.status,
                   underline: const SizedBox(),
                   items: const [
-                    DropdownMenuItem(value: 'ACTIVE', child: Text('Cho thuê')),
-                    DropdownMenuItem(value: 'INACTIVE', child: Text('Tạm ẩn')),
-                    DropdownMenuItem(value: 'MAINTENANCE', child: Text('Bảo dưỡng')),
+                    DropdownMenuItem(value: 'ACTIVE', child: Text('Available for rent')),
+                    DropdownMenuItem(value: 'INACTIVE', child: Text('Hidden')),
+                    DropdownMenuItem(value: 'MAINTENANCE', child: Text('Maintenance')),
                   ],
-                  onChanged: _busy ? null : (s) => _run(() => VehicleService.setStatus(v.id, s!), 'Đã đổi trạng thái'),
+                  onChanged: _busy ? null : (s) => _run(() => VehicleService.setStatus(v.id, s!), 'Status changed'),
                 ),
               ],
             ),
@@ -484,7 +484,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
 
   Widget _images(VehicleDetail v) {
     if (v.images.isEmpty) {
-      return const Text('Chưa có ảnh. Xe có ảnh đẹp sẽ dễ được thuê hơn.', style: TextStyle(color: AppColors.muted));
+      return const Text('No photos yet. Cars with nice photos get rented more easily.', style: TextStyle(color: AppColors.muted));
     }
     return SizedBox(
       height: 140,
@@ -513,7 +513,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(color: AppColors.brand, borderRadius: BorderRadius.circular(10)),
-                        child: const Text('Ảnh bìa', style: TextStyle(color: Colors.white, fontSize: 11)),
+                        child: const Text('Cover photo', style: TextStyle(color: Colors.white, fontSize: 11)),
                       ),
                     ),
                   Positioned(
@@ -526,14 +526,14 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                         padding: EdgeInsets.zero,
                         onSelected: (s) {
                           if (s == 'primary') {
-                            _run(() => VehicleService.setPrimaryImage(v.id, img.id), 'Đã đặt làm ảnh bìa');
+                            _run(() => VehicleService.setPrimaryImage(v.id, img.id), 'Set as cover photo');
                           } else {
                             _removeImage(img);
                           }
                         },
                         itemBuilder: (_) => [
-                          if (!img.primaryImage) const PopupMenuItem(value: 'primary', child: Text('Đặt làm ảnh bìa')),
-                          const PopupMenuItem(value: 'delete', child: Text('Xoá ảnh')),
+                          if (!img.primaryImage) const PopupMenuItem(value: 'primary', child: Text('Set as cover photo')),
+                          const PopupMenuItem(value: 'delete', child: Text('Delete photo')),
                         ],
                       ),
                     ),
@@ -557,11 +557,11 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
             label: Text(f),
             onDeleted: _busy
                 ? null
-                : () => _run(() => VehicleService.saveFeatures(v.id, v.features.where((x) => x != f).toList()), 'Đã xoá tiện ích'),
+                : () => _run(() => VehicleService.saveFeatures(v.id, v.features.where((x) => x != f).toList()), 'Feature deleted'),
           ),
         ActionChip(
           avatar: const Icon(Icons.add, size: 18),
-          label: const Text('Thêm'),
+          label: const Text('Add'),
           onPressed: _busy ? null : () => _addFeature(v),
         ),
       ],

@@ -11,7 +11,7 @@ class ProfileService {
   // ---- kho dữ liệu giả ----
   static final Map<String, Profile> _mockProfiles = {}; // khoá theo email
   static final List<Address> _mockAddresses = [
-    const Address(id: 1, label: 'Nhà', addressLine: '12 Lê Lợi', ward: 'Bến Nghé', district: 'Quận 1', city: 'TP. Hồ Chí Minh', defaultAddress: true),
+    const Address(id: 1, label: 'Home', addressLine: '12 Lê Lợi', ward: 'Bến Nghé', district: 'District 1', city: 'Ho Chi Minh City', defaultAddress: true),
   ];
   static int _nextAddressId = 2;
 

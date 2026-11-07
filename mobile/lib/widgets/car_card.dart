@@ -59,7 +59,7 @@ class CarCard extends StatelessWidget {
                     spacing: 16,
                     runSpacing: 4,
                     children: [
-                      _meta(Icons.airline_seat_recline_normal, '${v.seats} chỗ'),
+                      _meta(Icons.airline_seat_recline_normal, '${v.seats} seats'),
                       _meta(Icons.settings_outlined, transmissionNames[v.transmission] ?? v.transmission),
                       _meta(Icons.local_gas_station_outlined, fuelNames[v.fuelType] ?? v.fuelType),
                     ],
@@ -69,10 +69,10 @@ class CarCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      const Text('Giá thuê', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                      const Text('Rental price', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       Text.rich(TextSpan(children: [
                         TextSpan(text: vnd(v.pricePerDay), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: AppColors.brand)),
-                        const TextSpan(text: ' / ngày', style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                        const TextSpan(text: ' / day', style: TextStyle(fontSize: 12, color: AppColors.muted)),
                       ])),
                     ],
                   ),
@@ -109,7 +109,7 @@ class CarCard extends StatelessWidget {
             const Icon(Icons.star, size: 14, color: AppColors.star),
             const SizedBox(width: 3),
             if (v.reviewCount == 0)
-              const Text('Mới', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink))
+              const Text('New', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink))
             else ...[
               Text(v.rating.toStringAsFixed(1), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.ink)),
               Text(' (${v.reviewCount})', style: const TextStyle(fontSize: 11, color: AppColors.muted)),

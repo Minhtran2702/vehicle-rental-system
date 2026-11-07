@@ -41,11 +41,11 @@ public class NotificationController {
 
     @PostMapping("/read-all")
     public ApiResponse<Map<String, Integer>> readAll() {
-        return ApiResponse.ok("Đã đánh dấu tất cả đã đọc", Map.of("updated", service.markAllRead()));
+        return ApiResponse.ok("All marked as read", Map.of("updated", service.markAllRead()));
     }
 
     @DeleteMapping("/read")
     public ApiResponse<Map<String, Integer>> deleteRead() {
-        return ApiResponse.ok("Đã xoá thông báo đã đọc", Map.of("deleted", service.deleteRead()));
+        return ApiResponse.ok("Read notifications deleted", Map.of("deleted", service.deleteRead()));
     }
 }

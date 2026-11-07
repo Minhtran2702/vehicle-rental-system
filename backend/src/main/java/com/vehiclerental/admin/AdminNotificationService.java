@@ -34,8 +34,8 @@ public class AdminNotificationService {
     public Broadcast send(String title, String message) {
         String t = title == null ? "" : title.trim();
         String m = message == null ? "" : message.trim();
-        if (t.isEmpty() || m.isEmpty()) throw AppException.badRequest("Vui lòng nhập tiêu đề và nội dung");
-        if (t.length() > 150 || m.length() > 1000) throw AppException.badRequest("Tiêu đề tối đa 150 ký tự, nội dung tối đa 1000 ký tự");
+        if (t.isEmpty() || m.isEmpty()) throw AppException.badRequest("Please enter a title and a message");
+        if (t.length() > 150 || m.length() > 1000) throw AppException.badRequest("Title is limited to 150 characters and message to 1000 characters");
         List<Notification> list = new ArrayList<>();
         LocalDateTime now = LocalDateTime.now();
         for (User u : users.findAll()) {

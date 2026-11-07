@@ -14,8 +14,8 @@ export default function MainLayout() {
   const location = useLocation()
 
   const menu = [
-    { to: '/about', label: 'Về Vehicle Rental', show: true },
-    { to: user ? '/my-vehicles/new' : '/register', label: 'Trở thành chủ xe', show: true },
+    { to: '/about', label: 'About Vehicle Rental', show: true },
+    { to: user ? '/my-vehicles/new' : '/register', label: 'Become an owner', show: true },
   ].filter((m) => m.show)
 
   return (
@@ -34,8 +34,8 @@ export default function MainLayout() {
               </>
             ) : (
               <>
-                <Button variant="ghost" onClick={() => navigate('/login')}>Đăng nhập</Button>
-                <Button onClick={() => navigate('/register')}>Đăng ký</Button>
+                <Button variant="ghost" onClick={() => navigate('/login')}>Sign in</Button>
+                <Button onClick={() => navigate('/register')}>Sign up</Button>
               </>
             )}
           </div>
@@ -50,48 +50,48 @@ export default function MainLayout() {
           <div>
             <img src="/logo.png" alt="Car Rental" className="h-14 w-auto" />
             <p className="mt-6 font-semibold text-slate-900">vehicle-rental@gmail.com</p>
-            <p className="text-sm">Gửi mail cho Vehicle Rental</p>
-            <p className="mt-4 text-sm">Hỗ trợ trực tuyến 7AM – 10PM</p>
+            <p className="text-sm">Email Vehicle Rental</p>
+            <p className="mt-4 text-sm">Online support 7AM – 10PM</p>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold text-slate-900">Chính sách</h3>
+            <h3 className="mb-4 text-lg font-bold text-slate-900">Policies</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link to="/about" className="hover:text-brand-600">Chính sách &amp; quy định</Link></li>
-              <li><Link to="/about" className="hover:text-brand-600">Quy chế hoạt động</Link></li>
-              <li><Link to="/about" className="hover:text-brand-600">Chính sách bảo mật</Link></li>
-              <li><Link to="/about" className="hover:text-brand-600">Giải quyết khiếu nại</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">Policies &amp; terms</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">Operating regulations</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">Privacy policy</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">Complaint resolution</Link></li>
             </ul>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold text-slate-900">Tìm hiểu thêm</h3>
+            <h3 className="mb-4 text-lg font-bold text-slate-900">Learn more</h3>
             <ul className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-              <li><Link to="/vehicles" className="hover:text-brand-600">Tìm xe</Link></li>
-              <li><Link to="/about" className="hover:text-brand-600">Về Vehicle Rental</Link></li>
-              <li><Link to="/about" className="hover:text-brand-600">Hướng dẫn đặt xe</Link></li>
-              <li><Link to="/about" className="hover:text-brand-600">Hỏi và trả lời</Link></li>
-              <li><Link to="/about" className="hover:text-brand-600">Hướng dẫn thanh toán</Link></li>
-              <li><Link to={user ? '/bookings' : '/login'} className="hover:text-brand-600">Chuyến của tôi</Link></li>
+              <li><Link to="/vehicles" className="hover:text-brand-600">Find a car</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">About Vehicle Rental</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">How to book</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">FAQ</Link></li>
+              <li><Link to="/about" className="hover:text-brand-600">Payment guide</Link></li>
+              <li><Link to={user ? '/bookings' : '/login'} className="hover:text-brand-600">My trips</Link></li>
             </ul>
           </div>
           <div>
-            <h3 className="mb-4 text-lg font-bold text-slate-900">Đối tác</h3>
+            <h3 className="mb-4 text-lg font-bold text-slate-900">Partners</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link to={user ? '/my-vehicles/new' : '/register'} className="hover:text-brand-600">Đăng ký chủ xe</Link></li>
-              <li><Link to={user ? '/my-vehicles' : '/login'} className="hover:text-brand-600">Quản lý xe của tôi</Link></li>
-              <li><Link to={user ? '/profile' : '/login'} className="hover:text-brand-600">Hồ sơ cá nhân</Link></li>
+              <li><Link to={user ? '/my-vehicles/new' : '/register'} className="hover:text-brand-600">Become an owner</Link></li>
+              <li><Link to={user ? '/my-vehicles' : '/login'} className="hover:text-brand-600">Manage my vehicles</Link></li>
+              <li><Link to={user ? '/profile' : '/login'} className="hover:text-brand-600">Personal profile</Link></li>
             </ul>
           </div>
         </div>
         <div className="border-t">
           <div className="mx-auto grid max-w-7xl gap-4 px-4 py-6 text-sm sm:grid-cols-2">
-            <p>© 2026 Car Rental · Đồ án cuối kỳ – Vehicle Rental System</p>
-            <p>Địa chỉ: 84A Nguyên Hồng, TP. Hồ Chí Minh, Việt Nam</p>
+            <p>© 2026 Car Rental · Final project – Vehicle Rental System</p>
+            <p>Address: 84A Nguyên Hồng, Ho Chi Minh City, Vietnam</p>
           </div>
         </div>
         <div className="border-t">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-6">
-            <span className="mr-2 text-sm">Phương thức thanh toán</span>
-            {[['MoMo', 'bg-pink-700 text-white'], ['VNPay', 'bg-blue-700 text-white'], ['Visa', 'bg-white text-blue-800 border'], ['Chuyển khoản', 'bg-slate-100 text-slate-700'], ['Tiền mặt', 'bg-slate-100 text-slate-700']].map(([t, c]) => (
+            <span className="mr-2 text-sm">Payment method</span>
+            {[['MoMo', 'bg-pink-700 text-white'], ['VNPay', 'bg-blue-700 text-white'], ['Visa', 'bg-white text-blue-800 border'], ['Bank transfer', 'bg-slate-100 text-slate-700'], ['Cash', 'bg-slate-100 text-slate-700']].map(([t, c]) => (
               <span key={t} className={`rounded-lg px-3 py-1.5 text-sm font-bold ${c}`}>{t}</span>
             ))}
           </div>

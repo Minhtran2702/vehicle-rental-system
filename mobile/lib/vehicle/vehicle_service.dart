@@ -32,23 +32,23 @@ class VehicleService {
   static final List<VehicleDetail> _store = [
     VehicleDetail(
       id: 'mock-1', brandId: 1, brand: 'Toyota', categoryId: 1, category: 'Sedan', model: 'Vios', name: 'Toyota Vios 2022',
-      licensePlate: '51K-123.45', color: 'Trắng', transmission: 'AUTO', fuelType: 'GASOLINE', seats: 5, year: 2022, mileage: 24000,
-      pricePerDay: 700000, securityDeposit: 3000000, description: 'Xe gia đình, sạch sẽ, tiết kiệm xăng.', status: 'ACTIVE',
+      licensePlate: '51K-123.45', color: 'White', transmission: 'AUTO', fuelType: 'GASOLINE', seats: 5, year: 2022, mileage: 24000,
+      pricePerDay: 700000, securityDeposit: 3000000, description: 'Family car, clean and fuel-efficient.', status: 'ACTIVE',
       images: [VehicleImage(id: 1, imageUrl: 'https://picsum.photos/seed/vrs1/640/400', primaryImage: true)],
-      features: ['Bluetooth', 'Camera lùi'],
+      features: ['Bluetooth', 'Rear camera'],
       location: const VehicleLocation(10.7769, 106.7009),
     ),
     VehicleDetail(
       id: 'mock-2', brandId: 3, brand: 'Mazda', categoryId: 2, category: 'SUV', model: 'CX-5', name: 'Mazda CX-5 2021',
-      licensePlate: '30G-678.90', color: 'Đỏ', transmission: 'AUTO', fuelType: 'GASOLINE', seats: 5, year: 2021, mileage: 41000,
-      pricePerDay: 1100000, securityDeposit: 5000000, description: 'SUV rộng rãi, đi xa thoải mái.', status: 'INACTIVE',
+      licensePlate: '30G-678.90', color: 'Red', transmission: 'AUTO', fuelType: 'GASOLINE', seats: 5, year: 2021, mileage: 41000,
+      pricePerDay: 1100000, securityDeposit: 5000000, description: 'Spacious SUV, comfortable for long trips.', status: 'INACTIVE',
       images: [VehicleImage(id: 2, imageUrl: 'https://picsum.photos/seed/vrs2/640/400', primaryImage: true)],
-      features: ['Cửa sổ trời'],
+      features: ['Sunroof'],
     ),
   ];
 
   static VehicleDetail _find(String id) =>
-      _store.firstWhere((v) => v.id == id, orElse: () => throw Exception('Không tìm thấy xe'));
+      _store.firstWhere((v) => v.id == id, orElse: () => throw Exception('Vehicle not found'));
 
   /// Tạo một VehicleDetail từ dữ liệu form (dùng cho cả thêm mới và sửa).
   static VehicleDetail _build(String id, VehicleInput i, {VehicleDetail? old}) {
@@ -89,7 +89,7 @@ class VehicleService {
     if (AppConfig.useMocks) {
       await delay();
       if (_store.any((v) => v.licensePlate.toUpperCase() == input.licensePlate.toUpperCase())) {
-        throw Exception('Biển số này đã được đăng ký');
+        throw Exception('This license plate is already registered');
       }
       final v = _build('mock-${_seq++}', input);
       for (var n = 0; n < imageUrls.length; n++) {
@@ -113,7 +113,7 @@ class VehicleService {
       await delay();
       final old = _find(id);
       final dup = _store.any((v) => v.id != id && v.licensePlate.toUpperCase() == input.licensePlate.toUpperCase());
-      if (dup) throw Exception('Biển số này đã được đăng ký');
+      if (dup) throw Exception('This license plate is already registered');
       final v = _build(id, input, old: old);
       _store[_store.indexOf(old)] = v;
       return v;

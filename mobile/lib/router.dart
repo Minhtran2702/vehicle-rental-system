@@ -144,14 +144,14 @@ class _MainShellState extends State<_MainShell> {
             _refresh();
           },
           destinations: [
-            const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Trang chủ'),
-            const NavigationDestination(icon: Icon(Icons.search), label: 'Tìm xe'),
+            const NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+            const NavigationDestination(icon: Icon(Icons.search), label: 'Find a car'),
             NavigationDestination(
               icon: Badge(isLabelVisible: unread.isNotEmpty, label: Text('${unread.length}'), child: const Icon(Icons.receipt_long_outlined)),
               selectedIcon: Badge(isLabelVisible: unread.isNotEmpty, label: Text('${unread.length}'), child: const Icon(Icons.receipt_long)),
-              label: 'Đơn của tôi',
+              label: 'My bookings',
             ),
-            const NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Tài khoản'),
+            const NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Account'),
           ],
         ),
       ),

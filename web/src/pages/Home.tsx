@@ -18,21 +18,21 @@ const HEROES = [
 const today = () => new Date().toISOString().slice(0, 10)
 
 const PLACES = [
-  { key: 'Hồ Chí Minh', name: 'TP. Hồ Chí Minh', img: hero('7/7a/Saigon_at_Blue_Hour.jpg') },
+  { key: 'Hồ Chí Minh', name: 'Ho Chi Minh City', img: hero('7/7a/Saigon_at_Blue_Hour.jpg') },
   { key: 'Hà Nội', name: 'Hà Nội', img: hero('1/19/Hoan_kiem_lake_turtle_tower_hanoi_2007_01.jpg') },
   { key: 'Đà Nẵng', name: 'Đà Nẵng', img: hero('d/d1/Da_nang_dragon_bridge.jpg') },
 ]
 const STEPS = [
-  { n: '1', title: 'Chọn xe', text: 'Tìm theo loại xe, giá, ngày thuê và xem đánh giá thật từ khách trước.' },
-  { n: '2', title: 'Đặt xe', text: 'Chọn ngày giờ nhận – trả, áp mã giảm giá và gửi yêu cầu cho chủ xe.' },
-  { n: '3', title: 'Nhận xe', text: 'Chủ xe xác nhận, bạn thanh toán và nhận xe đúng giờ đã hẹn.' },
-  { n: '4', title: 'Trả xe & đánh giá', text: 'Kết thúc chuyến đi, để lại đánh giá giúp cộng đồng chọn xe tốt hơn.' },
+  { n: '1', title: 'Choose a car', text: 'Search by category, price and rental dates, and read real reviews from customers first.' },
+  { n: '2', title: 'Book now', text: 'Choose pickup and return times, apply a coupon and send a request to the owner.' },
+  { n: '3', title: 'Pickup', text: 'The owner confirms, you pay and pick up the car on time as agreed.' },
+  { n: '4', title: 'Return & review', text: 'Finish the trip and leave a review to help the community choose better cars.' },
 ]
 const REASONS = [
-  { title: 'Giá và tiền cọc rõ ràng', text: 'Giá thuê theo ngày và tiền đặt cọc hiện ngay trên từng xe, không phí ẩn.' },
-  { title: 'Xe đa dạng', text: 'Từ xe nhỏ đô thị, SUV, MPV 7 chỗ đến xe điện và xe sang.' },
-  { title: 'Chủ xe xác thực', text: 'Tài khoản xác minh qua email, xe được kiểm duyệt và có thể báo cáo khi sai thông tin.' },
-  { title: 'Một tài khoản, hai vai trò', text: 'Hôm nay thuê xe đi chơi, mai đăng xe của mình lên cho thuê.' },
+  { title: 'Clear price and deposit', text: 'Daily price and deposit are shown right on each car, no hidden fees.' },
+  { title: 'Wide variety of cars', text: 'From small city cars, SUVs and 7-seat MPVs to electric and luxury cars.' },
+  { title: 'Verified owners', text: 'Accounts are verified by email, listings are moderated and can be reported when the information is wrong.' },
+  { title: 'One account, two roles', text: 'Rent a car for a trip today, list your own car for rent tomorrow.' },
 ]
 
 /** Trang chủ kiểu Mioto: banner lớn có ô tìm xe, loại xe, xe nổi bật, hướng dẫn thuê xe, ưu điểm, mời làm chủ xe. */
@@ -64,19 +64,19 @@ export default function Home() {
         {bg && <img src={bg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/50 to-brand-900/20" aria-hidden="true" />
         <div className="relative px-5 pb-12 pt-16 text-center text-white sm:px-12 sm:pb-20 sm:pt-28">
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Vehicle Rental – Cùng bạn trên mọi hành trình</h1>
-          <p className="mx-auto mt-3 max-w-xl text-brand-100 sm:text-xl">Thuê xe tự lái từ chủ xe trong thành phố, giá rõ ràng, nhận xe đúng hẹn.</p>
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Vehicle Rental – With you on every journey</h1>
+          <p className="mx-auto mt-3 max-w-xl text-brand-100 sm:text-xl">Rent self-drive cars from owners in your city, with clear prices and on-time pickup.</p>
 
           <form onSubmit={search} className="mx-auto mt-10 max-w-5xl rounded-3xl bg-white p-5 text-left text-slate-800 shadow-2xl sm:p-7">
-            <div className="mb-3 inline-block border-b-2 border-brand-600 pb-1 text-sm font-bold text-brand-600">Xe tự lái</div>
+            <div className="mb-3 inline-block border-b-2 border-brand-600 pb-1 text-sm font-bold text-brand-600">Self-drive</div>
             <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr_1fr_auto] sm:items-end">
-              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Địa điểm thuê xe</span>
+              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Pickup location</span>
                 <LocationSelect value={loc} onChange={setLoc} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" /></label>
-              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Ngày nhận</span>
+              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Pickup date</span>
                 <input type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" /></label>
-              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Ngày trả</span>
+              <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Return date</span>
                 <input type="date" min={from || today()} value={to} onChange={(e) => setTo(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" /></label>
-              <button type="submit" className="rounded-lg bg-brand-600 px-8 py-3 font-bold text-white shadow-md transition hover:bg-brand-700">Tìm xe</button>
+              <button type="submit" className="rounded-lg bg-brand-600 px-8 py-3 font-bold text-white shadow-md transition hover:bg-brand-700">Find a car</button>
             </div>
           </form>
         </div>
@@ -84,7 +84,7 @@ export default function Home() {
 
       <div className="px-4 sm:px-0">
         <section className="mt-12">
-          <h2 className="mb-6 text-center text-3xl font-extrabold text-brand-900">Địa điểm nổi bật</h2>
+          <h2 className="mb-6 text-center text-3xl font-extrabold text-brand-900">Popular locations</h2>
           <div className="grid gap-5 sm:grid-cols-3">
             {PLACES.map((pl) => (
               <Link key={pl.key} to={`/vehicles?location=${encodeURIComponent(pl.key)}`}
@@ -101,7 +101,7 @@ export default function Home() {
         </section>
 
         <section className="mt-14">
-          <h2 className="mb-6 text-center text-2xl font-extrabold text-brand-900">Hướng dẫn thuê xe</h2>
+          <h2 className="mb-6 text-center text-2xl font-extrabold text-brand-900">How to rent a car</h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s) => (
               <div key={s.n} className="rounded-2xl border bg-white p-5 text-center">
@@ -114,7 +114,7 @@ export default function Home() {
         </section>
 
         <section className="mt-14">
-          <h2 className="mb-6 text-center text-2xl font-extrabold text-brand-900">Ưu điểm của Vehicle Rental</h2>
+          <h2 className="mb-6 text-center text-2xl font-extrabold text-brand-900">Why Vehicle Rental</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {REASONS.map((r) => (
               <div key={r.title} className="rounded-2xl bg-brand-50 p-5">
@@ -127,10 +127,10 @@ export default function Home() {
 
         <section className="mt-14 overflow-hidden rounded-3xl bg-brand-900 p-8 text-white sm:p-12">
           <div className="max-w-xl">
-            <h2 className="text-3xl font-extrabold leading-tight">Bạn có xe nhàn rỗi?<br />Cho thuê để có thêm thu nhập.</h2>
-            <p className="mt-3 text-brand-100">Tự đặt giá thuê, tiền cọc và chọn lúc nào xe nhận khách.</p>
+            <h2 className="text-3xl font-extrabold leading-tight">Have an idle car?<br />Rent it out to earn extra income.</h2>
+            <p className="mt-3 text-brand-100">Set your own rental price and deposit, and choose when your car accepts guests.</p>
             <Link to={user ? '/my-vehicles/new' : '/register'} className="mt-6 inline-block rounded-lg bg-road-500 px-7 py-3 font-bold text-brand-900 shadow-md transition hover:bg-road-400">
-              {user ? 'Đăng xe của bạn' : 'Đăng ký làm chủ xe'}
+              {user ? 'List your car' : 'Register as an owner'}
             </Link>
           </div>
         </section>

@@ -23,8 +23,8 @@ export interface BookingInput {
 }
 
 export const statusLabel: Record<string, string> = {
-  PENDING: 'Chờ chủ xe duyệt', CONFIRMED: 'Đã xác nhận', REJECTED: 'Bị từ chối',
-  IN_PROGRESS: 'Đang thuê', COMPLETED: 'Hoàn thành', CANCELLED: 'Đã huỷ',
+  PENDING: 'Awaiting owner approval', CONFIRMED: 'Confirmed', REJECTED: 'Rejected',
+  IN_PROGRESS: 'In progress', COMPLETED: 'Completed', CANCELLED: 'Cancelled',
 }
 
 /** Ô chọn giờ của trình duyệt trả "2026-12-01T09:00", backend cần thêm giây. */
@@ -60,8 +60,8 @@ export async function bookingAction(id: string, action: BookingAction, note?: st
 }
 /** Nút hiện cho chủ xe theo trạng thái đơn. */
 export const ownerActions: Record<string, { action: BookingAction; label: string; danger?: boolean }[]> = {
-  PENDING: [{ action: 'confirm', label: 'Chấp nhận' }, { action: 'reject', label: 'Từ chối', danger: true }],
-  CONFIRMED: [{ action: 'start', label: 'Giao xe, bắt đầu chuyến' }, { action: 'cancel', label: 'Huỷ đơn', danger: true }],
+  PENDING: [{ action: 'confirm', label: 'Accept' }, { action: 'reject', label: 'Reject', danger: true }],
+  CONFIRMED: [{ action: 'start', label: 'Hand over the car, start the trip' }, { action: 'cancel', label: 'Cancel booking', danger: true }],
 }
 
 // ---- CV63: thanh toán ----

@@ -52,7 +52,7 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
     try {
       await VehicleService.setStatus(v.id, status);
       if (!mounted) return;
-      _toast('Đã chuyển "${v.name}" sang: ${statusLabel(status)}');
+      _toast('Changed "${v.name}" to: ${statusLabel(status)}');
       _load();
     } catch (e) {
       if (mounted) _toast(errorMessage(e));
@@ -62,11 +62,11 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Xe của tôi')),
+      appBar: AppBar(title: const Text('My vehicles')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _open('/me/vehicles/new'),
         icon: const Icon(Icons.add),
-        label: const Text('Đăng xe'),
+        label: const Text('List a car'),
       ),
       body: _body(),
     );
@@ -77,16 +77,16 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
     if (_items == null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_error ?? 'Không tải được danh sách xe', style: const TextStyle(color: AppColors.danger)),
+          Text(_error ?? 'Could not load the vehicle list', style: const TextStyle(color: AppColors.danger)),
           TextButton(
             onPressed: () { setState(() { _loading = true; _error = null; }); _load(); },
-            child: const Text('Thử lại'),
+            child: const Text('Try again'),
           ),
         ]),
       );
     }
     if (_items!.isEmpty) {
-      return const Center(child: Text('Bạn chưa đăng xe nào. Bấm "Đăng xe" để bắt đầu.', style: TextStyle(color: AppColors.muted)));
+      return const Center(child: Text('You have not listed any vehicles. Tap "List a car" to get started.', style: TextStyle(color: AppColors.muted)));
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -128,31 +128,31 @@ class _MyVehiclesScreenState extends State<MyVehiclesScreen> {
                   children: [
                     Text(v.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                     const SizedBox(height: 2),
-                    Text('${v.licensePlate} · ${v.seats} chỗ · ${transmissionLabel(v.transmission)}',
+                    Text('${v.licensePlate} · ${v.seats} seats · ${transmissionLabel(v.transmission)}',
                         style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                     const SizedBox(height: 6),
-                    Text('${vnd(v.pricePerDay)} / ngày', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w600)),
+                    Text('${vnd(v.pricePerDay)} / day', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
                     if (v.status == 'ACTIVE' && v.busyUntil != null)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(color: const Color(0xFFFFEDD5), borderRadius: BorderRadius.circular(999)),
-                        child: Text('Có khách thuê · đến ${_short(v.busyUntil!)}',
+                        child: Text('Rented · until ${_short(v.busyUntil!)}',
                             style: const TextStyle(color: Color(0xFFC2410C), fontWeight: FontWeight.w700, fontSize: 12)),
                       )
                     else
-                      StatusBadge(status: v.status, label: v.status == 'ACTIVE' ? 'Sẵn sàng cho thuê' : statusLabel(v.status)),
+                      StatusBadge(status: v.status, label: v.status == 'ACTIVE' ? 'Ready to rent' : statusLabel(v.status)),
                   ],
                 ),
               ),
             ),
             PopupMenuButton<String>(
-              tooltip: 'Đổi trạng thái',
+              tooltip: 'Change status',
               onSelected: (s) => _setStatus(v, s),
               itemBuilder: (_) => const [
-                PopupMenuItem(value: 'ACTIVE', child: Text('Cho thuê')),
-                PopupMenuItem(value: 'INACTIVE', child: Text('Tạm ẩn')),
-                PopupMenuItem(value: 'MAINTENANCE', child: Text('Đang bảo dưỡng')),
+                PopupMenuItem(value: 'ACTIVE', child: Text('Available for rent')),
+                PopupMenuItem(value: 'INACTIVE', child: Text('Hidden')),
+                PopupMenuItem(value: 'MAINTENANCE', child: Text('Under maintenance')),
               ],
             ),
           ],

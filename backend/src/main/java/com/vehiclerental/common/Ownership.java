@@ -26,12 +26,12 @@ public final class Ownership {
     /** Chỉ chính chủ (admin cũng không qua). */
     public static void requireOwner(UUID ownerId, String what) {
         if (ownerId == null || !ownerId.equals(SecurityUtils.current().id())) {
-            throw AppException.forbidden("Bạn không có quyền với " + what);
+            throw AppException.forbidden("You are not allowed to access " + what);
         }
     }
 
     /** Chính chủ hoặc admin. */
     public static void requireOwnerOrAdmin(UUID ownerId, String what) {
-        if (!canAccess(ownerId)) throw AppException.forbidden("Bạn không có quyền với " + what);
+        if (!canAccess(ownerId)) throw AppException.forbidden("You are not allowed to access " + what);
     }
 }

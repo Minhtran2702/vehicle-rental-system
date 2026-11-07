@@ -88,12 +88,12 @@ class CancelPreview {
 }
 
 const bookingStatusLabel = <String, String>{
-  'PENDING': 'Chờ chủ xe duyệt',
-  'CONFIRMED': 'Đã xác nhận',
-  'REJECTED': 'Bị từ chối',
-  'IN_PROGRESS': 'Đang thuê',
-  'COMPLETED': 'Hoàn thành',
-  'CANCELLED': 'Đã huỷ',
+  'PENDING': 'Awaiting owner approval',
+  'CONFIRMED': 'Confirmed',
+  'REJECTED': 'Rejected',
+  'IN_PROGRESS': 'In progress',
+  'COMPLETED': 'Completed',
+  'CANCELLED': 'Cancelled',
 };
 
 /// "2026-12-01T09:00:00" -> "01/12/2026 09:00"

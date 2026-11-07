@@ -81,7 +81,7 @@ public class BookingService {
 
     @Transactional(readOnly = true)
     public Availability availability(UUID vehicleId, LocalDateTime from, LocalDateTime to) {
-        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Vehicle not found"));
         List<BusyPeriod> busy = bookings.findBusy(vehicleId, HOLDING, LocalDateTime.now()).stream()
                 .map(b -> new BusyPeriod(b.getPickupDatetime(), b.getReturnDatetime())).toList();
         String reason = unavailableReason(v, from, to, null);
@@ -90,13 +90,13 @@ public class BookingService {
 
     /** null nếu đặt được, ngược lại là lý do. `me` != null thì kiểm tra thêm "xe của chính mình". */
     private String unavailableReason(Vehicle v, LocalDateTime from, LocalDateTime to, UUID me) {
-        if ("MAINTENANCE".equals(v.getStatus())) return "Xe đang bảo dưỡng";
-        if (!"ACTIVE".equals(v.getStatus())) return "Xe hiện không cho thuê";
-        if (me != null && me.equals(v.getOwnerId())) return "Bạn không thể thuê xe của chính mình";
+        if ("MAINTENANCE".equals(v.getStatus())) return "Vehicle is under maintenance";
+        if (!"ACTIVE".equals(v.getStatus())) return "Vehicle is not available for rent";
+        if (me != null && me.equals(v.getOwnerId())) return "You cannot rent your own vehicle";
         if (from != null && to != null) {
-            if (!to.isAfter(from)) return "Giờ trả xe phải sau giờ nhận xe";
-            if (from.isBefore(LocalDateTime.now())) return "Giờ nhận xe phải ở tương lai";
-            if (bookings.existsOverlap(v.getId(), HOLDING, from, to)) return "Xe đã có người đặt trong khoảng thời gian này";
+            if (!to.isAfter(from)) return "Return time must be after pickup time";
+            if (from.isBefore(LocalDateTime.now())) return "Pickup time must be in the future";
+            if (bookings.existsOverlap(v.getId(), HOLDING, from, to)) return "This vehicle is already booked for this period";
         }
         return null;
     }
@@ -105,14 +105,14 @@ public class BookingService {
 
     @Transactional(readOnly = true)
     public Quote quote(QuoteRequest req) {
-        Vehicle v = vehicles.findById(req.vehicleId()).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        Vehicle v = vehicles.findById(req.vehicleId()).orElseThrow(() -> AppException.notFound("Vehicle not found"));
         return price(v, req.pickupDatetime(), req.returnDatetime(), req.couponCode()).quote;
     }
 
     private record Priced(Quote quote, Coupon coupon) {}
 
     private Priced price(Vehicle v, LocalDateTime from, LocalDateTime to, String couponCode) {
-        if (!to.isAfter(from)) throw AppException.badRequest("Giờ trả xe phải sau giờ nhận xe");
+        if (!to.isAfter(from)) throw AppException.badRequest("Return time must be after pickup time");
         long minutes = Duration.between(from, to).toMinutes();
         // tinh theo nua ngay: toi 12 tieng = 0.5 ngay, 24 tieng = 1 ngay, 36 tieng = 1.5 ngay (lam tron len theo moi 12 tieng)
         long halfDays = Math.max(1, (minutes + 719) / 720);
@@ -122,7 +122,7 @@ public class BookingService {
         Coupon coupon = null;
         BigDecimal discount = BigDecimal.ZERO;
         if (couponCode != null && !couponCode.isBlank()) {
-            coupon = coupons.findByCodeIgnoreCase(couponCode.trim()).orElseThrow(() -> AppException.badRequest("Mã giảm giá không tồn tại"));
+            coupon = coupons.findByCodeIgnoreCase(couponCode.trim()).orElseThrow(() -> AppException.badRequest("Coupon does not exist"));
             discount = discountOf(coupon, subtotal);
         }
         BigDecimal tax = subtotal.subtract(discount).multiply(VAT).setScale(0, RoundingMode.HALF_UP);
@@ -134,11 +134,11 @@ public class BookingService {
 
     private BigDecimal discountOf(Coupon c, BigDecimal subtotal) {
         LocalDateTime now = LocalDateTime.now();
-        if (!c.isActive()) throw AppException.badRequest("Mã giảm giá đã ngừng áp dụng");
-        if (now.isBefore(c.getValidFrom()) || now.isAfter(c.getValidTo())) throw AppException.badRequest("Mã giảm giá đã hết hạn hoặc chưa đến ngày áp dụng");
-        if (c.getUsedCount() >= c.getUsageLimit()) throw AppException.badRequest("Mã giảm giá đã hết lượt dùng");
+        if (!c.isActive()) throw AppException.badRequest("Coupon is no longer valid");
+        if (now.isBefore(c.getValidFrom()) || now.isAfter(c.getValidTo())) throw AppException.badRequest("Coupon has expired or is not yet valid");
+        if (c.getUsedCount() >= c.getUsageLimit()) throw AppException.badRequest("Coupon has no uses left");
         if (subtotal.compareTo(c.getMinOrderAmount()) < 0) {
-            throw AppException.badRequest("Đơn tối thiểu " + c.getMinOrderAmount().setScale(0, RoundingMode.HALF_UP).toPlainString() + " đ để dùng mã này");
+            throw AppException.badRequest("Minimum order " + c.getMinOrderAmount().setScale(0, RoundingMode.HALF_UP).toPlainString() + " VND to use this code");
         }
         BigDecimal d;
         if ("PERCENT".equals(c.getDiscountType())) {
@@ -156,7 +156,7 @@ public class BookingService {
     public BookingDto create(CreateBookingRequest req) {
         UUID me = SecurityUtils.current().id();
         // khoá dòng xe để hai người không đặt trùng cùng lúc
-        Vehicle v = vehicles.lockById(req.vehicleId()).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        Vehicle v = vehicles.lockById(req.vehicleId()).orElseThrow(() -> AppException.notFound("Vehicle not found"));
         String reason = unavailableReason(v, req.pickupDatetime(), req.returnDatetime(), me);
         if (reason != null) throw AppException.conflict(reason);
 
@@ -166,8 +166,8 @@ public class BookingService {
         b.setVehicleId(v.getId());
         b.setPickupDatetime(req.pickupDatetime());
         b.setReturnDatetime(req.returnDatetime());
-        b.setPickupLocation(orDefault(req.pickupLocation(), "Nhận xe tại chủ xe"));
-        b.setReturnLocation(orDefault(req.returnLocation(), "Trả xe tại chủ xe"));
+        b.setPickupLocation(orDefault(req.pickupLocation(), "Pickup at the owner's location"));
+        b.setReturnLocation(orDefault(req.returnLocation(), "Return at the owner's location"));
         b.setTotalDays(p.quote.totalDays());
         b.setSubtotal(p.quote.subtotal());
         b.setDiscount(p.quote.discount());
@@ -180,7 +180,7 @@ public class BookingService {
             coupons.save(p.coupon);
         }
         b = bookings.save(b);
-        history.save(new BookingStatusHistory(b.getId(), "PENDING", me, "Khách tạo yêu cầu đặt xe"));
+        history.save(new BookingStatusHistory(b.getId(), "PENDING", me, "Customer created a booking request"));
 
         Map<String, Object> snap = new LinkedHashMap<>();
         snap.put("vehicleId", v.getId().toString());
@@ -190,8 +190,8 @@ public class BookingService {
 
         Notification n = new Notification();
         n.setUserId(v.getOwnerId());
-        n.setTitle("Có yêu cầu đặt xe mới");
-        n.setMessage("Xe " + vehicleName(v) + " vừa có yêu cầu đặt từ " + b.getPickupDatetime().toLocalDate() + " đến " + b.getReturnDatetime().toLocalDate() + ".");
+        n.setTitle("New booking request");
+        n.setMessage("Xe " + vehicleName(v) + " has a new booking request from " + b.getPickupDatetime().toLocalDate() + " to " + b.getReturnDatetime().toLocalDate() + ".");
         n.setType("BOOKING");
         n.setRefId(b.getId().toString());
         notifications.save(n);
@@ -208,9 +208,9 @@ public class BookingService {
     /** Khách xem đơn của mình; chủ xe xem đơn của xe mình; admin xem tất cả. */
     @Transactional(readOnly = true)
     public BookingDto get(UUID id) {
-        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Booking not found"));
         Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
-        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền xem đơn này");
+        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("You are not allowed to view this booking");
         String code = b.getCouponId() == null ? null : coupons.findById(b.getCouponId()).map(Coupon::getCode).orElse(null);
         return toDto(b, v, code, true);
     }
@@ -230,10 +230,10 @@ public class BookingService {
     private record Step(String from, String to, String title, String message) {}
 
     private static final Map<String, Step> STEPS = Map.of(
-            "confirm", new Step("PENDING", "CONFIRMED", "Chủ xe đã chấp nhận đơn", "Chủ xe đã chấp nhận yêu cầu thuê"),
-            "reject", new Step("PENDING", "REJECTED", "Chủ xe đã từ chối đơn", "Chủ xe đã từ chối yêu cầu thuê"),
-            "start", new Step("CONFIRMED", "IN_PROGRESS", "Bắt đầu chuyến thuê", "Chuyến thuê đã bắt đầu, bạn đã nhận xe"),
-            "complete", new Step("IN_PROGRESS", "COMPLETED", "Chuyến thuê hoàn thành", "Chuyến thuê đã hoàn thành, cảm ơn bạn"));
+            "confirm", new Step("PENDING", "CONFIRMED", "Owner accepted the booking", "The owner has accepted your rental request"),
+            "reject", new Step("PENDING", "REJECTED", "Owner rejected the booking", "The owner has rejected your rental request"),
+            "start", new Step("CONFIRMED", "IN_PROGRESS", "Trip started", "Your trip has started, you have picked up the vehicle"),
+            "complete", new Step("IN_PROGRESS", "COMPLETED", "Trip completed", "Your trip is completed, thank you"));
 
     /**
      * Chủ xe (hoặc admin) đổi trạng thái đơn theo vòng đời:
@@ -243,17 +243,17 @@ public class BookingService {
     @Transactional
     public BookingDto changeStatus(UUID id, String action, String note) {
         // đơn chỉ được hoàn thành tự động khi tới hạn trả xe, không ai bấm tay
-        if ("complete".equals(action)) throw AppException.badRequest("Đơn sẽ tự hoàn thành khi đến hạn trả xe");
+        if ("complete".equals(action)) throw AppException.badRequest("The booking completes automatically when the return time is reached");
         Step step = STEPS.get(action);
-        if (step == null) throw AppException.badRequest("Thao tác không hợp lệ");
-        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
-        Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
-        Ownership.requireOwnerOrAdmin(v.getOwnerId(), "đơn này");
+        if (step == null) throw AppException.badRequest("Invalid action");
+        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Booking not found"));
+        Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Vehicle not found"));
+        Ownership.requireOwnerOrAdmin(v.getOwnerId(), "this booking");
         if (!step.from().equals(b.getStatus())) {
-            throw AppException.conflict("Đơn đang ở trạng thái " + b.getStatus() + ", không thể thực hiện thao tác này");
+            throw AppException.conflict("Booking is currently " + b.getStatus() + ", this action is not allowed");
         }
         if ("confirm".equals(action) && !b.getReturnDatetime().isAfter(LocalDateTime.now())) {
-            throw AppException.conflict("Đơn đã quá hạn, không thể chấp nhận");
+            throw AppException.conflict("Booking is overdue and cannot be accepted");
         }
         String old = b.getStatus();
         b.setStatus(step.to());
@@ -266,7 +266,7 @@ public class BookingService {
         Notification noti = new Notification();
         noti.setUserId(b.getCustomerId());
         noti.setTitle(step.title());
-        noti.setMessage(step.message() + " " + vehicleName(v) + (n != null ? ". Ghi chú: " + n : "."));
+        noti.setMessage(step.message() + " " + vehicleName(v) + (n != null ? ". Note: " + n : "."));
         noti.setType("BOOKING");
         noti.setRefId(b.getId().toString());
         notifications.save(noti);
@@ -282,7 +282,7 @@ public class BookingService {
         for (Booking b : bookings.findByStatusAndReturnDatetimeLessThanEqual("IN_PROGRESS", LocalDateTime.now())) {
             b.setStatus(step.to());
             bookings.save(b);
-            history.save(new BookingStatusHistory(b.getId(), step.to(), null, "Đến hạn trả xe, đơn tự hoàn thành"));
+            history.save(new BookingStatusHistory(b.getId(), step.to(), null, "Return time reached, booking completed automatically"));
             Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
             String name = v == null ? "" : vehicleName(v);
             for (UUID uid : new UUID[] {b.getCustomerId(), v == null ? null : v.getOwnerId()}) {
@@ -290,7 +290,7 @@ public class BookingService {
                 Notification noti = new Notification();
                 noti.setUserId(uid);
                 noti.setTitle(step.title());
-                noti.setMessage("Đã đến hạn trả xe, chuyến thuê " + name + " tự hoàn thành.");
+                noti.setMessage("The return time has passed, your trip " + name + " was completed automatically.");
                 noti.setType("BOOKING");
                 noti.setRefId(b.getId().toString());
                 notifications.save(noti);
@@ -326,13 +326,13 @@ public class BookingService {
         return 0;
     }
 
-    private static final String POLICY = "Khách huỷ trước giờ nhận 48 giờ hoàn 100%, từ 24 đến 48 giờ hoàn 50%, dưới 24 giờ không hoàn. Chủ xe huỷ thì hoàn 100%.";
+    private static final String POLICY = "Customer cancels 48 hours or more before pickup: 100% refund; 24 to 48 hours: 50% refund; under 24 hours: no refund. Owner cancellations are refunded 100%.";
 
     @Transactional(readOnly = true)
     public CancelPreview cancelPreview(UUID id) {
-        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Booking not found"));
         Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
-        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền với đơn này");
+        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("You are not allowed to access this booking");
         boolean byCustomer = SecurityUtils.current().id().equals(b.getCustomerId());
         Payment paid = payments.findByBookingIdOrderByCreatedAtDesc(id).stream().filter(p -> "PAID".equals(p.getStatus())).findFirst().orElse(null);
         int pct = refundPercent(b, byCustomer);
@@ -348,11 +348,11 @@ public class BookingService {
     @Transactional
     public BookingDto cancel(UUID id, String note) {
         UUID me = SecurityUtils.current().id();
-        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Booking not found"));
         Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
-        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền huỷ đơn này");
+        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("You are not allowed to cancel this booking");
         if (!List.of("PENDING", "CONFIRMED").contains(b.getStatus())) {
-            throw AppException.conflict("Chỉ huỷ được đơn đang chờ duyệt hoặc đã xác nhận (đơn đang " + b.getStatus() + ")");
+            throw AppException.conflict("Only pending or confirmed bookings can be cancelled (booking is currently " + b.getStatus() + ")");
         }
         boolean byCustomer = me.equals(b.getCustomerId());
         int pct = refundPercent(b, byCustomer);
@@ -375,7 +375,7 @@ public class BookingService {
         b.setStatus("CANCELLED");
         bookings.save(b);
         String n = note == null || note.isBlank() ? null : note.trim();
-        String hist = (byCustomer ? "Khách huỷ đơn" : "Chủ xe/admin huỷ đơn") + (paid != null ? ", hoàn " + refunded.toPlainString() + " đ (" + pct + "%)" : "") + (n != null ? ". " + n : "");
+        String hist = (byCustomer ? "Customer cancelled the booking" : "Owner/admin cancelled the booking") + (paid != null ? ", refund " + refunded.toPlainString() + " VND (" + pct + "%)" : "") + (n != null ? ". " + n : "");
         history.save(new BookingStatusHistory(b.getId(), "CANCELLED", me, hist.length() > 500 ? hist.substring(0, 500) : hist));
         audit.log("BOOKING_CANCEL", "booking", b.getId(), Map.of("status", old), Map.of("status", "CANCELLED", "refund", refunded));
 
@@ -383,8 +383,8 @@ public class BookingService {
         if (other != null) {
             Notification noti = new Notification();
             noti.setUserId(other);
-            noti.setTitle("Đơn đặt xe đã bị huỷ");
-            noti.setMessage((byCustomer ? "Khách" : "Chủ xe") + " đã huỷ đơn" + (v == null ? "" : " xe " + vehicleName(v)) + (paid != null ? ". Hoàn tiền " + refunded.toPlainString() + " đ." : "."));
+            noti.setTitle("The booking has been cancelled");
+            noti.setMessage((byCustomer ? "Customer" : "Owner") + " cancelled the booking" + (v == null ? "" : " xe " + vehicleName(v)) + (paid != null ? ". Refund " + refunded.toPlainString() + " VND." : "."));
             noti.setType("BOOKING");
             noti.setRefId(b.getId().toString());
             notifications.save(noti);
@@ -418,7 +418,7 @@ public class BookingService {
         List<StatusHistoryDto> hist = withHistory
                 ? history.findByBookingIdOrderByCreatedAtAsc(b.getId()).stream().map(h -> new StatusHistoryDto(h.getStatus(), h.getNote(), h.getCreatedAt())).toList()
                 : List.of();
-        return new BookingDto(b.getId(), b.getVehicleId(), v == null ? "(xe đã xoá)" : vehicleName(v), image, b.getCustomerId(), customerName, customerPhone, ownerName, ownerPhone,
+        return new BookingDto(b.getId(), b.getVehicleId(), v == null ? "(vehicle deleted)" : vehicleName(v), image, b.getCustomerId(), customerName, customerPhone, ownerName, ownerPhone,
                 b.getPickupDatetime(), b.getReturnDatetime(), b.getPickupLocation(), b.getReturnLocation(), b.getTotalDays(),
                 b.getSubtotal(), b.getDiscount(), b.getTax(), b.getTotalAmount(), v == null ? null : v.getSecurityDeposit(),
                 couponCode, b.getStatus(), b.getCreatedAt(), hist);

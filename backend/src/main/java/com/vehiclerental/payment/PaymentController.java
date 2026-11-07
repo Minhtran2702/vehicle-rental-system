@@ -35,7 +35,7 @@ public class PaymentController {
     @PostMapping("/api/bookings/{id}/pay")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<PaymentDto> pay(@PathVariable UUID id, @Valid @RequestBody PayRequest req) {
-        return ApiResponse.ok("Thanh toán thành công", service.pay(id, req.methodCode()));
+        return ApiResponse.ok("Payment successful", service.pay(id, req.methodCode()));
     }
 
     @GetMapping("/api/bookings/{id}/payments")

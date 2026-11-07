@@ -71,14 +71,14 @@ public class PaymentService {
     @Transactional
     public PaymentDto pay(UUID bookingId, String methodCode) {
         UUID me = SecurityUtils.current().id();
-        Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
-        if (!me.equals(b.getCustomerId())) throw AppException.forbidden("Bạn chỉ được thanh toán đơn của chính mình");
+        Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Booking not found"));
+        if (!me.equals(b.getCustomerId())) throw AppException.forbidden("You can only pay for your own bookings");
         if (!List.of("CONFIRMED", "IN_PROGRESS").contains(b.getStatus())) {
-            throw AppException.conflict("Chỉ thanh toán được khi chủ xe đã chấp nhận đơn (đơn đang " + b.getStatus() + ")");
+            throw AppException.conflict("Payment is only possible after the owner accepts the booking (booking is currently " + b.getStatus() + ")");
         }
-        if (payments.existsByBookingIdAndStatus(b.getId(), "PAID")) throw AppException.conflict("Đơn này đã được thanh toán");
+        if (payments.existsByBookingIdAndStatus(b.getId(), "PAID")) throw AppException.conflict("This booking has already been paid");
         PaymentMethod m = methods.findByCodeIgnoreCase(methodCode.trim())
-                .filter(PaymentMethod::isActive).orElseThrow(() -> AppException.badRequest("Phương thức thanh toán không hợp lệ"));
+                .filter(PaymentMethod::isActive).orElseThrow(() -> AppException.badRequest("Invalid payment method"));
 
         Payment p = new Payment();
         p.setBookingId(b.getId());
@@ -94,8 +94,8 @@ public class PaymentService {
         if (v != null) {
             Notification n = new Notification();
             n.setUserId(v.getOwnerId());
-            n.setTitle("Khách đã thanh toán");
-            n.setMessage("Đơn xe " + v.getBrand().getName() + " " + v.getModel() + " đã được thanh toán " + p.getAmount().setScale(0, RoundingMode.HALF_UP).toPlainString() + " đ.");
+            n.setTitle("Customer has paid");
+            n.setMessage("Booking for " + v.getBrand().getName() + " " + v.getModel() + " has been paid " + p.getAmount().setScale(0, RoundingMode.HALF_UP).toPlainString() + " VND.");
             n.setType("PAYMENT");
             n.setRefId(b.getId().toString());
             notifications.save(n);
@@ -106,9 +106,9 @@ public class PaymentService {
     /** Lịch sử thanh toán của một đơn (khách, chủ xe hoặc admin). */
     @Transactional(readOnly = true)
     public List<PaymentDto> ofBooking(UUID bookingId) {
-        Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
+        Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Booking not found"));
         Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
-        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền xem thanh toán của đơn này");
+        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("You are not allowed to view this booking's payment");
         return payments.findByBookingIdOrderByCreatedAtDesc(bookingId).stream().map(p -> toDto(p)).toList();
     }
 
@@ -137,11 +137,11 @@ public class PaymentService {
     /** Biên lai (CV72): chỉ có khi đơn đã có giao dịch thanh toán. Khách, chủ xe hoặc admin xem được. */
     @Transactional(readOnly = true)
     public Receipt receipt(UUID bookingId) {
-        Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
-        Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
-        if (!Ownership.canAccess(b.getCustomerId(), v.getOwnerId())) throw AppException.forbidden("Bạn không có quyền xem biên lai này");
+        Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Booking not found"));
+        Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Vehicle not found"));
+        if (!Ownership.canAccess(b.getCustomerId(), v.getOwnerId())) throw AppException.forbidden("You are not allowed to view this receipt");
         Payment p = payments.findByBookingIdOrderByCreatedAtDesc(bookingId).stream().findFirst()
-                .orElseThrow(() -> AppException.conflict("Đơn này chưa thanh toán nên chưa có biên lai"));
+                .orElseThrow(() -> AppException.conflict("This booking is unpaid, so there is no receipt yet"));
         PaymentMethod m = methods.findById(p.getPaymentMethodId()).orElse(null);
         var customer = users.findById(b.getCustomerId()).orElse(null);
         var owner = users.findById(v.getOwnerId()).orElse(null);

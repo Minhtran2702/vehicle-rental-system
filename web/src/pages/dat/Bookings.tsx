@@ -7,16 +7,16 @@ import Spinner from '../../components/Spinner'
 import { vnd } from '../../components/CarCard'
 import OwnerBookings from './OwnerBookings'
 
-export const fmtTime = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+export const fmtTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
 
 /** Đơn của tôi: tab "Tôi đi thuê" (đơn mình đặt) và tab "Khách thuê xe của tôi" (đơn gửi tới xe mình cho thuê). */
 export default function Bookings() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'owner' ? 'owner' : 'renter'
-  const tabs = [{ id: 'renter', label: 'Tôi đi thuê' }, { id: 'owner', label: 'Khách thuê xe của tôi' }]
+  const tabs = [{ id: 'renter', label: 'I rent' }, { id: 'owner', label: 'My customers' }]
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-extrabold text-brand-900">Đơn của tôi</h1>
+      <h1 className="mb-4 text-2xl font-extrabold text-brand-900">My bookings</h1>
       <div className="mb-5 flex gap-2 border-b">
         {tabs.map((t) => (
           <button key={t.id} onClick={() => setParams(t.id === 'owner' ? { tab: 'owner' } : {})}
@@ -38,14 +38,14 @@ function RenterBookings() {
 
   return (
     <div>
-      {items.length === 0 ? <p className="text-slate-600">Bạn chưa có đơn đặt xe nào.</p> : (
+      {items.length === 0 ? <p className="text-slate-600">You have no bookings yet.</p> : (
         <ul className="space-y-3">
           {items.map((b) => (
             <li key={b.id}>
               <Link to={`/bookings/${b.id}`} className="flex items-center justify-between gap-4 rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:border-road-500 hover:shadow">
                 <div>
                   <p className="font-bold text-brand-900">{b.vehicleName}</p>
-                  <p className="text-sm text-slate-600">{fmtTime(b.pickupDatetime)} → {fmtTime(b.returnDatetime)} · {b.totalDays} ngày</p>
+                  <p className="text-sm text-slate-600">{fmtTime(b.pickupDatetime)} → {fmtTime(b.returnDatetime)} · {b.totalDays} days</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold">{vnd(b.totalAmount)}</p>

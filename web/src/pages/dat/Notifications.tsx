@@ -6,7 +6,7 @@ import Button from '../../components/Button'
 import Modal from '../../components/Modal'
 import Spinner from '../../components/Spinner'
 
-const fmt = (iso: string) => new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+const fmt = (iso: string) => new Date(iso).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })
 const changed = () => window.dispatchEvent(new Event('vrs-notifications-changed'))
 
 /** Thông báo của tôi: thông báo mới ở trên, bấm vào để đánh dấu đã đọc. */
@@ -51,14 +51,14 @@ export default function Notifications() {
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold text-brand-900">Thông báo</h1>
+        <h1 className="text-2xl font-extrabold text-brand-900">Notifications</h1>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={readAll} disabled={unread === 0}>Đánh dấu tất cả đã đọc</Button>
-          <Button variant="secondary" onClick={() => setConfirmClear(true)} disabled={items.every((n) => !n.read)}>Xoá thông báo đã đọc</Button>
+          <Button variant="secondary" onClick={readAll} disabled={unread === 0}>Mark all as read</Button>
+          <Button variant="secondary" onClick={() => setConfirmClear(true)} disabled={items.every((n) => !n.read)}>Delete read notifications</Button>
         </div>
       </div>
       {err && <p className="mb-3 text-sm text-red-600">{err}</p>}
-      {items.length === 0 ? <p className="text-slate-600">Bạn chưa có thông báo nào.</p> : (
+      {items.length === 0 ? <p className="text-slate-600">You have no notifications yet.</p> : (
         <ul className="space-y-2">
           {items.map((n) => (
             <li key={n.id}>
@@ -75,16 +75,16 @@ export default function Notifications() {
       )}
       {pages > 1 && (
         <div className="mt-4 flex items-center justify-center gap-3 text-sm">
-          <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Trước</Button>
+          <Button variant="secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
           <span>Trang {page + 1}/{pages}</span>
           <Button variant="secondary" disabled={page + 1 >= pages} onClick={() => setPage(page + 1)}>Sau</Button>
         </div>
       )}
-      <Modal open={confirmClear} title="Xoá thông báo đã đọc?" onClose={() => setConfirmClear(false)}>
-        <p className="text-sm text-slate-600">Các thông báo đã đọc sẽ bị xoá hẳn và không khôi phục được. Thông báo chưa đọc vẫn được giữ lại.</p>
+      <Modal open={confirmClear} title="Delete read notifications?" onClose={() => setConfirmClear(false)}>
+        <p className="text-sm text-slate-600">Read notifications will be permanently deleted and cannot be restored. Unread notifications are kept.</p>
         <div className="mt-5 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmClear(false)}>Không xoá</Button>
-          <Button variant="danger" loading={clearing} onClick={clearRead}>Xoá</Button>
+          <Button variant="secondary" onClick={() => setConfirmClear(false)}>Keep</Button>
+          <Button variant="danger" loading={clearing} onClick={clearRead}>Delete</Button>
         </div>
       </Modal>
     </div>

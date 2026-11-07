@@ -24,15 +24,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class CouponService {
 
     public record CouponRequest(
-            @NotBlank(message = "Vui lòng nhập mã") @Pattern(regexp = "^[A-Za-z0-9_-]{3,30}$", message = "Mã gồm 3-30 chữ, số, - hoặc _") String code,
+            @NotBlank(message = "Please enter a code") @Pattern(regexp = "^[A-Za-z0-9_-]{3,30}$", message = "Code must be 3-30 letters, digits, - or _") String code,
             @Size(max = 255) String description,
-            @NotBlank(message = "Vui lòng chọn loại giảm") @Pattern(regexp = "PERCENT|FIXED", message = "Loại giảm phải là PERCENT hoặc FIXED") String discountType,
-            @NotNull(message = "Vui lòng nhập mức giảm") @DecimalMin(value = "0.01", message = "Mức giảm phải lớn hơn 0") BigDecimal discountValue,
-            @DecimalMin(value = "0", message = "Giảm tối đa không hợp lệ") BigDecimal maxDiscount,
-            @NotNull(message = "Vui lòng nhập đơn tối thiểu") @DecimalMin(value = "0", message = "Đơn tối thiểu không hợp lệ") BigDecimal minOrderAmount,
-            @NotNull(message = "Vui lòng nhập số lượt dùng") @Min(value = 1, message = "Số lượt dùng tối thiểu là 1") Integer usageLimit,
-            @NotNull(message = "Vui lòng chọn ngày bắt đầu") LocalDateTime validFrom,
-            @NotNull(message = "Vui lòng chọn ngày kết thúc") LocalDateTime validTo) {
+            @NotBlank(message = "Please choose a discount type") @Pattern(regexp = "PERCENT|FIXED", message = "Discount type must be PERCENT or FIXED") String discountType,
+            @NotNull(message = "Please enter a discount amount") @DecimalMin(value = "0.01", message = "Discount must be greater than 0") BigDecimal discountValue,
+            @DecimalMin(value = "0", message = "Invalid maximum discount") BigDecimal maxDiscount,
+            @NotNull(message = "Please enter a minimum order amount") @DecimalMin(value = "0", message = "Invalid minimum order amount") BigDecimal minOrderAmount,
+            @NotNull(message = "Please enter the number of uses") @Min(value = 1, message = "Number of uses must be at least 1") Integer usageLimit,
+            @NotNull(message = "Please choose a start date") LocalDateTime validFrom,
+            @NotNull(message = "Please choose an end date") LocalDateTime validTo) {
     }
 
     public record CouponDto(Long id, String code, String description, String discountType, BigDecimal discountValue, BigDecimal maxDiscount,
@@ -64,7 +64,7 @@ public class CouponService {
     @Transactional
     public CouponDto create(CouponRequest r) {
         String code = r.code().trim().toUpperCase();
-        if (repo.findByCodeIgnoreCase(code).isPresent()) throw AppException.conflict("Mã giảm giá đã tồn tại");
+        if (repo.findByCodeIgnoreCase(code).isPresent()) throw AppException.conflict("Coupon code already exists");
         Coupon c = new Coupon();
         apply(c, r, code);
         c.setUsedCount(0);
@@ -76,10 +76,10 @@ public class CouponService {
 
     @Transactional
     public CouponDto update(Long id, CouponRequest r) {
-        Coupon c = repo.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy mã giảm giá"));
+        Coupon c = repo.findById(id).orElseThrow(() -> AppException.notFound("Coupon not found"));
         String code = r.code().trim().toUpperCase();
-        repo.findByCodeIgnoreCase(code).filter(x -> !x.getId().equals(id)).ifPresent(x -> { throw AppException.conflict("Mã giảm giá đã tồn tại"); });
-        if (r.usageLimit() < c.getUsedCount()) throw AppException.badRequest("Số lượt dùng không được nhỏ hơn số lượt đã dùng (" + c.getUsedCount() + ")");
+        repo.findByCodeIgnoreCase(code).filter(x -> !x.getId().equals(id)).ifPresent(x -> { throw AppException.conflict("Coupon code already exists"); });
+        if (r.usageLimit() < c.getUsedCount()) throw AppException.badRequest("Number of uses cannot be lower than the number already used (" + c.getUsedCount() + ")");
         Map<String, Object> before = snapshot(c);
         apply(c, r, code);
         c = repo.save(c);
@@ -89,7 +89,7 @@ public class CouponService {
 
     @Transactional
     public CouponDto setActive(Long id, boolean active) {
-        Coupon c = repo.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy mã giảm giá"));
+        Coupon c = repo.findById(id).orElseThrow(() -> AppException.notFound("Coupon not found"));
         boolean old = c.isActive();
         c.setActive(active);
         c = repo.save(c);
@@ -99,9 +99,9 @@ public class CouponService {
 
     private void apply(Coupon c, CouponRequest r, String code) {
         if ("PERCENT".equals(r.discountType()) && r.discountValue().compareTo(BigDecimal.valueOf(100)) > 0) {
-            throw AppException.badRequest("Giảm theo phần trăm không được vượt quá 100");
+            throw AppException.badRequest("Percentage discount cannot exceed 100");
         }
-        if (!r.validTo().isAfter(r.validFrom())) throw AppException.badRequest("Ngày kết thúc phải sau ngày bắt đầu");
+        if (!r.validTo().isAfter(r.validFrom())) throw AppException.badRequest("End date must be after the start date");
         c.setCode(code);
         c.setDescription(r.description() == null || r.description().isBlank() ? null : r.description().trim());
         c.setDiscountType(r.discountType());

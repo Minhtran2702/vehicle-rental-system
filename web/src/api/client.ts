@@ -66,7 +66,7 @@ api.interceptors.response.use(
 /** Lấy thông báo lỗi dễ đọc từ lỗi axios (backend luôn trả { message }). */
 export function errorMessage(e: unknown): string {
   const err = e as AxiosError<ApiResponse<unknown>>
-  return err.response?.data?.message ?? err.message ?? 'Có lỗi xảy ra'
+  return err.response?.data?.message ?? err.message ?? 'Something went wrong'
 }
 
 /** Giả lập độ trễ mạng khi dùng mocks. */

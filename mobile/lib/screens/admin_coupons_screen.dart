@@ -51,7 +51,7 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
       builder: (_) => _CouponForm(coupon: c),
     );
     if (saved == true) {
-      _toast(c == null ? 'Đã tạo mã giảm giá' : 'Đã cập nhật mã giảm giá');
+      _toast(c == null ? 'Coupon created' : 'Coupon updated');
       _load();
     }
   }
@@ -61,8 +61,8 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mã giảm giá')),
-      floatingActionButton: FloatingActionButton.extended(onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('Thêm mã')),
+      appBar: AppBar(title: const Text('Coupons')),
+      floatingActionButton: FloatingActionButton.extended(onPressed: () => _edit(), icon: const Icon(Icons.add), label: const Text('Add coupon')),
       body: _body(),
     );
   }
@@ -72,12 +72,12 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(_error!, style: const TextStyle(color: AppColors.danger), textAlign: TextAlign.center),
-          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Thử lại')),
+          TextButton(onPressed: () { setState(() => _error = null); _load(); }, child: const Text('Try again')),
         ]),
       );
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
-    if (_items!.isEmpty) return const Center(child: Text('Chưa có mã giảm giá', style: TextStyle(color: AppColors.muted)));
+    if (_items!.isEmpty) return const Center(child: Text('No coupons yet', style: TextStyle(color: AppColors.muted)));
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
@@ -97,8 +97,8 @@ class _AdminCouponsScreenState extends State<AdminCouponsScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(c.code, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-                    Text('Giảm $value${c.maxDiscount != null ? ' (tối đa ${vnd(c.maxDiscount!)})' : ''}', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w600)),
-                    Text('Đơn từ ${vnd(c.minOrderAmount)} · đã dùng ${c.usedCount}/${c.usageLimit}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                    Text('Discount $value${c.maxDiscount != null ? ' (up to ${vnd(c.maxDiscount!)})' : ''}', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w600)),
+                    Text('Orders from ${vnd(c.minOrderAmount)} · used ${c.usedCount}/${c.usageLimit}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                     Text('${_short(c.validFrom)} → ${_short(c.validTo)}', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
                   ]),
                 ),
@@ -168,11 +168,11 @@ class _CouponFormState extends State<_CouponForm> {
     final limit = int.tryParse(_limit.text.trim());
     final min = int.tryParse(_min.text.trim());
     if (_code.text.trim().isEmpty || value == null || limit == null || min == null) {
-      setState(() => _error = 'Nhập đủ mã, mức giảm, đơn tối thiểu và số lượt dùng (là số)');
+      setState(() => _error = 'Enter the code, discount, minimum order and number of uses (as numbers)');
       return;
     }
     if (!_to.isAfter(_from)) {
-      setState(() => _error = 'Ngày kết thúc phải sau ngày bắt đầu');
+      setState(() => _error = 'End date must be after the start date');
       return;
     }
     setState(() { _busy = true; _error = null; });
@@ -200,35 +200,35 @@ class _CouponFormState extends State<_CouponForm> {
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.coupon == null ? 'Thêm mã giảm giá' : 'Sửa mã giảm giá', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+          Text(widget.coupon == null ? 'Add coupon' : 'Edit coupon', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
           const SizedBox(height: 12),
-          TextField(controller: _code, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Mã')),
+          TextField(controller: _code, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Code')),
           const SizedBox(height: 10),
-          TextField(controller: _desc, decoration: const InputDecoration(labelText: 'Mô tả')),
+          TextField(controller: _desc, decoration: const InputDecoration(labelText: 'Description')),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             value: _type,
-            decoration: const InputDecoration(labelText: 'Loại giảm'),
-            items: const [DropdownMenuItem(value: 'PERCENT', child: Text('Theo phần trăm')), DropdownMenuItem(value: 'FIXED', child: Text('Số tiền cố định'))],
+            decoration: const InputDecoration(labelText: 'Discount type'),
+            items: const [DropdownMenuItem(value: 'PERCENT', child: Text('Percentage')), DropdownMenuItem(value: 'FIXED', child: Text('Fixed amount'))],
             onChanged: (v) => setState(() => _type = v ?? _type),
           ),
           const SizedBox(height: 10),
-          TextField(controller: _value, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: _type == 'PERCENT' ? 'Mức giảm (%)' : 'Mức giảm (đ)')),
+          TextField(controller: _value, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: _type == 'PERCENT' ? 'Discount (%)' : 'Discount (VND)')),
           const SizedBox(height: 10),
-          TextField(controller: _max, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Giảm tối đa (đ, bỏ trống nếu không giới hạn)')),
+          TextField(controller: _max, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Maximum discount (VND, leave empty for no limit)')),
           const SizedBox(height: 10),
-          TextField(controller: _min, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Đơn tối thiểu (đ)')),
+          TextField(controller: _min, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Minimum order (VND)')),
           const SizedBox(height: 10),
-          TextField(controller: _limit, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Số lượt dùng tối đa')),
+          TextField(controller: _limit, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Maximum number of uses')),
           const SizedBox(height: 10),
           Row(children: [
-            Expanded(child: OutlinedButton(onPressed: () => _pickDate(true), child: Text('Từ ${_show(_from)}'))),
+            Expanded(child: OutlinedButton(onPressed: () => _pickDate(true), child: Text('From ${_show(_from)}'))),
             const SizedBox(width: 10),
-            Expanded(child: OutlinedButton(onPressed: () => _pickDate(false), child: Text('Đến ${_show(_to)}'))),
+            Expanded(child: OutlinedButton(onPressed: () => _pickDate(false), child: Text('To ${_show(_to)}'))),
           ]),
           if (_error != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_error!, style: const TextStyle(color: AppColors.danger))),
           const SizedBox(height: 14),
-          SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Đang lưu...' : 'Lưu'))),
+          SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _save, child: Text(_busy ? 'Saving...' : 'Save'))),
         ]),
       ),
     );

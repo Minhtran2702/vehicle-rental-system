@@ -43,7 +43,7 @@ class _HeartButtonState extends State<HeartButton> {
         final on = set.contains(widget.vehicleId);
         final icon = Icon(on ? Icons.favorite : Icons.favorite_border, size: 22, color: on ? Colors.red : Colors.grey.shade700);
         if (widget.plain) {
-          return IconButton(tooltip: on ? 'Bỏ yêu thích' : 'Thêm vào yêu thích', icon: icon, onPressed: _tap);
+          return IconButton(tooltip: on ? 'Remove from favorites' : 'Add to favorites', icon: icon, onPressed: _tap);
         }
         return Material(
           color: Colors.white,

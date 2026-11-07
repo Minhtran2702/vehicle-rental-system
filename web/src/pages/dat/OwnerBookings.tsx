@@ -30,7 +30,7 @@ export default function OwnerBookings() {
   async function act(b: Booking, action: BookingAction) {
     let note: string | undefined
     if (action === 'reject') {
-      const r = window.prompt('Lý do từ chối (không bắt buộc):')
+      const r = window.prompt('Reason for rejection (optional):')
       if (r === null) return
       note = r
     }
@@ -38,7 +38,7 @@ export default function OwnerBookings() {
     try {
       const nb = await bookingAction(b.id, action, note)
       setItems((cur) => (cur ?? []).map((x) => (x.id === nb.id ? nb : x)))
-      setMsg('Đã cập nhật đơn')
+      setMsg('Booking updated')
     } catch (e) { setErr(errorMessage(e)) } finally { setBusyId('') }
   }
 
@@ -47,27 +47,27 @@ export default function OwnerBookings() {
     <div>
       {earn && (
         <div className="mb-5 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Khách đã thanh toán ({earn.paymentCount} giao dịch)</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPaid)}</p></div>
-          <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Hoa hồng nền tảng 10%</p><p className="text-xl font-extrabold text-slate-700">{vnd(earn.totalCommission)}</p></div>
-          <div className="rounded-2xl border border-road-500 bg-white p-4"><p className="text-sm text-slate-500">Bạn thực nhận</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPayout)}</p></div>
+          <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Customer paid ({earn.paymentCount} transactions)</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPaid)}</p></div>
+          <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">10% platform commission</p><p className="text-xl font-extrabold text-slate-700">{vnd(earn.totalCommission)}</p></div>
+          <div className="rounded-2xl border border-road-500 bg-white p-4"><p className="text-sm text-slate-500">You receive</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPayout)}</p></div>
         </div>
       )}
       <div className="mb-4 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button key={f} onClick={() => setFilter(f)} className={`rounded-full border px-4 py-1.5 text-sm ${filter === f ? 'border-road-500 bg-road-500 font-semibold text-brand-900' : 'bg-white text-slate-600'}`}>
-            {f === 'ALL' ? 'Tất cả' : statusLabel[f]}
+            {f === 'ALL' ? 'All' : statusLabel[f]}
           </button>
         ))}
       </div>
-      {shown.length === 0 ? <p className="text-slate-600">Chưa có đơn nào.</p> : (
+      {shown.length === 0 ? <p className="text-slate-600">No bookings yet.</p> : (
         <ul className="space-y-3">
           {shown.map((b) => (
             <li key={b.id} onClick={() => navigate(`/bookings/${b.id}`)} className="cursor-pointer rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:border-road-500 hover:shadow">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-bold text-brand-900">{b.vehicleName}</p>
-                  <p className="text-sm text-slate-600">Khách: {b.customerName ?? '—'}</p>
-                  <p className="text-sm text-slate-600">{fmtTime(b.pickupDatetime)} → {fmtTime(b.returnDatetime)} · {b.totalDays} ngày</p>
+                  <p className="text-sm text-slate-600">Customer: {b.customerName ?? '—'}</p>
+                  <p className="text-sm text-slate-600">{fmtTime(b.pickupDatetime)} → {fmtTime(b.returnDatetime)} · {b.totalDays} days</p>
                 </div>
                 <div className="text-right"><p className="font-bold">{vnd(b.totalAmount)}</p><Badge status={b.status} label={statusLabel[b.status] ?? b.status} /></div>
               </div>

@@ -29,9 +29,9 @@ export default function ReasonModal({ open, title, hint, confirmText, required =
     <Modal open={open} title={title} onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
         {hint && <p className="text-sm text-slate-500">{hint}</p>}
-        <Textarea label="Lý do" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} required={required} autoFocus />
+        <Textarea label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} required={required} autoFocus />
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" type="button" onClick={onClose}>Hủy</Button>
+          <Button variant="secondary" type="button" onClick={onClose}>Cancel</Button>
           <Button type="submit" variant="danger" loading={busy}>{confirmText}</Button>
         </div>
       </form>

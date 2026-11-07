@@ -8,12 +8,12 @@ import Pagination from '../../components/Pagination'
 import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
 
-const TABS = [{ v: '', t: 'Tất cả' }, { v: 'ACTIVE', t: 'Đang cho thuê' }, { v: 'INACTIVE', t: 'Tạm ngưng' }, { v: 'MAINTENANCE', t: 'Bảo dưỡng' }, { v: 'HIDDEN', t: 'Bị ẩn' }]
+const TABS = [{ v: '', t: 'All' }, { v: 'ACTIVE', t: 'Being rented' }, { v: 'INACTIVE', t: 'Suspended' }, { v: 'MAINTENANCE', t: 'Maintenance' }, { v: 'HIDDEN', t: 'Hidden' }]
 const LABEL: Record<string, [string, string]> = {
-  ACTIVE: ['Đang cho thuê', 'bg-emerald-50 text-emerald-700'],
-  INACTIVE: ['Tạm ngưng', 'bg-slate-100 text-slate-600'],
-  MAINTENANCE: ['Bảo dưỡng', 'bg-amber-50 text-amber-700'],
-  HIDDEN: ['Bị ẩn', 'bg-red-50 text-red-700'],
+  ACTIVE: ['Being rented', 'bg-emerald-50 text-emerald-700'],
+  INACTIVE: ['Suspended', 'bg-slate-100 text-slate-600'],
+  MAINTENANCE: ['Maintenance', 'bg-amber-50 text-amber-700'],
+  HIDDEN: ['Hidden', 'bg-red-50 text-red-700'],
 }
 
 /** Admin: xem toàn bộ xe và chủ xe, ẩn xe vi phạm hoặc cho hiện lại. */
@@ -40,7 +40,7 @@ export default function AdminVehicles() {
     try {
       const nv = await setVehicleStatus(v.id, hide ? 'HIDDEN' : 'ACTIVE', reason)
       setData((d) => d && { ...d, items: d.items.map((x) => (x.id === nv.id ? nv : x)) })
-      setMsg(hide ? 'Đã ẩn xe' : 'Đã hiện lại xe')
+      setMsg(hide ? 'Vehicle hidden' : 'Vehicle shown again')
     } catch (x) { setErr(errorMessage(x)) } finally { setBusyId('') }
   }
 
@@ -55,7 +55,7 @@ export default function AdminVehicles() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-brand-900">Xe</h1>
-          <p className="text-sm text-slate-500">{data ? `${data.totalItems} xe` : 'Đang tải…'}</p>
+          <p className="text-sm text-slate-500">{data ? `${data.totalItems} xe` : 'Loading…'}</p>
         </div>
         <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
           {TABS.map((t) => (
@@ -65,12 +65,12 @@ export default function AdminVehicles() {
         </div>
       </div>
       <form onSubmit={submit} className="mb-4">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo tên xe, biển số, tên chủ xe… (Enter để tìm)"
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by vehicle name, license plate, owner name… (press Enter)"
           className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
       </form>
 
       {!data ? (err ? <p className="text-red-600">{err}</p> : <Spinner />) : data.items.length === 0 ? (
-        <div className="rounded-2xl border bg-white p-10 text-center text-slate-500">Không có xe nào khớp.</div>
+        <div className="rounded-2xl border bg-white p-10 text-center text-slate-500">No matching vehicles.</div>
       ) : (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-white shadow-sm">
           {data.items.map((v) => {
@@ -80,7 +80,7 @@ export default function AdminVehicles() {
                 {v.imageUrl ? <img src={v.imageUrl} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" /> : <div className="h-14 w-20 shrink-0 rounded-lg bg-slate-100" />}
                 <div className="min-w-0 flex-1 basis-48">
                   <span className="font-semibold text-brand-900">{v.name}</span>
-                  <p className="truncate text-sm text-slate-500">{v.licensePlate} · Chủ xe: {v.ownerName ?? '—'}</p>
+                  <p className="truncate text-sm text-slate-500">{v.licensePlate} · Owner: {v.ownerName ?? '—'}</p>
                 </div>
                 <div className="hidden w-32 text-sm md:block">
                   <p className="font-medium text-slate-700">{vnd(v.pricePerDay)}</p>
@@ -89,7 +89,7 @@ export default function AdminVehicles() {
                 <span className={`inline-flex w-28 justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${tint}`}>{label}</span>
                 <button disabled={busyId === v.id} onClick={(e) => { e.stopPropagation(); toggle(v) }}
                   className={`w-24 rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${v.status === 'HIDDEN' ? 'border-brand-200 text-brand-700 hover:bg-brand-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}>
-                  {busyId === v.id ? '…' : v.status === 'HIDDEN' ? 'Hiện lại' : 'Ẩn xe'}
+                  {busyId === v.id ? '…' : v.status === 'HIDDEN' ? 'Show again' : 'Hide vehicle'}
                 </button>
               </li>
             )
@@ -97,8 +97,8 @@ export default function AdminVehicles() {
         </ul>
       )}
       <Pagination page={data?.page ?? 0} totalPages={data?.totalPages ?? 0} onChange={setPage} />
-      <ReasonModal open={!!hideTarget} title={`Ẩn xe ${hideTarget?.name ?? ''}`} hint="Xe sẽ biến khỏi danh sách cho thuê, chủ xe không tự hiện lại được. Lý do sẽ được gửi cho chủ xe."
-        confirmText="Ẩn xe" onClose={() => setHideTarget(null)}
+      <ReasonModal open={!!hideTarget} title={`Hide vehicle ${hideTarget?.name ?? ''}`} hint="The vehicle will disappear from the rental listings and the owner cannot make it visible again themselves. The reason will be sent to the owner."
+        confirmText="Hide vehicle" onClose={() => setHideTarget(null)}
         onConfirm={async (r) => { const t = hideTarget!; setHideTarget(null); await apply(t, true, r) }} />
       {msg && <Toast text={msg} onDone={() => setMsg('')} />}
       {err && data && <Toast type="error" text={err} onDone={() => setErr('')} />}

@@ -10,8 +10,8 @@ class MaintenanceService {
     'mock-1': [
       const MaintenanceRecord(
         id: 1,
-        maintenanceType: 'Thay nhớt',
-        description: 'Thay nhớt và lọc nhớt',
+        maintenanceType: 'Oil change',
+        description: 'Oil and oil filter change',
         cost: 650000,
         performedDate: '2026-09-15',
         nextDueDate: '2027-03-15',

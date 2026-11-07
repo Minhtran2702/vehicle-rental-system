@@ -15,21 +15,21 @@ export default function About() {
   }, [])
 
   const nums = [
-    { v: `${stats.cars}+`, t: 'Xe đang cho thuê' },
-    { v: `${stats.brands}+`, t: 'Hãng xe khác nhau' },
-    { v: '3', t: 'Thành phố đã có mặt' },
-    { v: '24/7', t: 'Đặt xe trực tuyến' },
+    { v: `${stats.cars}+`, t: 'Vehicles for rent' },
+    { v: `${stats.brands}+`, t: 'Different brands' },
+    { v: '3', t: 'Cities covered' },
+    { v: '24/7', t: 'Online booking' },
   ]
 
   return (
     <div className="-mx-4 -mt-4 sm:mx-0 sm:mt-0">
       <section className="mx-auto max-w-4xl px-5 pb-10 pt-12 sm:pt-16">
-        <h1 className="text-4xl font-extrabold leading-tight text-brand-900 sm:text-6xl">Vehicle Rental – Cùng bạn đến mọi hành trình</h1>
+        <h1 className="text-4xl font-extrabold leading-tight text-brand-900 sm:text-6xl">Vehicle Rental – With you on every journey</h1>
         <p className="mt-8 text-lg leading-relaxed text-slate-600">
-          Mỗi chuyến đi là một hành trình khám phá cuộc sống và thế giới xung quanh. Vì vậy chất lượng trải nghiệm của khách hàng luôn là ưu tiên hàng đầu của chúng tôi.
+          Every trip is a journey to discover life and the world around us. That is why the quality of our customers' experience is always our top priority.
         </p>
         <p className="mt-5 text-lg leading-relaxed text-slate-600">
-          Vehicle Rental là nền tảng chia sẻ ô tô, kết nối chủ xe và người thuê một cách nhanh chóng, an toàn và tiện lợi, với giá và tiền cọc rõ ràng ngay từ đầu.
+          Vehicle Rental is a car-sharing platform that connects owners and renters quickly, safely and conveniently, with clear prices and deposits from the start.
         </p>
       </section>
 
@@ -40,17 +40,17 @@ export default function About() {
 
       <section className="mx-auto max-w-4xl px-5 py-14">
         <h2 className="text-3xl font-extrabold text-brand-600 sm:text-4xl">Drive. Explore. Inspire.</h2>
-        <p className="mt-2 text-xl font-semibold text-brand-900">Cầm lái và khám phá thế giới đầy cảm hứng.</p>
+        <p className="mt-2 text-xl font-semibold text-brand-900">Take the wheel and explore an inspiring world.</p>
         <p className="mt-6 leading-relaxed text-slate-600">
-          Chúng tôi hướng tới một cộng đồng người dùng ô tô văn minh và uy tín, mang lại giá trị thiết thực cho mọi thành viên: người thuê có xe đẹp, giá rõ; chủ xe có thêm thu nhập từ chiếc xe nhàn rỗi.
+          We aim for a civilized and trustworthy community of car users that brings real value to every member: renters get great cars at clear prices; owners earn extra income from an idle car.
         </p>
         <p className="mt-4 leading-relaxed text-slate-600">
-          Tài khoản được xác minh qua email, mỗi chuyến đều có đánh giá sau khi kết thúc, và người dùng có thể báo cáo xe vi phạm để đội ngũ quản trị xử lý kịp thời.
+          Accounts are verified by email, every trip is reviewed after it ends, and users can report violating vehicles so the admin team can act promptly.
         </p>
       </section>
 
       <section className="bg-brand-50 py-14 sm:rounded-3xl">
-        <h2 className="mb-10 text-center text-3xl font-extrabold text-brand-900">Vehicle Rental và những con số</h2>
+        <h2 className="mb-10 text-center text-3xl font-extrabold text-brand-900">Vehicle Rental in numbers</h2>
         <div className="mx-auto grid max-w-4xl grid-cols-2 gap-8 px-5 text-center sm:grid-cols-4">
           {nums.map((n) => (
             <div key={n.t}>
@@ -62,21 +62,21 @@ export default function About() {
       </section>
 
       <section className="mx-auto max-w-4xl px-5 py-14 text-center">
-        <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">Bắt đầu ngay hôm nay</p>
-        <h2 className="mt-2 text-3xl font-extrabold text-brand-900">Xe đã sẵn sàng. Bắt đầu hành trình ngay!</h2>
+        <p className="text-sm font-semibold uppercase tracking-wider text-brand-600">Get started today</p>
+        <h2 className="mt-2 text-3xl font-extrabold text-brand-900">Your car is ready. Start your journey now!</h2>
         <div className="mt-8 grid gap-5 text-left sm:grid-cols-2">
           <div className="rounded-3xl border bg-white p-7">
-            <h3 className="text-xl font-bold text-brand-900">Thuê xe tự lái</h3>
-            <p className="mt-2 text-slate-600">Tự tay cầm lái chiếc xe bạn yêu thích cho hành trình thêm hứng khởi.</p>
-            <Link to="/vehicles" className="mt-5 inline-block rounded-lg bg-brand-600 px-6 py-2.5 font-bold text-white hover:bg-brand-700">Tìm xe</Link>
+            <h3 className="text-xl font-bold text-brand-900">Rent a self-drive car</h3>
+            <p className="mt-2 text-slate-600">Take the wheel of the car you love for a more exciting journey.</p>
+            <Link to="/vehicles" className="mt-5 inline-block rounded-lg bg-brand-600 px-6 py-2.5 font-bold text-white hover:bg-brand-700">Find a car</Link>
           </div>
           <div className="rounded-3xl border bg-white p-7">
-            <h3 className="text-xl font-bold text-brand-900">Cho thuê xe của bạn</h3>
-            <p className="mt-2 text-slate-600">Đăng xe, tự đặt giá thuê và nhận khách khi bạn sẵn sàng.</p>
-            <Link to="/my-vehicles/new" className="mt-5 inline-block rounded-lg border border-brand-600 px-6 py-2.5 font-bold text-brand-600 hover:bg-brand-50">Trở thành chủ xe</Link>
+            <h3 className="text-xl font-bold text-brand-900">Rent out your car</h3>
+            <p className="mt-2 text-slate-600">List your car, set your own price and welcome guests when you are ready.</p>
+            <Link to="/my-vehicles/new" className="mt-5 inline-block rounded-lg border border-brand-600 px-6 py-2.5 font-bold text-brand-600 hover:bg-brand-50">Become an owner</Link>
           </div>
         </div>
-        <p className="mt-10 text-sm text-slate-500">Liên hệ hỗ trợ: 84A Nguyên Hồng, TP. Hồ Chí Minh</p>
+        <p className="mt-10 text-sm text-slate-500">Contact support: 84A Nguyên Hồng, Ho Chi Minh City</p>
       </section>
     </div>
   )

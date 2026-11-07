@@ -8,9 +8,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record MaintenanceRequest(
-        @NotBlank(message = "Vui lòng nhập hạng mục") @Size(max = 100) String maintenanceType,
+        @NotBlank(message = "Please enter an item") @Size(max = 100) String maintenanceType,
         @Size(max = 1000) String description,
-        @NotNull(message = "Vui lòng nhập chi phí") @DecimalMin(value = "0", message = "Chi phí không hợp lệ") BigDecimal cost,
-        @NotNull(message = "Vui lòng chọn ngày thực hiện") LocalDate performedDate,
+        @NotNull(message = "Please enter a cost") @DecimalMin(value = "0", message = "Invalid cost") BigDecimal cost,
+        @NotNull(message = "Please choose a date") LocalDate performedDate,
         LocalDate nextDueDate) {
 }

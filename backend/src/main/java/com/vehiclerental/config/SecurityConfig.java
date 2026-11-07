@@ -48,8 +48,8 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(e -> e
-                .authenticationEntryPoint((req, res, ex) -> writeError(res, mapper, HttpServletResponse.SC_UNAUTHORIZED, "Bạn chưa đăng nhập hoặc phiên đã hết hạn"))
-                .accessDeniedHandler((req, res, ex) -> writeError(res, mapper, HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền thực hiện thao tác này")))
+                .authenticationEntryPoint((req, res, ex) -> writeError(res, mapper, HttpServletResponse.SC_UNAUTHORIZED, "You are not signed in or your session has expired"))
+                .accessDeniedHandler((req, res, ex) -> writeError(res, mapper, HttpServletResponse.SC_FORBIDDEN, "You are not allowed to perform this action")))
             .authorizeHttpRequests(a -> a
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/auth/**", "/api/health", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/uploads/**").permitAll()

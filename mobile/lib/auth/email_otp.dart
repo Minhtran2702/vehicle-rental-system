@@ -37,7 +37,7 @@ class EmailOtp {
       otpProof = res.data['data']['proof'] as String;
       return true;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 400 && errorMessage(e).contains('không đúng')) return false;
+      if (e.response?.statusCode == 400 && errorMessage(e).contains('is incorrect')) return false;
       throw Exception(errorMessage(e));
     }
   }

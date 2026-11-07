@@ -46,7 +46,7 @@ class ApiClient {
 
   Future<String> _doRefresh() async {
     final refresh = await TokenStore.refresh;
-    if (refresh == null) throw Exception('Không có refresh token');
+    if (refresh == null) throw Exception('No refresh token');
     // Endpoint do việc "login" làm ở Back-end: POST /api/auth/refresh
     final res = await Dio(BaseOptions(baseUrl: AppConfig.apiUrl))
         .post('/api/auth/refresh', data: {'refreshToken': refresh});
@@ -62,9 +62,9 @@ String errorMessage(Object e) {
     final msg = e.response?.data is Map ? e.response?.data['message'] : null;
     if (msg is String) return msg;
     if (e.type == DioExceptionType.connectionError || e.type == DioExceptionType.connectionTimeout) {
-      return 'Không kết nối được máy chủ. Kiểm tra Back-end đã bật và địa chỉ ${AppConfig.apiUrl}';
+      return 'Cannot connect to the server. Check that the back end is running and the address ${AppConfig.apiUrl}';
     }
-    return e.message ?? 'Có lỗi xảy ra';
+    return e.message ?? 'Something went wrong';
   }
   return e.toString().replaceFirst('Exception: ', '');
 }

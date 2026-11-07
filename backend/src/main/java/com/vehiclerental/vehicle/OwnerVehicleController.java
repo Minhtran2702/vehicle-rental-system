@@ -45,7 +45,7 @@ public class OwnerVehicleController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<VehicleDetail> create(@Valid @RequestBody CreateVehicleRequest req) {
-        return ApiResponse.ok("Đăng xe thành công", service.create(req));
+        return ApiResponse.ok("Vehicle listed successfully", service.create(req));
     }
 
     /** Hỏi nhanh biển số đã có xe nào dùng chưa (excludeId: bỏ qua chính xe đang sửa). */
@@ -62,12 +62,12 @@ public class OwnerVehicleController {
 
     @PutMapping("/{id}")
     public ApiResponse<VehicleDetail> update(@PathVariable UUID id, @Valid @RequestBody VehicleRequest req) {
-        return ApiResponse.ok("Đã cập nhật xe", service.update(id, req));
+        return ApiResponse.ok("Vehicle updated", service.update(id, req));
     }
 
     @PatchMapping("/{id}/status")
     public ApiResponse<VehicleDetail> status(@PathVariable UUID id, @Valid @RequestBody StatusRequest req) {
-        return ApiResponse.ok("Đã đổi trạng thái", service.setStatus(id, req.status()));
+        return ApiResponse.ok("Status changed", service.setStatus(id, req.status()));
     }
 
     @PostMapping("/{id}/images")

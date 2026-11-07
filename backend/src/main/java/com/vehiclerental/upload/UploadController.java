@@ -34,14 +34,14 @@ public class UploadController {
 
     @PostMapping
     public ApiResponse<Map<String, String>> upload(@RequestParam("file") MultipartFile file) throws IOException {
-        if (file.isEmpty()) throw AppException.badRequest("Chưa chọn file");
+        if (file.isEmpty()) throw AppException.badRequest("No file selected");
         String ext = detectExtension(file);
-        if (ext == null) throw AppException.badRequest("Chỉ nhận ảnh jpg, png, webp hoặc gif");
+        if (ext == null) throw AppException.badRequest("Only jpg, png, webp or gif images are accepted");
         String name = UUID.randomUUID() + "." + ext;
         try (InputStream in = file.getInputStream()) {
             Files.copy(in, dir.resolve(name), StandardCopyOption.REPLACE_EXISTING);
         }
-        return ApiResponse.ok("Đã tải ảnh lên", Map.of("url", "/uploads/" + name));
+        return ApiResponse.ok("Image uploaded", Map.of("url", "/uploads/" + name));
     }
 
     /** Đoán loại ảnh theo nội dung (vài byte đầu), không tin vào tên file hay Content-Type do người dùng gửi. */

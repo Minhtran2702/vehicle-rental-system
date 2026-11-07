@@ -11,7 +11,7 @@ public final class PaymentDtos {
     public record MethodDto(Long id, String code, String name) {
     }
 
-    public record PayRequest(@NotBlank(message = "Vui lòng chọn phương thức thanh toán") String methodCode) {
+    public record PayRequest(@NotBlank(message = "Please choose a payment method") String methodCode) {
     }
 
     /** Một giao dịch. commission = hoa hồng nền tảng 10%, ownerPayout = chủ xe thực nhận. */

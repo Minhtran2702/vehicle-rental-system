@@ -45,7 +45,7 @@ public class AuditService {
             a.setIpAddress(clientIp());
             repo.save(a);
         } catch (RuntimeException e) {
-            log.warn("Không ghi được audit log {}: {}", action, e.getMessage());
+            log.warn("Could not write audit log {}: {}", action, e.getMessage());
         }
     }
 

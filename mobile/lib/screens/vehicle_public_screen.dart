@@ -88,7 +88,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
-          title: const Text('Báo cáo xe vi phạm'),
+          title: const Text('Report a vehicle'),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -98,7 +98,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
                   DropdownButtonFormField<String>(
                     value: reason,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Lý do'),
+                    decoration: const InputDecoration(labelText: 'Reason'),
                     items: [for (final e in reportReasons.entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis))],
                     onChanged: (v) => setS(() => reason = v ?? reason),
                   ),
@@ -107,16 +107,16 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
                     controller: desc,
                     maxLines: 4,
                     maxLength: 1000,
-                    decoration: InputDecoration(labelText: reason == 'OTHER' ? 'Mô tả (bắt buộc)' : 'Mô tả thêm (không bắt buộc)'),
-                    validator: (v) => reason == 'OTHER' && (v == null || v.trim().length < 10) ? 'Vui lòng mô tả rõ hơn (tối thiểu 10 ký tự)' : null,
+                    decoration: InputDecoration(labelText: reason == 'OTHER' ? 'Description (required)' : 'Additional description (optional)'),
+                    validator: (v) => reason == 'OTHER' && (v == null || v.trim().length < 10) ? 'Please describe in more detail (at least 10 characters)' : null,
                   ),
                 ],
               ),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Hủy')),
-            ElevatedButton(onPressed: () { if (formKey.currentState!.validate()) Navigator.pop(ctx, true); }, child: const Text('Gửi báo cáo')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            ElevatedButton(onPressed: () { if (formKey.currentState!.validate()) Navigator.pop(ctx, true); }, child: const Text('Submit report')),
           ],
         ),
       ),
@@ -124,7 +124,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
     if (ok != true || !mounted) return;
     try {
       await ReportService.report(vehicleId, reason, desc.text.trim());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã gửi báo cáo, cảm ơn bạn')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report sent, thank you')));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e)), backgroundColor: AppColors.danger));
     }
@@ -142,7 +142,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
               const SizedBox(height: 12),
-              OutlinedButton(onPressed: _load, child: const Text('Thử lại')),
+              OutlinedButton(onPressed: _load, child: const Text('Try again')),
             ]),
           ),
         ),
@@ -162,7 +162,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
           if (me != null && !mine)
             PopupMenuButton<String>(
               onSelected: (_) => _openReport(v.id),
-              itemBuilder: (_) => const [PopupMenuItem(value: 'report', child: Text('Báo cáo xe này'))],
+              itemBuilder: (_) => const [PopupMenuItem(value: 'report', child: Text('Report this vehicle'))],
             ),
         ],
       ),
@@ -181,33 +181,33 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
                 Row(children: [
                   StarRating(value: v.rating.round(), size: 18),
                   const SizedBox(width: 8),
-                  Text(v.reviewCount > 0 ? '${v.rating.toStringAsFixed(1)} (${v.reviewCount} đánh giá)' : 'Chưa có đánh giá',
+                  Text(v.reviewCount > 0 ? '${v.rating.toStringAsFixed(1)} (${v.reviewCount} reviews)' : 'No reviews yet',
                       style: const TextStyle(color: AppColors.muted, fontSize: 13)),
                 ]),
                 const SizedBox(height: 16),
                 _specs(v),
                 if ((v.description ?? '').isNotEmpty) ...[
-                  _heading('Mô tả'),
+                  _heading('Description'),
                   Text(v.description!, style: const TextStyle(color: AppColors.text, height: 1.4)),
                 ],
                 if (v.features.isNotEmpty) ...[
-                  _heading('Tiện ích'),
+                  _heading('Features'),
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     for (final f in v.features)
                       Chip(label: Text(f, style: const TextStyle(fontSize: 13)), backgroundColor: AppColors.brandSoft, side: BorderSide.none),
                   ]),
                 ],
-                _heading('Vị trí nhận xe'),
+                _heading('Pickup location'),
                 _location(v),
                 if (v.ownerName != null) ...[
-                  _heading('Chủ xe'),
+                  _heading('Owner'),
                   Row(children: [
                     CircleAvatar(backgroundColor: AppColors.brandSoft, child: Text(v.ownerName!.isEmpty ? '?' : v.ownerName![0].toUpperCase(), style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700))),
                     const SizedBox(width: 12),
                     Text(v.ownerName!, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink)),
                   ]),
                 ],
-                KeyedSubtree(key: _reviewsKey, child: _heading('Đánh giá')),
+                KeyedSubtree(key: _reviewsKey, child: _heading('Reviews')),
                 _reviewsBlock(),
               ],
             ),
@@ -222,7 +222,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
             Expanded(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(vnd(v.pricePerDay), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.ink)),
-                Text('/ ngày · cọc ${vnd(v.securityDeposit)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('/ day · deposit ${vnd(v.securityDeposit)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -230,12 +230,12 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: AppColors.brass, foregroundColor: AppColors.ink, padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14)),
                 onPressed: () => context.push('/me/book/${v.id}'),
-                child: const Text('Đặt xe', style: TextStyle(fontWeight: FontWeight.w800)),
+                child: const Text('Book now', style: TextStyle(fontWeight: FontWeight.w800)),
               )
             else
               Flexible(
                 child: Text(
-                  mine ? 'Đây là xe của bạn' : (v.status == 'MAINTENANCE' ? 'Xe đang bảo dưỡng' : 'Xe hiện không cho thuê'),
+                  mine ? 'This is your vehicle' : (v.status == 'MAINTENANCE' ? 'Vehicle is under maintenance' : 'Vehicle is not available for rent'),
                   textAlign: TextAlign.right,
                   style: const TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
                 ),
@@ -303,12 +303,12 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
 
   Widget _specs(CatalogDetail v) {
     final items = <(IconData, String, String)>[
-      (Icons.airline_seat_recline_normal, 'Số chỗ', '${v.seats} chỗ'),
-      (Icons.settings_outlined, 'Hộp số', transmissionNames[v.transmission] ?? v.transmission),
-      (Icons.local_gas_station_outlined, 'Nhiên liệu', fuelNames[v.fuelType] ?? v.fuelType),
-      (Icons.calendar_today_outlined, 'Đời xe', '${v.year}'),
-      (Icons.speed, 'Đã đi', '${v.mileage} km'),
-      (Icons.palette_outlined, 'Màu xe', v.color ?? 'Không rõ'),
+      (Icons.airline_seat_recline_normal, 'Seats', '${v.seats} seats'),
+      (Icons.settings_outlined, 'Transmission', transmissionNames[v.transmission] ?? v.transmission),
+      (Icons.local_gas_station_outlined, 'Fuel', fuelNames[v.fuelType] ?? v.fuelType),
+      (Icons.calendar_today_outlined, 'Year', '${v.year}'),
+      (Icons.speed, 'Mileage', '${v.mileage} km'),
+      (Icons.palette_outlined, 'Color', v.color ?? 'Unknown'),
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -341,7 +341,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
   Widget _location(CatalogDetail v) {
     final addr = v.address?.trim() ?? '';
     if (addr.isEmpty) {
-      return const Text('Chủ xe chưa cập nhật địa chỉ. Bạn có thể hẹn nơi nhận xe với chủ xe khi đặt.', style: TextStyle(color: AppColors.muted));
+      return const Text('The owner has not provided an address. You can arrange a pickup location with the owner when booking.', style: TextStyle(color: AppColors.muted));
     }
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Icon(Icons.location_on_outlined, color: AppColors.brand),
@@ -352,7 +352,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
 
   Widget _reviewsBlock() {
     final r = _reviews;
-    if (r == null || r.total == 0) return const Text('Xe chưa có đánh giá nào.', style: TextStyle(color: AppColors.muted));
+    if (r == null || r.total == 0) return const Text('This vehicle has no reviews yet.', style: TextStyle(color: AppColors.muted));
     final dist = [for (final n in [5, 4, 3, 2, 1]) (n, r.reviews.where((x) => x.rating == n).length)];
     final maxC = dist.map((d) => d.$2).fold<int>(1, math.max);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -361,7 +361,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
           Text(r.average.toStringAsFixed(1), style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: AppColors.ink)),
           StarRating(value: r.average.round(), size: 16),
           const SizedBox(height: 4),
-          Text('${r.total} đánh giá', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+          Text('${r.total} reviews', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
         ]),
         const SizedBox(width: 20),
         Expanded(

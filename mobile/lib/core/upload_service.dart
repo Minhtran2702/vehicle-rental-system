@@ -5,19 +5,15 @@ import 'package:image_picker/image_picker.dart';
 import 'api_client.dart';
 import 'config.dart';
 
-/// Chọn ảnh từ thư viện máy rồi tải lên server (POST /api/uploads). Trả về đường dẫn ảnh ("/uploads/xxx.jpg"),
-/// hoặc null nếu người dùng không chọn ảnh nào.
 class UploadService {
   static final _picker = ImagePicker();
 
-  /// Ảnh xe phải giống ô tô từ mức này trở lên (0..1) mới được tải lên.
   static const carMinConfidence = 0.65;
   static const _carLabels = {
     'car', 'sports car', 'supercar', 'suv', 'sedan', 'coupe', 'hatchback', 'minivan', 'van', 'taxi', 'limousine',
     'jeep', 'pickup truck', 'truck', 'station wagon', 'convertible', 'crossover', 'compact car',
   };
 
-  /// Nhận diện ngay trên máy (Google ML Kit): lấy độ tin cậy cao nhất của các nhãn xe hơi, thấp hơn ngưỡng thì báo lỗi.
   static Future<void> _requireCar(String path, String name) async {
     final labeler = ImageLabeler(options: ImageLabelerOptions(confidenceThreshold: 0.05));
     try {
@@ -34,7 +30,6 @@ class UploadService {
     }
   }
 
-  /// Chọn NHIỀU ảnh một lúc (tối đa maxCount). Ảnh nào không đạt (không phải ô tô, lỗi tải) thì ghi vào errors, các ảnh còn lại vẫn được tải.
   static Future<UploadBatch> pickManyAndUpload({bool carOnly = false, int maxCount = 10}) async {
     final picked = await _picker.pickMultiImage(maxWidth: 1600, imageQuality: 85);
     final batch = UploadBatch();
@@ -47,7 +42,7 @@ class UploadService {
           name: x.name,
           path: x.path,
           percent: e is NotCarException ? e.percent : null,
-          message: e is NotCarException ? 'Không giống ô tô' : errorMessage(e),
+          message: e is NotCarException ? 'Not a car' : errorMessage(e),
         ));
       }
     }
@@ -94,7 +89,7 @@ class NotCarException implements Exception {
   final int percent;
   const NotCarException(this.percent);
   @override
-  String toString() => 'Ảnh chỉ giống ô tô $percent%';
+  String toString() => 'Photo only looks ${percent}% like a car';
 }
 
 /// Kết quả chọn nhiều ảnh: đường dẫn các ảnh đã tải lên, các ảnh bị loại và số ảnh bị bỏ qua vì vượt giới hạn.

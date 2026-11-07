@@ -37,7 +37,7 @@ public class NotificationService {
 
     @Transactional
     public NotificationDto markRead(Long id) {
-        Notification n = repo.findByIdAndUserId(id, SecurityUtils.current().id()).orElseThrow(() -> AppException.notFound("Không tìm thấy thông báo"));
+        Notification n = repo.findByIdAndUserId(id, SecurityUtils.current().id()).orElseThrow(() -> AppException.notFound("Notification not found"));
         n.setRead(true);
         return toDto(repo.save(n));
     }

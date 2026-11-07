@@ -80,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             const SizedBox(height: 20),
-            const Text('Xe nổi bật', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
+            const Text('Featured cars', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink)),
             const SizedBox(height: 14),
             if (_loading)
               const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
@@ -88,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Column(children: [
                 Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger)),
                 const SizedBox(height: 8),
-                OutlinedButton(onPressed: _load, child: const Text('Thử lại')),
+                OutlinedButton(onPressed: _load, child: const Text('Try again')),
               ])
             else
               for (final v in _featured) ...[
@@ -147,11 +147,11 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'Thuê xe tự lái,\nnhận chìa là đi',
+                  'Self-drive rentals,\nget the keys and go',
                   style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800, height: 1.2),
                 ),
                 const SizedBox(height: 8),
-                const Text('Chọn xe, chọn ngày, nhận chìa.', style: TextStyle(color: Color(0xFFB9CBE0))),
+                const Text('Pick a car, pick your dates, get the keys.', style: TextStyle(color: Color(0xFFB9CBE0))),
                 const SizedBox(height: 20),
                 Material(
                   color: Colors.white,
@@ -165,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           Icon(Icons.search, color: AppColors.muted),
                           SizedBox(width: 10),
-                          Text('Bạn muốn thuê xe gì?', style: TextStyle(color: AppColors.muted)),
+                          Text('What car would you like to rent?', style: TextStyle(color: AppColors.muted)),
                         ],
                       ),
                     ),

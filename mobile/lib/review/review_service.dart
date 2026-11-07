@@ -10,8 +10,8 @@ class ReviewService {
   ];
 
   static final List<MyReview> _mine = [
-    const MyReview(id: '1', vehicleName: 'Toyota Innova 2020', rating: 5, comment: 'Xe sạch, chủ xe thân thiện, giao nhận đúng giờ. Sẽ thuê lại!', createdAt: '2026-08-15'),
-    const MyReview(id: '2', vehicleName: 'Hyundai Accent 2021', rating: 4, comment: 'Xe ổn, chỉ hơi hao xăng một chút so với mô tả.', createdAt: '2026-07-02'),
+    const MyReview(id: '1', vehicleName: 'Toyota Innova 2020', rating: 5, comment: 'Clean car, friendly owner, pickup and return on time. Will rent again!', createdAt: '2026-08-15'),
+    const MyReview(id: '2', vehicleName: 'Hyundai Accent 2021', rating: 4, comment: 'Good car, just slightly more fuel-hungry than described.', createdAt: '2026-07-02'),
   ];
   static int _seq = 3;
 
@@ -40,7 +40,7 @@ class ReviewService {
       return;
     }
     await delay();
-    final p = _pending.firstWhere((x) => x.bookingId == bookingId, orElse: () => throw Exception('Chuyến thuê không còn chờ đánh giá'));
+    final p = _pending.firstWhere((x) => x.bookingId == bookingId, orElse: () => throw Exception('This trip is no longer awaiting a review'));
     _pending.remove(p);
     _mine.insert(0, MyReview(
       id: '${_seq++}',

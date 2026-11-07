@@ -81,9 +81,9 @@ public class VehicleSearchService {
 
     @Transactional(readOnly = true)
     public Detail detail(UUID id) {
-        Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Vehicle not found"));
         // Xe đã bị ẩn / ngừng cho thuê thì khách không xem được
-        if ("INACTIVE".equals(v.getStatus()) || "HIDDEN".equals(v.getStatus())) throw AppException.notFound("Không tìm thấy xe");
+        if ("INACTIVE".equals(v.getStatus()) || "HIDDEN".equals(v.getStatus())) throw AppException.notFound("Vehicle not found");
         List<ImageDto> imgs = images.findByVehicleIdOrderByDisplayOrderAscIdAsc(v.getId()).stream()
                 .map(i -> new ImageDto(i.getId(), i.getImageUrl(), i.isPrimaryImage(), i.getDisplayOrder())).toList();
         List<String> feats = features.findByVehicleIdOrderByIdAsc(v.getId()).stream().map(VehicleFeature::getFeatureName).toList();
@@ -205,7 +205,7 @@ public class VehicleSearchService {
             }
             return LocalDateTime.parse(s);
         } catch (RuntimeException e) {
-            throw AppException.badRequest("Ngày giờ không hợp lệ: " + s);
+            throw AppException.badRequest("Invalid date/time: " + s);
         }
     }
 }

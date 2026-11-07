@@ -33,7 +33,7 @@ export default function AdminCoupons() {
     const body = { ...f, validFrom: `${day(f.validFrom)}T00:00:00`, validTo: `${day(f.validTo)}T23:59:59`, maxDiscount: f.discountType === 'PERCENT' ? f.maxDiscount : null }
     try {
       if (editing.id) await updateCoupon(editing.id, body); else await createCoupon(body)
-      setEditing(null); setMsg('Đã lưu mã giảm giá'); load()
+      setEditing(null); setMsg('Coupon saved'); load()
     } catch (x) { setErr(errorMessage(x)) }
   }
   async function toggle(c: Coupon) {
@@ -46,23 +46,23 @@ export default function AdminCoupons() {
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-slate-800">Coupon</h1>
-        <Button onClick={() => setEditing({ id: null, form: empty() })}>Thêm mã giảm giá</Button>
+        <Button onClick={() => setEditing({ id: null, form: empty() })}>Add coupon</Button>
       </div>
       <div className="overflow-x-auto rounded-xl border bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">Mã</th><th className="p-3">Giảm</th><th className="p-3">Đơn tối thiểu</th><th className="p-3">Đã dùng</th><th className="p-3">Hiệu lực</th><th className="p-3">Trạng thái</th><th className="p-3" /></tr></thead>
+          <thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">Code</th><th className="p-3">Discount</th><th className="p-3">Minimum order</th><th className="p-3">Used</th><th className="p-3">Validity</th><th className="p-3">Status</th><th className="p-3" /></tr></thead>
           <tbody>
             {items.map((c) => (
               <tr key={c.id} className="border-t">
                 <td className="p-3"><p className="font-bold">{c.code}</p><p className="text-xs text-slate-500">{c.description}</p></td>
-                <td className="p-3">{c.discountType === 'PERCENT' ? `${c.discountValue}%${c.maxDiscount ? ` (tối đa ${vnd(c.maxDiscount)})` : ''}` : vnd(c.discountValue)}</td>
+                <td className="p-3">{c.discountType === 'PERCENT' ? `${c.discountValue}%${c.maxDiscount ? ` (up to ${vnd(c.maxDiscount)})` : ''}` : vnd(c.discountValue)}</td>
                 <td className="p-3">{vnd(c.minOrderAmount)}</td>
                 <td className="p-3">{c.usedCount}/{c.usageLimit}</td>
                 <td className="p-3 text-slate-600">{day(c.validFrom)} → {day(c.validTo)}</td>
-                <td className="p-3"><Badge status={c.active ? 'ACTIVE' : 'INACTIVE'} label={c.active ? 'Đang bật' : 'Đã tắt'} /></td>
+                <td className="p-3"><Badge status={c.active ? 'ACTIVE' : 'INACTIVE'} label={c.active ? 'On' : 'Off'} /></td>
                 <td className="space-x-2 p-3 text-right">
-                  <Button variant="secondary" onClick={() => setEditing({ id: c.id, form: { code: c.code, description: c.description ?? '', discountType: c.discountType, discountValue: c.discountValue, maxDiscount: c.maxDiscount, minOrderAmount: c.minOrderAmount, usageLimit: c.usageLimit, validFrom: c.validFrom, validTo: c.validTo } })}>Sửa</Button>
-                  <Button variant={c.active ? 'danger' : 'primary'} onClick={() => toggle(c)}>{c.active ? 'Tắt' : 'Bật'}</Button>
+                  <Button variant="secondary" onClick={() => setEditing({ id: c.id, form: { code: c.code, description: c.description ?? '', discountType: c.discountType, discountValue: c.discountValue, maxDiscount: c.maxDiscount, minOrderAmount: c.minOrderAmount, usageLimit: c.usageLimit, validFrom: c.validFrom, validTo: c.validTo } })}>Edit</Button>
+                  <Button variant={c.active ? 'danger' : 'primary'} onClick={() => toggle(c)}>{c.active ? 'Turn off' : 'Turn on'}</Button>
                 </td>
               </tr>
             ))}
@@ -70,22 +70,22 @@ export default function AdminCoupons() {
         </table>
       </div>
 
-      <Modal open={!!editing} title={editing?.id ? 'Sửa mã giảm giá' : 'Thêm mã giảm giá'} onClose={() => setEditing(null)}>
+      <Modal open={!!editing} title={editing?.id ? 'Edit coupon' : 'Add coupon'} onClose={() => setEditing(null)}>
         {editing && (
           <form onSubmit={save} className="space-y-3 text-sm">
-            <label className="block"><span className="mb-1 block font-medium">Mã</span><input className={input} required value={editing.form.code} onChange={(e) => set('code', e.target.value.toUpperCase())} /></label>
-            <label className="block"><span className="mb-1 block font-medium">Mô tả</span><input className={input} value={editing.form.description ?? ''} onChange={(e) => set('description', e.target.value)} /></label>
+            <label className="block"><span className="mb-1 block font-medium">Code</span><input className={input} required value={editing.form.code} onChange={(e) => set('code', e.target.value.toUpperCase())} /></label>
+            <label className="block"><span className="mb-1 block font-medium">Description</span><input className={input} value={editing.form.description ?? ''} onChange={(e) => set('description', e.target.value)} /></label>
             <div className="grid grid-cols-2 gap-3">
-              <label className="block"><span className="mb-1 block font-medium">Loại giảm</span>
-                <select className={input} value={editing.form.discountType} onChange={(e) => set('discountType', e.target.value)}><option value="PERCENT">Phần trăm</option><option value="FIXED">Số tiền cố định</option></select></label>
-              <label className="block"><span className="mb-1 block font-medium">Mức giảm</span><input className={input} type="number" min="1" required value={editing.form.discountValue} onChange={(e) => set('discountValue', Number(e.target.value))} /></label>
-              {editing.form.discountType === 'PERCENT' && <label className="block"><span className="mb-1 block font-medium">Giảm tối đa (đ)</span><input className={input} type="number" min="0" value={editing.form.maxDiscount ?? 0} onChange={(e) => set('maxDiscount', Number(e.target.value))} /></label>}
-              <label className="block"><span className="mb-1 block font-medium">Đơn tối thiểu (đ)</span><input className={input} type="number" min="0" required value={editing.form.minOrderAmount} onChange={(e) => set('minOrderAmount', Number(e.target.value))} /></label>
-              <label className="block"><span className="mb-1 block font-medium">Số lượt dùng</span><input className={input} type="number" min="1" required value={editing.form.usageLimit} onChange={(e) => set('usageLimit', Number(e.target.value))} /></label>
-              <label className="block"><span className="mb-1 block font-medium">Từ ngày</span><input className={input} type="date" required value={day(editing.form.validFrom)} onChange={(e) => set('validFrom', e.target.value)} /></label>
-              <label className="block"><span className="mb-1 block font-medium">Đến ngày</span><input className={input} type="date" required value={day(editing.form.validTo)} onChange={(e) => set('validTo', e.target.value)} /></label>
+              <label className="block"><span className="mb-1 block font-medium">Discount type</span>
+                <select className={input} value={editing.form.discountType} onChange={(e) => set('discountType', e.target.value)}><option value="PERCENT">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
+              <label className="block"><span className="mb-1 block font-medium">Discount</span><input className={input} type="number" min="1" required value={editing.form.discountValue} onChange={(e) => set('discountValue', Number(e.target.value))} /></label>
+              {editing.form.discountType === 'PERCENT' && <label className="block"><span className="mb-1 block font-medium">Maximum discount (VND)</span><input className={input} type="number" min="0" value={editing.form.maxDiscount ?? 0} onChange={(e) => set('maxDiscount', Number(e.target.value))} /></label>}
+              <label className="block"><span className="mb-1 block font-medium">Minimum order (VND)</span><input className={input} type="number" min="0" required value={editing.form.minOrderAmount} onChange={(e) => set('minOrderAmount', Number(e.target.value))} /></label>
+              <label className="block"><span className="mb-1 block font-medium">Number of uses</span><input className={input} type="number" min="1" required value={editing.form.usageLimit} onChange={(e) => set('usageLimit', Number(e.target.value))} /></label>
+              <label className="block"><span className="mb-1 block font-medium">From date</span><input className={input} type="date" required value={day(editing.form.validFrom)} onChange={(e) => set('validFrom', e.target.value)} /></label>
+              <label className="block"><span className="mb-1 block font-medium">To date</span><input className={input} type="date" required value={day(editing.form.validTo)} onChange={(e) => set('validTo', e.target.value)} /></label>
             </div>
-            <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setEditing(null)}>Huỷ</Button><Button type="submit">Lưu</Button></div>
+            <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setEditing(null)}>Cancel</Button><Button type="submit">Save</Button></div>
           </form>
         )}
       </Modal>

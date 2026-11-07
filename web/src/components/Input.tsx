@@ -28,8 +28,8 @@ const Input = forwardRef<HTMLInputElement, Props>(({ label, error, className = '
             type="button"
             tabIndex={-1}
             onClick={(e) => { e.preventDefault(); setShow((s) => !s) }}
-            aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-            title={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            aria-label={show ? 'Hide password' : 'Show password'}
+            title={show ? 'Hide password' : 'Show password'}
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-slate-400 hover:text-brand-600"
           >
             <Eye off={show} />

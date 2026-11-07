@@ -35,15 +35,15 @@ public class MailService {
             MimeMessageHelper h = new MimeMessageHelper(msg, true, "UTF-8");
             h.setFrom(from, fromName == null || fromName.isBlank() ? from : fromName);
             h.setTo(to);
-            h.setSubject("Mã xác minh Vehicle Rental: " + code);
-            String text = "Mã xác minh của bạn là: " + code
-                    + "\nMã có hiệu lực trong 5 phút. Nếu không phải bạn yêu cầu, hãy bỏ qua email này.\n\nVehicle Rental System";
+            h.setSubject("Vehicle Rental verification code: " + code);
+            String text = "Your verification code is: " + code
+                    + "\nThis code is valid for 5 minutes. If you did not request it, please ignore this email.\n\nVehicle Rental System";
             h.setText(text, html(code));
             sender.send(msg);
-            log.info("Đã gửi mã xác minh tới {}", to);
+            log.info("Verification code sent to {}", to);
             return true;
         } catch (Exception e) {
-            throw new IllegalStateException("Gửi email thất bại: " + e.getMessage(), e);
+            throw new IllegalStateException("Failed to send email: " + e.getMessage(), e);
         }
     }
 
@@ -58,37 +58,37 @@ public class MailService {
         return "<!DOCTYPE html><html lang=\"vi\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>"
                 + "<body style=\"margin:0;padding:0;background:#eaf0f7;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif\">"
                 // dòng xem trước trong hộp thư
-                + "<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;color:#eaf0f7\">Mã xác minh của bạn là " + code + ", có hiệu lực trong 5 phút.</div>"
+                + "<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;color:#eaf0f7\">Your verification code is " + code + ", valid for 5 minutes.</div>"
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#eaf0f7;padding:32px 12px\"><tr><td align=\"center\">"
                 + "<table role=\"presentation\" width=\"520\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:520px;width:100%;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(31,64,99,.15)\">"
                 // đầu thư: nền xanh navy, vạch vàng phía dưới
                 + "<tr><td align=\"center\" style=\"background:#1f4063;background-image:linear-gradient(135deg,#142a42 0%,#1f4063 55%,#3a6ea5 100%);padding:34px 24px 28px\">"
                 + "<div style=\"display:inline-block;width:64px;height:64px;line-height:64px;border-radius:32px;background:#ffffff;font-size:32px\">&#128663;</div>"
                 + "<div style=\"margin-top:14px;font-size:24px;font-weight:800;color:#ffffff;letter-spacing:.5px\">Vehicle Rental</div>"
-                + "<div style=\"margin-top:4px;font-size:13px;color:#b8cde4\">Thuê xe tự lái &middot; Giá rõ ràng &middot; Nhận xe đúng hẹn</div></td></tr>"
+                + "<div style=\"margin-top:4px;font-size:13px;color:#b8cde4\">Self-drive rentals &middot; Clear pricing &middot; On-time pickup</div></td></tr>"
                 + "<tr><td style=\"background:#f2b632;height:5px;line-height:5px;font-size:0\">&nbsp;</td></tr>"
                 // nội dung chính
                 + "<tr><td style=\"padding:36px 32px 10px;text-align:center\">"
-                + "<h1 style=\"margin:0 0 10px;font-size:22px;line-height:1.3;color:#142a42\">Xác minh địa chỉ email của bạn</h1>"
-                + "<p style=\"margin:0 0 26px;font-size:15px;line-height:1.65;color:#475569\">Cảm ơn bạn đã sử dụng Vehicle Rental.<br>Nhập mã gồm 6 chữ số dưới đây vào ứng dụng để tiếp tục.</p>"
+                + "<h1 style=\"margin:0 0 10px;font-size:22px;line-height:1.3;color:#142a42\">Verify your email address</h1>"
+                + "<p style=\"margin:0 0 26px;font-size:15px;line-height:1.65;color:#475569\">Thank you for using Vehicle Rental.<br>Enter the 6-digit code below in the app to continue.</p>"
                 + "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" align=\"center\" style=\"margin:0 auto 22px\"><tr>" + digits + "</tr></table>"
-                + "<div style=\"display:inline-block;background:#eef3f9;border-radius:999px;padding:8px 18px;font-size:13px;color:#1f4063\">&#9201; Mã hết hạn sau <b>5 phút</b></div>"
+                + "<div style=\"display:inline-block;background:#eef3f9;border-radius:999px;padding:8px 18px;font-size:13px;color:#1f4063\">&#9201; Code expires in <b>5 minutes</b></div>"
                 + "</td></tr>"
                 // lưu ý an toàn
                 + "<tr><td style=\"padding:28px 32px 8px\">"
                 + "<div style=\"background:#fff7ed;border:1px solid #fde1b8;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.6;color:#92400e\">"
-                + "<b>&#128274; Lưu ý an toàn:</b> Vehicle Rental không bao giờ yêu cầu mã này qua điện thoại hay tin nhắn. Tuyệt đối không chia sẻ mã cho bất kỳ ai. "
-                + "Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email, tài khoản của bạn vẫn an toàn.</div></td></tr>"
+                + "<b>&#128274; Safety notice:</b> Vehicle Rental never asks for this code by phone or message. Never share it with anyone. "
+                + "If you did not make this request, please ignore this email, your account is still safe.</div></td></tr>"
                 // ba điểm nổi bật
                 + "<tr><td style=\"padding:26px 26px 30px\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\"><tr>"
-                + "<td " + feature + "><div style=\"font-size:22px\">&#128176;</div>Giá &amp; tiền cọc<br>rõ ràng</td>"
-                + "<td " + feature + "><div style=\"font-size:22px\">&#9989;</div>Chủ xe<br>được xác thực</td>"
-                + "<td " + feature + "><div style=\"font-size:22px\">&#128172;</div>Hỗ trợ<br>7AM &ndash; 10PM</td>"
+                + "<td " + feature + "><div style=\"font-size:22px\">&#128176;</div>Clear pricing<br>&amp; deposit</td>"
+                + "<td " + feature + "><div style=\"font-size:22px\">&#9989;</div>Verified<br>owners</td>"
+                + "<td " + feature + "><div style=\"font-size:22px\">&#128172;</div>Support<br>7AM &ndash; 10PM</td>"
                 + "</tr></table></td></tr>"
                 // chân thư
                 + "<tr><td style=\"background:#f8fafc;border-top:1px solid #e2e8f0;padding:20px 28px;text-align:center;font-size:12px;line-height:1.7;color:#94a3b8\">"
-                + "<b style=\"color:#64748b\">Vehicle Rental System</b><br>84A Nguyên Hồng, TP. Hồ Chí Minh<br>"
-                + "Đây là email tự động, vui lòng không trả lời thư này.</td></tr>"
+                + "<b style=\"color:#64748b\">Vehicle Rental System</b><br>84A Nguyên Hồng, Ho Chi Minh City<br>"
+                + "This is an automated email, please do not reply.</td></tr>"
                 + "</table></td></tr></table></body></html>";
     }
 }

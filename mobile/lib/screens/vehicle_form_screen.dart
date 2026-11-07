@@ -112,7 +112,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         await VehicleService.create(input);
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_isEdit ? 'Đã cập nhật xe' : 'Đăng xe thành công')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_isEdit ? 'Vehicle updated' : 'Vehicle listed successfully')));
       context.pop();
     } catch (e) {
       setState(() => _error = errorMessage(e));
@@ -124,7 +124,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isEdit ? 'Sửa thông tin xe' : 'Đăng xe mới')),
+      appBar: AppBar(title: Text(_isEdit ? 'Edit vehicle details' : 'List a new vehicle')),
       body: _body(),
     );
   }
@@ -134,10 +134,10 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     if (!_ready) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_error ?? 'Không tải được dữ liệu', style: const TextStyle(color: AppColors.danger)),
+          Text(_error ?? 'Could not load data', style: const TextStyle(color: AppColors.danger)),
           TextButton(
             onPressed: () { setState(() { _loading = true; _error = null; }); _load(); },
-            child: const Text('Thử lại'),
+            child: const Text('Try again'),
           ),
         ]),
       );
@@ -149,82 +149,82 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         children: [
           DropdownButtonFormField<int>(
             value: _brandId,
-            decoration: const InputDecoration(labelText: 'Hãng xe', prefixIcon: Icon(Icons.directions_car_outlined)),
+            decoration: const InputDecoration(labelText: 'Brand', prefixIcon: Icon(Icons.directions_car_outlined)),
             items: _brands.map((b) => DropdownMenuItem(value: b.id, child: Text(b.name))).toList(),
             onChanged: (v) => setState(() => _brandId = v),
-            validator: (v) => v == null ? 'Vui lòng chọn hãng xe' : null,
+            validator: (v) => v == null ? 'Please choose a brand' : null,
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<int>(
             value: _categoryId,
-            decoration: const InputDecoration(labelText: 'Loại xe', prefixIcon: Icon(Icons.category_outlined)),
+            decoration: const InputDecoration(labelText: 'Category', prefixIcon: Icon(Icons.category_outlined)),
             items: _categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
             onChanged: (v) => setState(() => _categoryId = v),
-            validator: (v) => v == null ? 'Vui lòng chọn loại xe' : null,
+            validator: (v) => v == null ? 'Please choose a category' : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _model,
-            decoration: const InputDecoration(labelText: 'Dòng xe (Vios, CX-5...)'),
+            decoration: const InputDecoration(labelText: 'Model (Vios, CX-5...)'),
             validator: (v) {
               final s = (v ?? '').trim();
-              if (s.isEmpty) return 'Vui lòng nhập tên dòng xe';
-              return s.length > 100 ? 'Tối đa 100 ký tự' : null;
+              if (s.isEmpty) return 'Please enter the model name';
+              return s.length > 100 ? 'Maximum 100 characters' : null;
             },
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _plate,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'Biển số', hintText: '51K-123.45'),
-            validator: (v) => RegExp(r'^\d{2}[A-Za-z]{1,2}\d?-\d{3}\.\d{2}$').hasMatch((v ?? '').trim()) ? null : 'Biển số dạng 51K-123.45',
+            decoration: const InputDecoration(labelText: 'License plate', hintText: '51K-123.45'),
+            validator: (v) => RegExp(r'^\d{2}[A-Za-z]{1,2}\d?-\d{3}\.\d{2}$').hasMatch((v ?? '').trim()) ? null : 'License plate format, e.g. 51K-123.45',
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _color,
-            decoration: const InputDecoration(labelText: 'Màu xe'),
-            validator: (v) => (v ?? '').length > 30 ? 'Tối đa 30 ký tự' : null,
+            decoration: const InputDecoration(labelText: 'Color'),
+            validator: (v) => (v ?? '').length > 30 ? 'Maximum 30 characters' : null,
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             value: _transmission,
-            decoration: const InputDecoration(labelText: 'Hộp số'),
+            decoration: const InputDecoration(labelText: 'Transmission'),
             items: const [
-              DropdownMenuItem(value: 'AUTO', child: Text('Số tự động')),
-              DropdownMenuItem(value: 'MANUAL', child: Text('Số sàn')),
+              DropdownMenuItem(value: 'AUTO', child: Text('Automatic')),
+              DropdownMenuItem(value: 'MANUAL', child: Text('Manual')),
             ],
             onChanged: (v) => setState(() => _transmission = v!),
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             value: _fuel,
-            decoration: const InputDecoration(labelText: 'Nhiên liệu'),
+            decoration: const InputDecoration(labelText: 'Fuel'),
             items: const [
-              DropdownMenuItem(value: 'GASOLINE', child: Text('Xăng')),
-              DropdownMenuItem(value: 'DIESEL', child: Text('Dầu')),
-              DropdownMenuItem(value: 'ELECTRIC', child: Text('Điện')),
+              DropdownMenuItem(value: 'GASOLINE', child: Text('Gasoline')),
+              DropdownMenuItem(value: 'DIESEL', child: Text('Diesel')),
+              DropdownMenuItem(value: 'ELECTRIC', child: Text('Electric')),
               DropdownMenuItem(value: 'HYBRID', child: Text('Hybrid')),
             ],
             onChanged: (v) => setState(() => _fuel = v!),
           ),
           const SizedBox(height: 14),
           Row(children: [
-            Expanded(child: _numField(_seats, 'Số chỗ', (n) => (n < 1 || n > 16) ? 'Từ 1 đến 16' : null)),
+            Expanded(child: _numField(_seats, 'Seats', (n) => (n < 1 || n > 16) ? 'From 1 to 16' : null)),
             const SizedBox(width: 12),
-            Expanded(child: _numField(_year, 'Năm sản xuất', (n) => (n < 1990 || n > 2100) ? 'Năm không hợp lệ' : null)),
+            Expanded(child: _numField(_year, 'Year of manufacture', (n) => (n < 1990 || n > 2100) ? 'Invalid year' : null)),
           ]),
           const SizedBox(height: 14),
-          _numField(_mileage, 'Số km đã đi', (n) => null),
+          _numField(_mileage, 'Mileage', (n) => null),
           const SizedBox(height: 14),
-          _numField(_price, 'Giá thuê / ngày (đ)', (n) => n < 50000 ? 'Tối thiểu 50.000đ' : null),
+          _numField(_price, 'Rental price / day (VND)', (n) => n < 50000 ? 'Minimum 50,000 VND' : null),
           const SizedBox(height: 14),
-          _numField(_deposit, 'Tiền cọc (đ)', (n) => null),
+          _numField(_deposit, 'Deposit (VND)', (n) => null),
           const SizedBox(height: 14),
           TextFormField(
             controller: _desc,
             maxLines: 4,
-            decoration: const InputDecoration(labelText: 'Mô tả', alignLabelWithHint: true),
-            validator: (v) => (v ?? '').length > 2000 ? 'Tối đa 2000 ký tự' : null,
+            decoration: const InputDecoration(labelText: 'Description', alignLabelWithHint: true),
+            validator: (v) => (v ?? '').length > 2000 ? 'Maximum 2000 characters' : null,
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -235,7 +235,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
             onPressed: _saving ? null : _save,
             child: _saving
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : Text(_isEdit ? 'Lưu thay đổi' : 'Đăng xe'),
+                : Text(_isEdit ? 'Save changes' : 'List a car'),
           ),
         ],
       ),
@@ -251,7 +251,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       decoration: InputDecoration(labelText: label),
       validator: (v) {
         final n = int.tryParse((v ?? '').trim());
-        if (n == null) return 'Vui lòng nhập số';
+        if (n == null) return 'Please enter a number';
         return check(n);
       },
     );

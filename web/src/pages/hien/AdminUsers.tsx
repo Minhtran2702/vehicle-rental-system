@@ -8,11 +8,11 @@ import Pagination from '../../components/Pagination'
 import Spinner from '../../components/Spinner'
 import Toast from '../../components/Toast'
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('vi-VN')
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB')
 const TABS = [
-  { v: '', t: 'Tất cả' },
-  { v: 'ACTIVE', t: 'Đang hoạt động' },
-  { v: 'LOCKED', t: 'Bị khoá' },
+  { v: '', t: 'All' },
+  { v: 'ACTIVE', t: 'Active' },
+  { v: 'LOCKED', t: 'Locked' },
 ]
 // màu nền avatar chữ cái đầu, chọn theo email để mỗi người một màu cố định
 const TINTS = ['bg-blue-100 text-blue-800', 'bg-amber-100 text-amber-800', 'bg-emerald-100 text-emerald-800', 'bg-purple-100 text-purple-800', 'bg-rose-100 text-rose-800', 'bg-cyan-100 text-cyan-800']
@@ -46,7 +46,7 @@ export default function AdminUsers() {
     try {
       const nu = await setUserStatus(u.id, lock ? 'LOCKED' : 'ACTIVE', reason)
       setData((d) => d && { ...d, items: d.items.map((x) => (x.id === nu.id ? nu : x)) })
-      setMsg(lock ? 'Đã khoá tài khoản' : 'Đã mở khoá tài khoản')
+      setMsg(lock ? 'Account locked' : 'Account unlocked')
     } catch (x) { setErr(errorMessage(x)) } finally { setBusyId('') }
   }
 
@@ -60,8 +60,8 @@ export default function AdminUsers() {
     <div className="mx-auto max-w-5xl">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-brand-900">Người dùng</h1>
-          <p className="text-sm text-slate-500">{data ? `${data.totalItems} tài khoản` : 'Đang tải…'}</p>
+          <h1 className="text-2xl font-extrabold text-brand-900">User</h1>
+          <p className="text-sm text-slate-500">{data ? `${data.totalItems} accounts` : 'Loading…'}</p>
         </div>
         <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
           {TABS.map((t) => (
@@ -73,12 +73,12 @@ export default function AdminUsers() {
 
       <form onSubmit={submit} className="relative mb-4">
         <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm theo tên, email, số điện thoại… (Enter để tìm)"
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email, phone number… (press Enter)"
           className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20" />
       </form>
 
       {!data ? (err ? <p className="text-red-600">{err}</p> : <Spinner />) : data.items.length === 0 ? (
-        <div className="rounded-2xl border bg-white p-10 text-center text-slate-500">Không có người dùng nào khớp.</div>
+        <div className="rounded-2xl border bg-white p-10 text-center text-slate-500">No matching users.</div>
       ) : (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-white shadow-sm">
           {data.items.map((u) => {
@@ -99,13 +99,13 @@ export default function AdminUsers() {
                 <div className="hidden w-32 text-sm text-slate-600 md:block">{u.phone ?? '—'}</div>
                 <div className="hidden w-24 text-sm text-slate-500 md:block">{day(u.createdAt)}</div>
                 <span className={`inline-flex w-28 items-center justify-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${locked ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                  <i className={`h-1.5 w-1.5 rounded-full ${locked ? 'bg-red-500' : 'bg-emerald-500'}`} />{locked ? 'Bị khoá' : 'Hoạt động'}
+                  <i className={`h-1.5 w-1.5 rounded-full ${locked ? 'bg-red-500' : 'bg-emerald-500'}`} />{locked ? 'Locked' : 'Active'}
                 </span>
                 <div className="w-24 text-right">
                   {protectedRow ? <span className="text-xs text-slate-300">—</span> : (
                     <button disabled={busyId === u.id} onClick={(e) => { e.stopPropagation(); toggle(u) }}
                       className={`rounded-lg border px-3 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${locked ? 'border-brand-200 text-brand-700 hover:bg-brand-50' : 'border-red-200 text-red-600 hover:bg-red-50'}`}>
-                      {busyId === u.id ? '…' : locked ? 'Mở khoá' : 'Khoá'}
+                      {busyId === u.id ? '…' : locked ? 'Unlock' : 'Lock'}
                     </button>
                   )}
                 </div>
@@ -115,8 +115,8 @@ export default function AdminUsers() {
         </ul>
       )}
       <Pagination page={data?.page ?? 0} totalPages={data?.totalPages ?? 0} onChange={setPage} />
-      <ReasonModal open={!!lockTarget} title={`Khoá tài khoản ${lockTarget?.email ?? ''}`} hint="Người này sẽ không đăng nhập được nữa. Lý do sẽ hiện cho họ khi đăng nhập."
-        confirmText="Khoá tài khoản" onClose={() => setLockTarget(null)}
+      <ReasonModal open={!!lockTarget} title={`Lock account ${lockTarget?.email ?? ''}`} hint="This person will no longer be able to sign in. The reason will be shown to them when they try to sign in."
+        confirmText="Lock account" onClose={() => setLockTarget(null)}
         onConfirm={async (r) => { const t = lockTarget!; setLockTarget(null); await apply(t, true, r) }} />
       {msg && <Toast text={msg} onDone={() => setMsg('')} />}
       {err && data && <Toast type="error" text={err} onDone={() => setErr('')} />}

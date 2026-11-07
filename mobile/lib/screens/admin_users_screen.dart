@@ -69,11 +69,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       final ok = await showDialog<bool>(
         context: context,
         builder: (_) => AlertDialog(
-          title: const Text('Khoá tài khoản?'),
-          content: Text('${u.email} sẽ không đăng nhập được nữa.'),
+          title: const Text('Lock this account?'),
+          content: Text('${u.email} will no longer be able to sign in.'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Không')),
-            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Khoá')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('No')),
+            TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Lock')),
           ],
         ),
       );
@@ -86,7 +86,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         final i = _items.indexWhere((x) => x.id == nu.id);
         if (i >= 0) _items[i] = nu;
       });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(lock ? 'Đã khoá tài khoản' : 'Đã mở khoá tài khoản')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(lock ? 'Account locked' : 'Account unlocked')));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))));
     }
@@ -101,7 +101,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Người dùng')),
+      appBar: AppBar(title: const Text('User')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -110,7 +110,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
             textInputAction: TextInputAction.search,
             onSubmitted: (_) => _reload(),
             decoration: InputDecoration(
-              hintText: 'Tên, email, số điện thoại…',
+              hintText: 'Name, email, phone number…',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: IconButton(icon: const Icon(Icons.close), onPressed: () { _q.clear(); _reload(); }),
               filled: true,
@@ -123,9 +123,9 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(children: [
-            _chip('Tất cả', null), const SizedBox(width: 8), _chip('Hoạt động', 'ACTIVE'), const SizedBox(width: 8), _chip('Bị khoá', 'LOCKED'),
+            _chip('All', null), const SizedBox(width: 8), _chip('Active', 'ACTIVE'), const SizedBox(width: 8), _chip('Locked', 'LOCKED'),
             const Spacer(),
-            Text('$_total người', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+            Text('${_total} people', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
           ]),
         ),
         Expanded(child: _list()),
@@ -138,11 +138,11 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(_error!, style: const TextStyle(color: AppColors.danger)),
         const SizedBox(height: 12),
-        OutlinedButton(onPressed: _reload, child: const Text('Thử lại')),
+        OutlinedButton(onPressed: _reload, child: const Text('Try again')),
       ]));
     }
     if (_items.isEmpty) {
-      return _loading ? const Center(child: CircularProgressIndicator()) : const Center(child: Text('Không có người dùng nào.', style: TextStyle(color: AppColors.muted)));
+      return _loading ? const Center(child: CircularProgressIndicator()) : const Center(child: Text('No users found.', style: TextStyle(color: AppColors.muted)));
     }
     return RefreshIndicator(
       onRefresh: _reload,
@@ -159,12 +159,12 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           return ListTile(
             leading: CircleAvatar(backgroundColor: AppColors.brandSoft, child: Text(u.fullName.isEmpty ? '?' : u.fullName[0].toUpperCase())),
             title: Text(u.fullName, style: const TextStyle(fontWeight: FontWeight.w600)),
-            subtitle: Text('${u.email}${u.isAdmin ? ' · Admin' : ''}${u.locked ? ' · Bị khoá' : ''}'),
+            subtitle: Text('${u.email}${u.isAdmin ? ' · Admin' : ''}${u.locked ? ' · Locked' : ''}'),
             trailing: u.isAdmin
                 ? null
                 : TextButton(
                     onPressed: () => _toggle(u),
-                    child: Text(u.locked ? 'Mở khoá' : 'Khoá', style: TextStyle(color: u.locked ? AppColors.brand : AppColors.danger)),
+                    child: Text(u.locked ? 'Unlock' : 'Lock', style: TextStyle(color: u.locked ? AppColors.brand : AppColors.danger)),
                   ),
           );
         },

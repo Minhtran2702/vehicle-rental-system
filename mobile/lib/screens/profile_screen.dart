@@ -93,7 +93,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ));
       if (!mounted) return;
       setState(() => _profile = updated);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã đổi ảnh đại diện')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile photo updated')));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e))));
     }
@@ -120,7 +120,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await context.read<AuthProvider>().updateName(updated.fullName);
       if (!mounted) return;
       setState(() => _profile = updated);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã lưu hồ sơ')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile saved')));
     } catch (e) {
       setState(() => _error = errorMessage(e));
     } finally {
@@ -131,7 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Hồ sơ của tôi')),
+      appBar: AppBar(title: const Text('My profile')),
       body: _body(),
     );
   }
@@ -141,10 +141,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (_profile == null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_error ?? 'Không tải được hồ sơ', style: const TextStyle(color: AppColors.danger)),
+          Text(_error ?? 'Could not load profile', style: const TextStyle(color: AppColors.danger)),
           TextButton(
             onPressed: () { setState(() { _loading = true; _error = null; }); _load(); },
-            child: const Text('Thử lại'),
+            child: const Text('Try again'),
           ),
         ]),
       );
@@ -175,23 +175,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextFormField(
             initialValue: _profile!.email,
             enabled: false,
-            decoration: const InputDecoration(labelText: 'Email (không đổi được)', prefixIcon: Icon(Icons.email_outlined)),
+            decoration: const InputDecoration(labelText: 'Email (cannot be changed)', prefixIcon: Icon(Icons.email_outlined)),
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _name,
-            decoration: const InputDecoration(labelText: 'Họ và tên', prefixIcon: Icon(Icons.person_outline)),
-            validator: (v) => (v == null || v.trim().isEmpty) ? 'Vui lòng nhập họ tên' : null,
+            decoration: const InputDecoration(labelText: 'Full name', prefixIcon: Icon(Icons.person_outline)),
+            validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your full name' : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Số điện thoại', prefixIcon: Icon(Icons.phone_outlined)),
+            decoration: const InputDecoration(labelText: 'Phone number', prefixIcon: Icon(Icons.phone_outlined)),
             validator: (v) {
               final s = (v ?? '').trim();
               if (s.isEmpty) return null; // được để trống
-              return RegExp(r'^0\d{9}$').hasMatch(s) ? null : 'Số điện thoại gồm 10 số, bắt đầu bằng 0';
+              return RegExp(r'^0\d{9}$').hasMatch(s) ? null : 'Phone number must have 10 digits and start with 0';
             },
           ),
           const SizedBox(height: 14),
@@ -199,16 +199,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
             controller: _dob,
             readOnly: true,
             onTap: _pickDob,
-            decoration: const InputDecoration(labelText: 'Ngày sinh', prefixIcon: Icon(Icons.cake_outlined), suffixIcon: Icon(Icons.calendar_today)),
+            decoration: const InputDecoration(labelText: 'Date of birth', prefixIcon: Icon(Icons.cake_outlined), suffixIcon: Icon(Icons.calendar_today)),
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
             value: _gender,
-            decoration: const InputDecoration(labelText: 'Giới tính', prefixIcon: Icon(Icons.wc)),
+            decoration: const InputDecoration(labelText: 'Gender', prefixIcon: Icon(Icons.wc)),
             items: const [
               DropdownMenuItem(value: 'MALE', child: Text('Nam')),
-              DropdownMenuItem(value: 'FEMALE', child: Text('Nữ')),
-              DropdownMenuItem(value: 'OTHER', child: Text('Khác')),
+              DropdownMenuItem(value: 'FEMALE', child: Text('Female')),
+              DropdownMenuItem(value: 'OTHER', child: Text('Other')),
             ],
             onChanged: (v) => setState(() => _gender = v),
           ),
@@ -216,8 +216,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextFormField(
             controller: _bio,
             maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Giới thiệu bản thân', alignLabelWithHint: true),
-            validator: (v) => (v ?? '').length > 1000 ? 'Tối đa 1000 ký tự' : null,
+            decoration: const InputDecoration(labelText: 'About me', alignLabelWithHint: true),
+            validator: (v) => (v ?? '').length > 1000 ? 'Maximum 1000 characters' : null,
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -228,7 +228,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             onPressed: _saving ? null : _save,
             child: _saving
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                : const Text('Lưu thay đổi'),
+                : const Text('Save changes'),
           ),
         ],
       ),

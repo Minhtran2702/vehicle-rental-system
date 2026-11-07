@@ -1,7 +1,7 @@
 /// Xe trong danh mục công khai (CV55): thẻ xe, chi tiết xe, bộ lọc. Khớp /api/vehicles của Back-end.
 
-const transmissionNames = {'AUTO': 'Số tự động', 'MANUAL': 'Số sàn'};
-const fuelNames = {'GASOLINE': 'Xăng', 'DIESEL': 'Dầu', 'ELECTRIC': 'Điện', 'HYBRID': 'Hybrid'};
+const transmissionNames = {'AUTO': 'Automatic', 'MANUAL': 'Manual'};
+const fuelNames = {'GASOLINE': 'Gasoline', 'DIESEL': 'Diesel', 'ELECTRIC': 'Electric', 'HYBRID': 'Hybrid'};
 
 class CatalogCard {
   final String id;
@@ -147,7 +147,7 @@ class CatalogReview {
   const CatalogReview(this.customerName, this.rating, this.comment, this.createdAt);
 
   factory CatalogReview.fromJson(Map<String, dynamic> j) => CatalogReview(
-        j['customerName'] as String? ?? 'Khách',
+        j['customerName'] as String? ?? 'Customer',
         (j['rating'] as num).toInt(),
         j['comment'] as String?,
         (j['createdAt'] as String).substring(0, 10),

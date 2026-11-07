@@ -11,13 +11,13 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
-        @NotBlank(message = "Vui lòng nhập họ tên") @Size(max = 150, message = "Họ tên tối đa 150 ký tự") String fullName,
-        @NotBlank(message = "Vui lòng nhập email") @Email(message = "Email không hợp lệ") @Pattern(regexp = EmailRules.REGEX, message = "Email không hợp lệ (ví dụ: ten@gmail.com)") @Size(max = 150) String email,
-        @Pattern(regexp = PhoneRules.REGEX, message = "Số điện thoại gồm 10 số") String phone,
-        @NotBlank(message = "Vui lòng nhập mật khẩu")
-        @Size(min = 8, max = 72, message = "Mật khẩu từ 8 đến 72 ký tự")
-        @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "Mật khẩu cần có cả chữ và số") String password,
-        @NotNull(message = "Vui lòng nhập ngày sinh") @Past(message = "Ngày sinh phải ở quá khứ") LocalDate dateOfBirth,
+        @NotBlank(message = "Please enter your full name") @Size(max = 150, message = "Full name is limited to 150 characters") String fullName,
+        @NotBlank(message = "Please enter your email") @Email(message = "Invalid email") @Pattern(regexp = EmailRules.REGEX, message = "Invalid email (for example: name@gmail.com)") @Size(max = 150) String email,
+        @Pattern(regexp = PhoneRules.REGEX, message = "Phone number must have 10 digits") String phone,
+        @NotBlank(message = "Please enter your password")
+        @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
+        @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).+$", message = "Password must contain both letters and digits") String password,
+        @NotNull(message = "Please enter your date of birth") @Past(message = "Date of birth must be in the past") LocalDate dateOfBirth,
         /** Chứng nhận từ /api/auth/otp/verify sau khi nhập đúng mã gửi về email. */
         String otpProof) {
 }

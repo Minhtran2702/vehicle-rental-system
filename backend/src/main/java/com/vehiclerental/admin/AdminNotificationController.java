@@ -21,7 +21,7 @@ public class AdminNotificationController {
 
     @PostMapping
     public ApiResponse<Broadcast> send(@RequestBody Map<String, String> body) {
-        return ApiResponse.ok("Đã gửi thông báo", service.send(body.get("title"), body.get("message")));
+        return ApiResponse.ok("Notification sent", service.send(body.get("title"), body.get("message")));
     }
 
     @GetMapping

@@ -53,12 +53,12 @@ public class AdminVehicleService {
     @Transactional
     public VehicleRow setStatus(UUID id, String status, String reason) {
         String s = status == null ? "" : status.trim().toUpperCase();
-        if (!s.equals("ACTIVE") && !s.equals("HIDDEN")) throw AppException.badRequest("Trạng thái chỉ có thể là ACTIVE hoặc HIDDEN");
+        if (!s.equals("ACTIVE") && !s.equals("HIDDEN")) throw AppException.badRequest("Status must be ACTIVE or HIDDEN");
         String why = reason == null ? "" : reason.trim();
-        if (s.equals("HIDDEN") && why.isEmpty()) throw AppException.badRequest("Vui lòng nhập lý do ẩn xe");
-        if (why.length() > 300) throw AppException.badRequest("Lý do tối đa 300 ký tự");
-        Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
-        if (s.equals("ACTIVE") && images.countByVehicleId(id) == 0) throw AppException.badRequest("Xe chưa có ảnh nên chưa thể hiện lại");
+        if (s.equals("HIDDEN") && why.isEmpty()) throw AppException.badRequest("Please enter a reason for hiding the vehicle");
+        if (why.length() > 300) throw AppException.badRequest("Reason is limited to 300 characters");
+        Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Vehicle not found"));
+        if (s.equals("ACTIVE") && images.countByVehicleId(id) == 0) throw AppException.badRequest("This vehicle has no photos yet, so it cannot be shown again");
         String old = v.getStatus();
         if (!old.equals(s)) {
             v.setStatus(s);
@@ -66,8 +66,8 @@ public class AdminVehicleService {
             audit.log("VEHICLE_STATUS_CHANGE", "vehicle", id, Map.of("status", old), Map.of("status", s, "reason", why));
             Notification n = new Notification();
             n.setUserId(v.getOwnerId());
-            n.setTitle(s.equals("HIDDEN") ? "Xe của bạn đã bị ẩn" : "Xe của bạn đã được hiện lại");
-            n.setMessage("Xe " + v.getBrand().getName() + " " + v.getModel() + (s.equals("HIDDEN") ? " đã bị quản trị viên ẩn khỏi danh sách cho thuê. Lý do: " + why : " đã được hiện lại trong danh sách cho thuê."));
+            n.setTitle(s.equals("HIDDEN") ? "Your vehicle has been hidden" : "Your vehicle is visible again");
+            n.setMessage("Xe " + v.getBrand().getName() + " " + v.getModel() + (s.equals("HIDDEN") ? " has been hidden from the rental listings by an administrator. Reason: " + why : " is visible again in the rental listings."));
             n.setType("SYSTEM");
             notifications.save(n);
         }

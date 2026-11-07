@@ -1,8 +1,3 @@
-/**
- * Nhận diện ảnh có phải ô tô không, chạy ngay trong trình duyệt (TensorFlow.js + mô hình COCO-SSD), không cần máy chủ hay API key.
- * Mô hình trả về từng vật thể kèm độ tin cậy; lấy điểm cao nhất của các lớp xe 4 bánh (car / truck / bus).
- * Mô hình tải một lần từ CDN lúc dùng lần đầu rồi giữ trong bộ nhớ (cần có mạng).
- */
 export const CAR_MIN_PERCENT = 65
 
 const TF_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js'
@@ -41,7 +36,7 @@ function readImage(file: File): Promise<HTMLImageElement> {
     const url = URL.createObjectURL(file)
     const img = new Image()
     img.onload = () => { URL.revokeObjectURL(url); resolve(img) }
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Không đọc được file ảnh')) }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read the image file')) }
     img.src = url
   })
 }
@@ -49,7 +44,7 @@ function readImage(file: File): Promise<HTMLImageElement> {
 /** Trả về phần trăm giống ô tô (0 - 100). */
 export async function carPercent(file: File): Promise<number> {
   let model: Detector
-  try { model = await getModel() } catch { throw new Error('Không tải được bộ nhận diện ô tô (cần kết nối mạng). Vui lòng thử lại.') }
+  try { model = await getModel() } catch { throw new Error('Could not load the car recognition model (a network connection is required). Please try again.') }
   const img = await readImage(file)
   const found = await model.detect(img, 10, 0.05)
   const best = found.filter((f) => CAR_CLASSES.has(f.class)).reduce((m, f) => Math.max(m, f.score), 0)
@@ -61,7 +56,7 @@ export class CarCheckError extends Error {
   file: File
   percent: number
   constructor(file: File, percent: number) {
-    super(`"${file.name}" chỉ giống ô tô ${percent}% (cần từ ${CAR_MIN_PERCENT}% trở lên). Hãy chọn ảnh chụp rõ chiếc xe.`)
+    super(`"${file.name}" only looks ${percent}% like a car (at least ${CAR_MIN_PERCENT}% is required). Please choose a photo that clearly shows the car.`)
     this.file = file
     this.percent = percent
   }
@@ -73,8 +68,8 @@ export interface RejectedImage { name: string; preview: string | null; percent: 
 export function toRejected(file: File, err: unknown): RejectedImage {
   let preview: string | null = null
   try { preview = URL.createObjectURL(file) } catch { /* bỏ qua */ }
-  if (err instanceof CarCheckError) return { name: file.name, preview, percent: err.percent, message: 'Không giống ô tô' }
-  return { name: file.name, preview, percent: null, message: err instanceof Error ? err.message : 'Không tải lên được' }
+  if (err instanceof CarCheckError) return { name: file.name, preview, percent: err.percent, message: 'Not a car' }
+  return { name: file.name, preview, percent: null, message: err instanceof Error ? err.message : 'Upload failed' }
 }
 
 /** Ném lỗi nếu ảnh không đủ giống ô tô. */

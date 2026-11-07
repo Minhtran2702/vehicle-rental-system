@@ -42,18 +42,18 @@ public class CouponController {
     @PostMapping("/api/admin/coupons")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<CouponDto> create(@Valid @RequestBody CouponRequest req) {
-        return ApiResponse.ok("Đã tạo mã giảm giá", service.create(req));
+        return ApiResponse.ok("Coupon created", service.create(req));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/api/admin/coupons/{id}")
     public ApiResponse<CouponDto> update(@PathVariable Long id, @Valid @RequestBody CouponRequest req) {
-        return ApiResponse.ok("Đã cập nhật mã giảm giá", service.update(id, req));
+        return ApiResponse.ok("Coupon updated", service.update(id, req));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/api/admin/coupons/{id}/active")
     public ApiResponse<CouponDto> setActive(@PathVariable Long id, @RequestBody Map<String, Boolean> body) {
-        return ApiResponse.ok("Đã cập nhật trạng thái", service.setActive(id, Boolean.TRUE.equals(body.get("active"))));
+        return ApiResponse.ok("Status updated", service.setActive(id, Boolean.TRUE.equals(body.get("active"))));
     }
 }

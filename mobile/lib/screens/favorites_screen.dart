@@ -36,7 +36,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Xe yêu thích')),
+      appBar: AppBar(title: const Text('Favorite cars')),
       body: _body(),
     );
   }
@@ -46,7 +46,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(_error!, style: const TextStyle(color: AppColors.danger)),
         const SizedBox(height: 12),
-        OutlinedButton(onPressed: _load, child: const Text('Thử lại')),
+        OutlinedButton(onPressed: _load, child: const Text('Try again')),
       ]));
     }
     final items = _items;
@@ -58,7 +58,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           SizedBox(height: 120),
           Icon(Icons.favorite_border, size: 56, color: AppColors.muted),
           SizedBox(height: 12),
-          Center(child: Text('Bạn chưa thả tim xe nào.', style: TextStyle(color: AppColors.muted))),
+          Center(child: Text('You have not favorited any cars yet.', style: TextStyle(color: AppColors.muted))),
         ]),
       );
     }

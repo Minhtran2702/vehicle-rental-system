@@ -39,7 +39,7 @@ public class ReviewController {
     @PostMapping("/api/reviews")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<ReviewDto> create(@Valid @RequestBody CreateReviewRequest req) {
-        return ApiResponse.ok("Cảm ơn bạn đã đánh giá", service.create(req));
+        return ApiResponse.ok("Thank you for your review", service.create(req));
     }
 
     @GetMapping("/api/vehicles/{vehicleId}/reviews")

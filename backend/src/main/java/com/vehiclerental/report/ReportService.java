@@ -52,14 +52,14 @@ public class ReportService {
     public void create(UUID vehicleId, String reason, String description) {
         UUID me = SecurityUtils.current().id();
         String r = reason == null ? "" : reason.trim().toUpperCase();
-        if (!REASONS.contains(r)) throw AppException.badRequest("Vui lòng chọn lý do báo cáo");
+        if (!REASONS.contains(r)) throw AppException.badRequest("Please choose a reason for the report");
         String d = description == null ? null : description.trim();
-        if (d != null && d.length() > 1000) throw AppException.badRequest("Mô tả tối đa 1000 ký tự");
-        if ("OTHER".equals(r) && (d == null || d.length() < 10)) throw AppException.badRequest("Vui lòng mô tả rõ hơn (tối thiểu 10 ký tự)");
-        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
-        if (v.getOwnerId().equals(me)) throw AppException.badRequest("Bạn không thể báo cáo xe của chính mình");
+        if (d != null && d.length() > 1000) throw AppException.badRequest("Description is limited to 1000 characters");
+        if ("OTHER".equals(r) && (d == null || d.length() < 10)) throw AppException.badRequest("Please describe in more detail (at least 10 characters)");
+        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Vehicle not found"));
+        if (v.getOwnerId().equals(me)) throw AppException.badRequest("You cannot report your own vehicle");
         if (reports.existsByVehicleIdAndReporterIdAndStatus(vehicleId, me, "PENDING")) {
-            throw AppException.conflict("Bạn đã báo cáo xe này, vui lòng chờ quản trị viên xử lý");
+            throw AppException.conflict("You have already reported this vehicle, please wait for an administrator to handle it");
         }
         VehicleReport vr = new VehicleReport();
         vr.setVehicleId(vehicleId);
@@ -80,22 +80,22 @@ public class ReportService {
     /** action: HIDE_VEHICLE (ẩn xe + đánh dấu đã xử lý, cần ghi lý do) | RESOLVE (đã xử lý) | DISMISS (báo cáo không đúng, bỏ qua). */
     @Transactional
     public ReportRow handle(UUID id, String action, String note) {
-        VehicleReport vr = reports.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy báo cáo"));
-        if (!"PENDING".equals(vr.getStatus())) throw AppException.badRequest("Báo cáo này đã được xử lý");
+        VehicleReport vr = reports.findById(id).orElseThrow(() -> AppException.notFound("Report not found"));
+        if (!"PENDING".equals(vr.getStatus())) throw AppException.badRequest("This report has already been handled");
         String a = action == null ? "" : action.trim().toUpperCase();
         String n = note == null ? "" : note.trim();
-        if (n.length() > 500) throw AppException.badRequest("Ghi chú tối đa 500 ký tự");
+        if (n.length() > 500) throw AppException.badRequest("Note is limited to 500 characters");
         String outcome;
         switch (a) {
             case "HIDE_VEHICLE" -> {
-                if (n.isEmpty()) throw AppException.badRequest("Vui lòng nhập lý do ẩn xe");
+                if (n.isEmpty()) throw AppException.badRequest("Please enter a reason for hiding the vehicle");
                 adminVehicles.setStatus(vr.getVehicleId(), "HIDDEN", n);
                 vr.setStatus("RESOLVED");
-                outcome = "Xe đã bị ẩn";
+                outcome = "Vehicle has been hidden";
             }
-            case "RESOLVE" -> { vr.setStatus("RESOLVED"); outcome = "Đã được xử lý"; }
-            case "DISMISS" -> { vr.setStatus("DISMISSED"); outcome = "Đã được xem xét, chưa phát hiện vi phạm"; }
-            default -> throw AppException.badRequest("Hành động không hợp lệ");
+            case "RESOLVE" -> { vr.setStatus("RESOLVED"); outcome = "Handled"; }
+            case "DISMISS" -> { vr.setStatus("DISMISSED"); outcome = "Reviewed, no violation found"; }
+            default -> throw AppException.badRequest("Invalid action");
         }
         vr.setAdminNote(n.isEmpty() ? null : n);
         vr.setHandledAt(LocalDateTime.now());
@@ -104,8 +104,8 @@ public class ReportService {
         Vehicle v = vehicles.findById(vr.getVehicleId()).orElse(null);
         Notification nt = new Notification();
         nt.setUserId(vr.getReporterId());
-        nt.setTitle("Báo cáo của bạn đã được xử lý");
-        nt.setMessage("Báo cáo về xe " + (v == null ? "" : v.getBrand().getName() + " " + v.getModel()) + ": " + outcome + ". Cảm ơn bạn đã góp phần giữ nền tảng an toàn.");
+        nt.setTitle("Your report has been handled");
+        nt.setMessage("Report about vehicle " + (v == null ? "" : v.getBrand().getName() + " " + v.getModel()) + ": " + outcome + ". Thank you for helping keep the platform safe.");
         nt.setType("SYSTEM");
         notifications.save(nt);
         return toRow(vr);
@@ -115,7 +115,7 @@ public class ReportService {
         Vehicle v = vehicles.findById(r.getVehicleId()).orElse(null);
         String owner = v == null ? null : users.findById(v.getOwnerId()).map(u -> u.getFullName()).orElse(null);
         var reporter = users.findById(r.getReporterId()).orElse(null);
-        return new ReportRow(r.getId(), r.getVehicleId(), v == null ? "(xe đã bị xoá)" : v.getBrand().getName() + " " + v.getModel(),
+        return new ReportRow(r.getId(), r.getVehicleId(), v == null ? "(vehicle deleted)" : v.getBrand().getName() + " " + v.getModel(),
                 v == null ? null : v.getStatus(), owner, reporter == null ? null : reporter.getFullName(),
                 reporter == null ? null : reporter.getEmail(), r.getReason(), r.getDescription(), r.getStatus(), r.getAdminNote(),
                 r.getCreatedAt(), r.getHandledAt());

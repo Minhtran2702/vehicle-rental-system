@@ -16,12 +16,12 @@ export default function Favorites() {
 
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-extrabold text-brand-900">Xe yêu thích</h1>
+      <h1 className="mb-1 text-2xl font-extrabold text-brand-900">Favorite cars</h1>
       <p className="mb-5 text-sm text-slate-600">{items.length} xe</p>
       {items.length === 0 ? (
         <div className="rounded-2xl border bg-white p-8 text-center text-slate-600">
-          <p>Bạn chưa thả tim xe nào.</p>
-          <Link to="/vehicles" className="mt-3 inline-block font-semibold text-brand-600 hover:underline">Đi tìm xe</Link>
+          <p>You have not favorited any cars yet.</p>
+          <Link to="/vehicles" className="mt-3 inline-block font-semibold text-brand-600 hover:underline">Find a car</Link>
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

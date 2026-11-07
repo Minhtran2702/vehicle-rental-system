@@ -26,6 +26,6 @@ public class ReportController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<Void> create(@PathVariable UUID id, @RequestBody Map<String, String> body) {
         service.create(id, body.get("reason"), body.get("description"));
-        return ApiResponse.ok("Đã gửi báo cáo, cảm ơn bạn", null);
+        return ApiResponse.ok("Report sent, thank you", null);
     }
 }

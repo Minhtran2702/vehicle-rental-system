@@ -93,7 +93,7 @@ public class OwnerVehicleService {
     /** Luật của dự án: tiền cọc không được lớn hơn giá thuê một ngày. */
     private static void checkDeposit(VehicleRequest r) {
         if (r.securityDeposit().compareTo(r.pricePerDay()) > 0) {
-            throw AppException.badRequest("Tiền cọc không được lớn hơn giá thuê / ngày");
+            throw AppException.badRequest("Deposit cannot be greater than the daily rental price");
         }
     }
 
@@ -103,9 +103,9 @@ public class OwnerVehicleService {
         VehicleRequest r = req.vehicle();
         checkDeposit(r);
         String plate = r.licensePlate().trim().toUpperCase();
-        if (vehicles.existsByLicensePlateIgnoreCase(plate)) throw AppException.conflict("Biển số đã tồn tại");
+        if (vehicles.existsByLicensePlateIgnoreCase(plate)) throw AppException.conflict("License plate already exists");
         List<String> imageUrls = req.imageUrls() == null ? List.of() : req.imageUrls().stream().filter(s -> s != null && !s.isBlank()).toList();
-        if (imageUrls.size() > MAX_IMAGES) throw AppException.badRequest("Tối đa " + MAX_IMAGES + " ảnh");
+        if (imageUrls.size() > MAX_IMAGES) throw AppException.badRequest("Maximum " + MAX_IMAGES + " photos");
 
         Vehicle v = new Vehicle();
         v.setOwnerId(me);
@@ -130,7 +130,7 @@ public class OwnerVehicleService {
         Vehicle v = load(id, false);
         checkDeposit(r);
         String plate = r.licensePlate().trim().toUpperCase();
-        if (vehicles.existsByLicensePlateIgnoreCaseAndIdNot(plate, id)) throw AppException.conflict("Biển số đã tồn tại");
+        if (vehicles.existsByLicensePlateIgnoreCaseAndIdNot(plate, id)) throw AppException.conflict("License plate already exists");
         Map<String, Object> before = snapshot(v);
         applyInfo(v, r);
         v.setLicensePlate(plate);
@@ -144,11 +144,11 @@ public class OwnerVehicleService {
     public VehicleDetail setStatus(UUID id, String status) {
         Vehicle v = load(id, true);
         if ("ACTIVE".equals(status) && images.countByVehicleId(id) == 0) {
-            throw AppException.badRequest("Cần ít nhất 1 ảnh trước khi cho thuê");
+            throw AppException.badRequest("At least 1 photo is required before renting out");
         }
         String old = v.getStatus();
         if ("HIDDEN".equals(old) && !"HIDDEN".equals(status) && !SecurityUtils.current().isAdmin()) {
-            throw AppException.forbidden("Xe đang bị quản trị viên ẩn, vui lòng liên hệ admin");
+            throw AppException.forbidden("This vehicle is hidden by an administrator, please contact admin");
         }
         v.setStatus(status);
         v = vehicles.save(v);
@@ -163,7 +163,7 @@ public class OwnerVehicleService {
     public VehicleDetail addImage(UUID id, String url) {
         Vehicle v = load(id, false);
         long count = images.countByVehicleId(id);
-        if (count >= MAX_IMAGES) throw AppException.badRequest("Tối đa " + MAX_IMAGES + " ảnh");
+        if (count >= MAX_IMAGES) throw AppException.badRequest("Maximum " + MAX_IMAGES + " photos");
         addImageRow(id, url.trim(), count == 0, (short) count);
         return toDetail(v);
     }
@@ -171,7 +171,7 @@ public class OwnerVehicleService {
     @Transactional
     public VehicleDetail removeImage(UUID id, Long imageId) {
         Vehicle v = load(id, false);
-        VehicleImage img = images.findByIdAndVehicleId(imageId, id).orElseThrow(() -> AppException.notFound("Không tìm thấy ảnh"));
+        VehicleImage img = images.findByIdAndVehicleId(imageId, id).orElseThrow(() -> AppException.notFound("Photo not found"));
         boolean wasPrimary = img.isPrimaryImage();
         images.delete(img);
         images.flush();
@@ -190,7 +190,7 @@ public class OwnerVehicleService {
     @Transactional
     public VehicleDetail setPrimaryImage(UUID id, Long imageId) {
         Vehicle v = load(id, false);
-        images.findByIdAndVehicleId(imageId, id).orElseThrow(() -> AppException.notFound("Không tìm thấy ảnh"));
+        images.findByIdAndVehicleId(imageId, id).orElseThrow(() -> AppException.notFound("Photo not found"));
         for (VehicleImage i : images.findByVehicleIdOrderByDisplayOrderAscIdAsc(id)) {
             boolean primary = i.getId().equals(imageId);
             if (i.isPrimaryImage() != primary) {
@@ -241,7 +241,7 @@ public class OwnerVehicleService {
     @Transactional
     public List<MaintenanceDto> deleteMaintenance(UUID id, Long recordId) {
         load(id, true);
-        MaintenanceRecord m = maintenance.findByIdAndVehicleId(recordId, id).orElseThrow(() -> AppException.notFound("Không tìm thấy bản ghi bảo dưỡng"));
+        MaintenanceRecord m = maintenance.findByIdAndVehicleId(recordId, id).orElseThrow(() -> AppException.notFound("Maintenance record not found"));
         Map<String, Object> before = maintenanceSnapshot(m);
         maintenance.delete(m);
         maintenance.flush();
@@ -262,15 +262,15 @@ public class OwnerVehicleService {
 
     /** Lấy xe và kiểm tra quyền: chủ xe luôn được; admin chỉ được khi allowAdmin = true. */
     private Vehicle load(UUID id, boolean allowAdmin) {
-        Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
-        if (allowAdmin) Ownership.requireOwnerOrAdmin(v.getOwnerId(), "xe này");
-        else Ownership.requireOwner(v.getOwnerId(), "xe này");
+        Vehicle v = vehicles.findById(id).orElseThrow(() -> AppException.notFound("Vehicle not found"));
+        if (allowAdmin) Ownership.requireOwnerOrAdmin(v.getOwnerId(), "this vehicle");
+        else Ownership.requireOwner(v.getOwnerId(), "this vehicle");
         return v;
     }
 
     private void applyInfo(Vehicle v, VehicleRequest r) {
-        Brand b = brands.findById(r.brandId()).orElseThrow(() -> AppException.badRequest("Hãng xe không tồn tại"));
-        Category c = categories.findById(r.categoryId()).orElseThrow(() -> AppException.badRequest("Loại xe không tồn tại"));
+        Brand b = brands.findById(r.brandId()).orElseThrow(() -> AppException.badRequest("Brand does not exist"));
+        Category c = categories.findById(r.categoryId()).orElseThrow(() -> AppException.badRequest("Category does not exist"));
         v.setBrand(b);
         v.setCategory(c);
         v.setModel(r.model().trim());

@@ -9,7 +9,7 @@ export default function Modal({ open, title, onClose, children }: Props) {
       <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-semibold">{title}</h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-700" aria-label="Đóng">✕</button>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-700" aria-label="Close">✕</button>
         </div>
         {children}
       </div>

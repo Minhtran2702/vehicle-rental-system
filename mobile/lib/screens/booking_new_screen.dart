@@ -60,7 +60,7 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
   }
 
   String _show(DateTime? d) {
-    if (d == null) return 'Chọn giờ';
+    if (d == null) return 'Select time';
     String two(int n) => n.toString().padLeft(2, '0');
     return '${two(d.day)}/${two(d.month)}/${d.year} ${two(d.hour)}:${two(d.minute)}';
   }
@@ -78,7 +78,7 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
       firstDate: now,
       lastDate: now.add(const Duration(days: 365)),
       selectableDayPredicate: (d) => !_fullBusy(d),
-      helpText: 'Ngày xám là ngày xe đã kín lịch',
+      helpText: 'Gray days are fully booked',
     );
     if (date == null || !mounted) return;
     final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(init));
@@ -96,7 +96,7 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
   Future<void> _check() async {
     if (_from == null || _to == null) return;
     if (!_to!.isAfter(_from!)) {
-      setState(() { _error = 'Giờ trả phải sau giờ nhận'; _avail = null; _quote = null; });
+      setState(() { _error = 'Return time must be after pickup time'; _avail = null; _quote = null; });
       return;
     }
     setState(() { _busy = true; _error = null; });
@@ -125,7 +125,7 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
         _pickup.text.trim(), _return.text.trim(), c.isEmpty ? null : c,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã gửi đơn, chờ chủ xe duyệt')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request sent, waiting for the owner\'s approval')));
       context.go('/me/bookings/$id');
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(e));
@@ -158,33 +158,33 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
     final q = _quote;
     final ready = q != null && _avail?.available == true && _pickup.text.trim().isNotEmpty && _return.text.trim().isNotEmpty;
     return Scaffold(
-      appBar: AppBar(title: const Text('Đặt xe')),
+      appBar: AppBar(title: const Text('Book now')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Row(children: [_timeBox('Nhận xe', _from, true), const SizedBox(width: 10), _timeBox('Trả xe', _to, false)]),
+        Row(children: [_timeBox('Pickup', _from, true), const SizedBox(width: 10), _timeBox('Return', _to, false)]),
         const SizedBox(height: 14),
-        TextField(controller: _pickup, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Địa điểm nhận xe')),
+        TextField(controller: _pickup, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Pickup location')),
         const SizedBox(height: 12),
-        TextField(controller: _return, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Địa điểm trả xe')),
+        TextField(controller: _return, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Return location')),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: TextField(controller: _coupon, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Mã giảm giá (nếu có)'))),
+          Expanded(child: TextField(controller: _coupon, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'Coupon code (optional)'))),
           const SizedBox(width: 10),
           OutlinedButton(
             style: OutlinedButton.styleFrom(minimumSize: const Size(0, 52)), // theme đặt minimumSize rộng vô hạn, trong Row sẽ lỗi
             onPressed: _busy || _from == null || _to == null ? null : _check,
-            child: const Text('Áp dụng'),
+            child: const Text('Apply'),
           ),
         ]),
         const SizedBox(height: 16),
         if (_busy) const Center(child: Padding(padding: EdgeInsets.all(8), child: CircularProgressIndicator())),
         if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.danger)),
         if (_blocks.isNotEmpty) ...[
-          const Text('Xe đã có lịch:', style: TextStyle(fontWeight: FontWeight.w600)),
+          const Text('Booked dates:', style: TextStyle(fontWeight: FontWeight.w600)),
           for (final b in _blocks.take(5)) Text('${_show(b.from)} → ${_show(b.to)}', style: const TextStyle(color: AppColors.muted, fontSize: 13)),
           const SizedBox(height: 12),
         ],
         if (_avail != null && !_avail!.available)
-          Text(_avail!.reason ?? 'Xe không trống trong khoảng thời gian này', style: const TextStyle(color: AppColors.danger)),
+          Text(_avail!.reason ?? 'The vehicle is not available during this period', style: const TextStyle(color: AppColors.danger)),
         if (q != null)
           Container(
             padding: const EdgeInsets.all(16),
@@ -192,18 +192,18 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(q.vehicleName, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
               const SizedBox(height: 8),
-              _row('${vnd(q.pricePerDay)} × ${daysText(q.totalDays)} ngày', vnd(q.subtotal)),
-              if (q.discount > 0) _row('Giảm giá${q.couponCode != null ? ' (${q.couponCode})' : ''}', '-${vnd(q.discount)}'),
-              _row('Thuế VAT 10%', vnd(q.tax)),
-              _row('Tổng cộng', vnd(q.totalAmount), bold: true),
+              _row('${vnd(q.pricePerDay)} × ${daysText(q.totalDays)} days', vnd(q.subtotal)),
+              if (q.discount > 0) _row('Discount${q.couponCode != null ? ' (${q.couponCode})' : ''}', '-${vnd(q.discount)}'),
+              _row('VAT 10%', vnd(q.tax)),
+              _row('Total', vnd(q.totalAmount), bold: true),
               const SizedBox(height: 4),
-              Text('Tiền cọc ${vnd(q.securityDeposit)} chủ xe thu riêng.', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+              Text('Deposit ${vnd(q.securityDeposit)} is collected separately by the owner.', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             ]),
           ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: ready && !_busy ? _book : null, child: const Text('Gửi yêu cầu đặt xe')),
+        FilledButton(onPressed: ready && !_busy ? _book : null, child: const Text('Send booking request')),
         if (q != null && !ready)
-          const Padding(padding: EdgeInsets.only(top: 8), child: Text('Nhập địa điểm nhận và trả xe để đặt.', style: TextStyle(color: AppColors.muted, fontSize: 12))),
+          const Padding(padding: EdgeInsets.only(top: 8), child: Text('Enter pickup and return locations to book.', style: TextStyle(color: AppColors.muted, fontSize: 12))),
       ]),
     );
   }

@@ -59,13 +59,13 @@ class VehicleSummary {
   });
 }
 
-/// 1.500.000 -> "1.500.000 đ"
+/// 1500000 -> "1,500,000 VND"
 String vnd(int n) {
   final s = n.toString();
   final b = StringBuffer();
   for (var i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
     b.write(s[i]);
   }
-  return '$b đ';
+  return '${b} VND';
 }

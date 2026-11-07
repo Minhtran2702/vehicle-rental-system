@@ -49,16 +49,16 @@ public class UserService {
     public void requestDeletion(String reason) {
         User me = currentUser();
         String r = reason == null ? "" : reason.trim();
-        if (r.length() > 500) throw AppException.badRequest("Lý do tối đa 500 ký tự");
-        String msg = me.getFullName() + " (" + me.getEmail() + ") yêu cầu xoá tài khoản."
-                + (r.isEmpty() ? "" : " Lý do: " + r);
+        if (r.length() > 500) throw AppException.badRequest("Reason is limited to 500 characters");
+        String msg = me.getFullName() + " (" + me.getEmail() + ") requested account deletion."
+                + (r.isEmpty() ? "" : " Reason: " + r);
         if (msg.length() > 1000) msg = msg.substring(0, 1000);
         List<Notification> list = new ArrayList<>();
         for (User u : users.findAll()) {
             if (!"ADMIN".equals(u.getRole().getName()) || !"ACTIVE".equals(u.getStatus())) continue;
             Notification n = new Notification();
             n.setUserId(u.getId());
-            n.setTitle("Yêu cầu xoá tài khoản");
+            n.setTitle("Account deletion request");
             n.setMessage(msg);
             n.setType("SYSTEM");
             n.setRefId(me.getId().toString());
@@ -72,7 +72,7 @@ public class UserService {
     /** Hồ sơ người khác: chính chủ và admin thấy đủ, người khác thấy bản đã che. */
     @Transactional
     public UserCardDto card(UUID id) {
-        User u = users.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy người dùng"));
+        User u = users.findById(id).orElseThrow(() -> AppException.notFound("User not found"));
         UserProfile p = profileOf(u.getId());
         if (Ownership.canAccess(u.getId())) {
             return new UserCardDto(u.getId(), u.getFullName(), p.getAvatarUrl(), p.getBio(), u.getPhone(), u.getEmail(),
@@ -106,7 +106,7 @@ public class UserService {
     }
 
     private User currentUser() {
-        return users.findById(SecurityUtils.current().id()).orElseThrow(() -> AppException.unauthorized("Tài khoản không tồn tại"));
+        return users.findById(SecurityUtils.current().id()).orElseThrow(() -> AppException.unauthorized("Account does not exist"));
     }
 
     private UserProfile profileOf(UUID userId) {
@@ -144,7 +144,7 @@ public class UserService {
     @Transactional
     public List<AddressDto> updateAddress(Long id, AddressRequest req) {
         UUID uid = SecurityUtils.current().id();
-        Address a = addresses.findByIdAndUserId(id, uid).orElseThrow(() -> AppException.notFound("Không tìm thấy địa chỉ"));
+        Address a = addresses.findByIdAndUserId(id, uid).orElseThrow(() -> AppException.notFound("Address not found"));
         apply(a, req);
         if (Boolean.TRUE.equals(req.defaultAddress()) && !a.isDefaultAddress()) {
             clearDefault(uid);
@@ -157,7 +157,7 @@ public class UserService {
     @Transactional
     public List<AddressDto> deleteAddress(Long id) {
         UUID uid = SecurityUtils.current().id();
-        Address a = addresses.findByIdAndUserId(id, uid).orElseThrow(() -> AppException.notFound("Không tìm thấy địa chỉ"));
+        Address a = addresses.findByIdAndUserId(id, uid).orElseThrow(() -> AppException.notFound("Address not found"));
         boolean wasDefault = a.isDefaultAddress();
         addresses.delete(a);
         addresses.flush();
@@ -185,7 +185,7 @@ public class UserService {
         a.setWard(blankToNull(r.ward()));
         a.setDistrict(blankToNull(r.district()));
         a.setCity(r.city().trim());
-        a.setCountry(r.country() == null || r.country().isBlank() ? "Việt Nam" : r.country().trim());
+        a.setCountry(r.country() == null || r.country().isBlank() ? "Vietnam" : r.country().trim());
         a.setPostalCode(blankToNull(r.postalCode()));
     }
 

@@ -32,41 +32,41 @@ export function VehicleInfoFields({ d, set, errors }: {
   }, [])
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Select label="Hãng xe" value={d.brandId} onChange={(e) => { const b = cat.brands.find((x) => x.id === Number(e.target.value)); if (b) set({ ...d, brandId: b.id, brand: b.name }) }}>
+      <Select label="Brand" value={d.brandId} onChange={(e) => { const b = cat.brands.find((x) => x.id === Number(e.target.value)); if (b) set({ ...d, brandId: b.id, brand: b.name }) }}>
         {cat.brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
       </Select>
-      <Select label="Loại xe" value={d.categoryId} onChange={(e) => { const c = cat.categories.find((x) => x.id === Number(e.target.value)); if (c) set({ ...d, categoryId: c.id, category: c.name }) }}>
+      <Select label="Category" value={d.categoryId} onChange={(e) => { const c = cat.categories.find((x) => x.id === Number(e.target.value)); if (c) set({ ...d, categoryId: c.id, category: c.name }) }}>
         {cat.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </Select>
-      <div className="sm:col-span-2"><Input label="Dòng xe (ví dụ: Vios, CX-5)" value={d.model} onChange={(e) => set({ ...d, model: e.target.value })} error={errors.model} /></div>
-      <Input label="Màu xe" value={d.color} onChange={(e) => set({ ...d, color: e.target.value })} />
-      <Input label="Số km đã đi" type="number" value={d.mileage} onChange={num('mileage')} error={errors.mileage} />
-      <Input label="Biển số" value={d.plate} onChange={(e) => set({ ...d, plate: e.target.value.toUpperCase() })} error={errors.plate} />
-      <Input label="Năm sản xuất" type="number" value={d.year} onChange={num('year')} error={errors.year} />
-      <Input label="Số chỗ ngồi" type="number" value={d.seats} onChange={num('seats')} error={errors.seats} />
-      <Select label="Hộp số" value={d.transmission} onChange={(e) => set({ ...d, transmission: e.target.value as VehicleDraft['transmission'] })}>
-        <option value="AUTO">Số tự động</option><option value="MANUAL">Số sàn</option>
+      <div className="sm:col-span-2"><Input label="Model (e.g. Vios, CX-5)" value={d.model} onChange={(e) => set({ ...d, model: e.target.value })} error={errors.model} /></div>
+      <Input label="Color" value={d.color} onChange={(e) => set({ ...d, color: e.target.value })} />
+      <Input label="Mileage" type="number" value={d.mileage} onChange={num('mileage')} error={errors.mileage} />
+      <Input label="License plate" value={d.plate} onChange={(e) => set({ ...d, plate: e.target.value.toUpperCase() })} error={errors.plate} />
+      <Input label="Year of manufacture" type="number" value={d.year} onChange={num('year')} error={errors.year} />
+      <Input label="Number of seats" type="number" value={d.seats} onChange={num('seats')} error={errors.seats} />
+      <Select label="Transmission" value={d.transmission} onChange={(e) => set({ ...d, transmission: e.target.value as VehicleDraft['transmission'] })}>
+        <option value="AUTO">Automatic</option><option value="MANUAL">Manual</option>
       </Select>
-      <Select label="Nhiên liệu" value={d.fuel} onChange={(e) => set({ ...d, fuel: e.target.value as VehicleDraft['fuel'] })}>
-        <option value="GASOLINE">Xăng</option><option value="DIESEL">Dầu</option><option value="ELECTRIC">Điện</option><option value="HYBRID">Hybrid</option>
+      <Select label="Fuel" value={d.fuel} onChange={(e) => set({ ...d, fuel: e.target.value as VehicleDraft['fuel'] })}>
+        <option value="GASOLINE">Gasoline</option><option value="DIESEL">Diesel</option><option value="ELECTRIC">Electric</option><option value="HYBRID">Hybrid</option>
       </Select>
-      <Input label="Giá thuê / ngày (VNĐ)" type="number" value={d.pricePerDay} onChange={num('pricePerDay')} error={errors.pricePerDay} />
-      <Input label="Tiền đặt cọc (VNĐ)" type="number" value={d.deposit} onChange={num('deposit')} error={errors.deposit} />
-      <div className="sm:col-span-2"><Textarea label="Mô tả" value={d.description} onChange={(e) => set({ ...d, description: e.target.value })} /></div>
+      <Input label="Rental price / day (VND)" type="number" value={d.pricePerDay} onChange={num('pricePerDay')} error={errors.pricePerDay} />
+      <Input label="Deposit (VND)" type="number" value={d.deposit} onChange={num('deposit')} error={errors.deposit} />
+      <div className="sm:col-span-2"><Textarea label="Description" value={d.description} onChange={(e) => set({ ...d, description: e.target.value })} /></div>
     </div>
   )
 }
 
 export function validateDraft(d: VehicleDraft) {
   const e: Record<string, string> = {}
-  if (d.model.trim().length < 1) e.model = 'Vui lòng nhập dòng xe'
-  if (d.mileage < 0) e.mileage = 'Số km không hợp lệ'
-  if (!/^\d{2}[A-Z]{1,2}\d?-\d{3}\.\d{2}$/i.test(d.plate)) e.plate = 'Biển số dạng 51K-123.45'
-  if (d.year < 1990 || d.year > new Date().getFullYear() + 1) e.year = 'Năm sản xuất không hợp lệ'
-  if (d.seats < 1 || d.seats > 16) e.seats = 'Số chỗ từ 1 đến 16'
-  if (d.pricePerDay < 50000) e.pricePerDay = 'Giá tối thiểu 50.000đ'
-  if (d.deposit < 0) e.deposit = 'Tiền cọc không hợp lệ'
-  else if (d.deposit > d.pricePerDay) e.deposit = 'Tiền cọc không được lớn hơn giá thuê / ngày'
+  if (d.model.trim().length < 1) e.model = 'Please enter the model'
+  if (d.mileage < 0) e.mileage = 'Invalid mileage'
+  if (!/^\d{2}[A-Z]{1,2}\d?-\d{3}\.\d{2}$/i.test(d.plate)) e.plate = 'License plate format, e.g. 51K-123.45'
+  if (d.year < 1990 || d.year > new Date().getFullYear() + 1) e.year = 'Invalid year of manufacture'
+  if (d.seats < 1 || d.seats > 16) e.seats = 'Seats must be from 1 to 16'
+  if (d.pricePerDay < 50000) e.pricePerDay = 'Minimum price is 50,000 VND'
+  if (d.deposit < 0) e.deposit = 'Invalid deposit'
+  else if (d.deposit > d.pricePerDay) e.deposit = 'Deposit cannot be greater than the daily rental price'
   return e
 }
 
@@ -88,14 +88,14 @@ export function LocationFields({ loc, set }: { loc: VehicleLocation; set: (l: Ve
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <div className="space-y-3">
-        {USE_MOCKS && <Input label="Tỉnh / Thành phố" value={loc.city} onChange={(e) => set({ ...loc, city: e.target.value })} />}
+        {USE_MOCKS && <Input label="Province / City" value={loc.city} onChange={(e) => set({ ...loc, city: e.target.value })} />}
         <AddressSearch onPick={(lat, lng, name) => set({ ...loc, lat, lng, address: name })} />
-        <Input label="Địa chỉ nhận xe (số nhà, tên đường)" value={loc.address} maxLength={300} onChange={(e) => set({ ...loc, address: e.target.value })} />
+        <Input label="Pickup address (house number, street)" value={loc.address} maxLength={300} onChange={(e) => set({ ...loc, address: e.target.value })} />
         <div className="grid grid-cols-2 gap-3">
-          <Input label="Vĩ độ" type="number" step="0.0001" value={loc.lat} onChange={(e) => set({ ...loc, lat: Number(e.target.value) })} />
-          <Input label="Kinh độ" type="number" step="0.0001" value={loc.lng} onChange={(e) => set({ ...loc, lng: Number(e.target.value) })} />
+          <Input label="Latitude" type="number" step="0.0001" value={loc.lat} onChange={(e) => set({ ...loc, lat: Number(e.target.value) })} />
+          <Input label="Longitude" type="number" step="0.0001" value={loc.lng} onChange={(e) => set({ ...loc, lng: Number(e.target.value) })} />
         </div>
-        {USE_MOCKS && <Textarea label="Ghi chú nhận / trả xe" value={loc.pickupNote} onChange={(e) => set({ ...loc, pickupNote: e.target.value })} />}
+        {USE_MOCKS && <Textarea label="Pickup / return notes" value={loc.pickupNote} onChange={(e) => set({ ...loc, pickupNote: e.target.value })} />}
       </div>
       <MapPicker lat={loc.lat} lng={loc.lng} onChange={(lat, lng) => set({ ...loc, lat, lng })} />
     </div>
@@ -106,9 +106,9 @@ export const emptyDraft: VehicleDraft = {
   name: '', model: '', color: '', mileage: 0, brand: '', brandId: 0, category: '', categoryId: 0, plate: '', year: 2022, seats: 5, transmission: 'AUTO', fuel: 'GASOLINE',
   pricePerDay: 700000, deposit: 500000, description: '', status: 'ACTIVE',
 }
-export const emptyLoc: VehicleLocation = { address: '', city: 'TP. Hồ Chí Minh', lat: 10.7769, lng: 106.7009, pickupNote: '' }
+export const emptyLoc: VehicleLocation = { address: '', city: 'Ho Chi Minh City', lat: 10.7769, lng: 106.7009, pickupNote: '' }
 
-const STEPS = ['Thông tin', 'Hình ảnh', 'Tiện ích', 'Vị trí']
+const STEPS = ['Information', 'Photos', 'Features', 'Location']
 
 /** Đăng xe mới: 4 bước. */
 export default function VehicleForm() {
@@ -151,32 +151,32 @@ export default function VehicleForm() {
       // Biển số hợp lệ về dạng thì hỏi server xem đã trùng chưa, trùng thì chặn ngay ở bước 1
       if (!e.plate) {
         setChecking(true)
-        try { if (await plateExists(d.plate)) e.plate = 'Biển số đã tồn tại' }
+        try { if (await plateExists(d.plate)) e.plate = 'License plate already exists' }
         catch { /* không hỏi được thì bỏ qua, server vẫn kiểm tra lại lúc đăng xe */ }
         finally { setChecking(false) }
       }
       setErrors(e)
       if (Object.keys(e).length) return
     }
-    if (USE_MOCKS && step === 1 && images.length < 1) { setError('Cần ít nhất 1 ảnh xe'); return }
+    if (USE_MOCKS && step === 1 && images.length < 1) { setError('At least 1 photo of the car is required'); return }
     setStep(step + 1)
   }
 
   async function submit(ev: FormEvent) {
     ev.preventDefault()
-    if (USE_MOCKS && !loc.address.trim()) { setError('Vui lòng nhập địa chỉ nhận xe'); return }
+    if (USE_MOCKS && !loc.address.trim()) { setError('Please enter the pickup address'); return }
     setLoading(true); setError('')
     try { const v = await createVehicle(d, images, features, loc); navigate(`/my-vehicles/${v.id}`) }
     catch (x) {
       const msg = errorMessage(x)
       // Biển số chỉ được server kiểm tra lúc đăng xe, nên nếu trùng thì quay về bước 1 và báo ngay dưới ô Biển số
-      if (/biển số/i.test(msg)) { setStep(0); setErrors({ plate: msg }); setError('') } else setError(msg)
+      if (/license plate/i.test(msg)) { setStep(0); setErrors({ plate: msg }); setError('') } else setError(msg)
     } finally { setLoading(false) }
   }
 
   return (
     <form onSubmit={submit} className="mx-auto max-w-3xl">
-      <h1 className="mb-4 text-2xl font-bold">Đăng xe cho thuê</h1>
+      <h1 className="mb-4 text-2xl font-bold">List a car for rent</h1>
       <ol className="mb-6 flex items-center gap-2 text-sm">
         {STEPS.map((s, i) => (
           <li key={s} className="flex flex-1 items-center gap-2">
@@ -191,18 +191,18 @@ export default function VehicleForm() {
         {step === 0 && <VehicleInfoFields d={d} set={setD} errors={errors} />}
         {step === 1 && (
           <div>
-            <p className="mb-3 text-sm text-slate-500">{USE_MOCKS ? 'Tải tối đa 10 ảnh (JPG/PNG ≤ 5MB). Ảnh đầu tiên là ảnh bìa.' : 'Tối đa 10 ảnh (JPG/PNG/WebP ≤ 5MB). Có thể bỏ qua, thêm ảnh sau. Ảnh đầu tiên là ảnh bìa.'}</p>
+            <p className="mb-3 text-sm text-slate-500">{USE_MOCKS ? 'Upload up to 10 photos (JPG/PNG ≤ 5MB). The first photo is the cover photo.' : 'Up to 10 photos (JPG/PNG/WebP ≤ 5MB). You can skip this and add photos later. The first photo is the cover photo.'}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {images.map((u, i) => (
                 <div key={u} className="relative">
                   <img src={u} alt="" className="h-28 w-full rounded-lg object-cover" />
-                  {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-600 px-1.5 text-[10px] text-white">Ảnh bìa</span>}
+                  {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-600 px-1.5 text-[10px] text-white">Cover photo</span>}
                   <button type="button" onClick={() => setImages(images.filter((x) => x !== u))} className="absolute right-1 top-1 rounded-full bg-black/60 px-1.5 text-xs text-white">✕</button>
                 </div>
               ))}
               {images.length < 10 && (
                 <label className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed text-sm text-slate-500 hover:bg-slate-50">
-                  <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Đang kiểm tra ảnh...' : 'Thêm ảnh'}
+                  <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Checking photos...' : 'Add photos'}
                   <input type="file" accept="image/*" multiple className="hidden" disabled={uploading} onChange={onFiles} />
                 </label>
               )}
@@ -210,16 +210,16 @@ export default function VehicleForm() {
             <RejectedImages items={rejects} accepted={accepted} onClose={() => setRejects([])} />
           </div>
         )}
-        {step === 2 && (<div><p className="mb-3 text-sm text-slate-500">Chọn các tiện ích xe có sẵn.</p><FeaturePicker value={features} onChange={setFeatures} /></div>)}
+        {step === 2 && (<div><p className="mb-3 text-sm text-slate-500">Choose the features the car has.</p><FeaturePicker value={features} onChange={setFeatures} /></div>)}
         {step === 3 && <LocationFields loc={loc} set={setLoc} />}
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
       </div>
 
       <div className="mt-4 flex justify-between">
-        <Button type="button" variant="secondary" disabled={step === 0} onClick={() => { setError(''); setStep(step - 1) }}>Quay lại</Button>
+        <Button type="button" variant="secondary" disabled={step === 0} onClick={() => { setError(''); setStep(step - 1) }}>Go back</Button>
         {step < STEPS.length - 1
-          ? <Button type="button" loading={checking} onClick={next}>Tiếp tục</Button>
-          : <Button type="submit" loading={loading}>Đăng xe</Button>}
+          ? <Button type="button" loading={checking} onClick={next}>Continue</Button>
+          : <Button type="submit" loading={loading}>List a car</Button>}
       </div>
     </form>
   )

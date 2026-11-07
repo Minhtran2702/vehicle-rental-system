@@ -50,7 +50,7 @@ public class BookingController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<BookingDto> create(@Valid @RequestBody CreateBookingRequest req) {
-        return ApiResponse.ok("Đã gửi yêu cầu đặt xe", service.create(req));
+        return ApiResponse.ok("Booking request sent", service.create(req));
     }
 
     @GetMapping("/mine")
@@ -78,13 +78,13 @@ public class BookingController {
     /** Huỷ đơn (khách, chủ xe hoặc admin); đã thanh toán thì hoàn tiền theo chính sách. */
     @PostMapping("/{id}/cancel")
     public ApiResponse<BookingDto> cancel(@PathVariable UUID id, @Valid @RequestBody(required = false) StatusActionRequest req) {
-        return ApiResponse.ok("Đã huỷ đơn", service.cancel(id, req == null ? null : req.note()));
+        return ApiResponse.ok("Booking cancelled", service.cancel(id, req == null ? null : req.note()));
     }
 
     /** action: confirm (chấp nhận), reject (từ chối), start (giao xe), complete (hoàn thành). */
     @PostMapping("/{id}/{action}")
     public ApiResponse<BookingDto> act(@PathVariable UUID id, @PathVariable String action,
                                        @Valid @RequestBody(required = false) StatusActionRequest req) {
-        return ApiResponse.ok("Đã cập nhật đơn", service.changeStatus(id, action, req == null ? null : req.note()));
+        return ApiResponse.ok("Booking updated", service.changeStatus(id, action, req == null ? null : req.note()));
     }
 }

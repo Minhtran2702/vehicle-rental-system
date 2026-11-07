@@ -52,13 +52,13 @@ public class AuthService {
     /** Kiểm tra email và số điện thoại chưa ai dùng. Trùng thì báo lỗi 409. */
     @Transactional(readOnly = true)
     public void checkAvailable(String email, String phone) {
-        if (!email.trim().matches(EmailRules.REGEX)) throw AppException.badRequest("Email không hợp lệ (ví dụ: ten@gmail.com)");
-        if (users.existsByEmailIgnoreCase(email.trim())) throw AppException.conflict("Email đã được sử dụng");
+        if (!email.trim().matches(EmailRules.REGEX)) throw AppException.badRequest("Invalid email (for example: name@gmail.com)");
+        if (users.existsByEmailIgnoreCase(email.trim())) throw AppException.conflict("Email is already in use");
         if (phone != null && !phone.isBlank() && !phone.trim().matches(PhoneRules.REGEX)) {
-            throw AppException.badRequest("Số điện thoại gồm 10 số");
+            throw AppException.badRequest("Phone number must have 10 digits");
         }
         if (phone != null && !phone.isBlank() && users.existsByPhone(phone.trim())) {
-            throw AppException.conflict("Số điện thoại đã được sử dụng");
+            throw AppException.conflict("Phone number is already in use");
         }
     }
 
@@ -68,12 +68,12 @@ public class AuthService {
         String email = req.email().trim().toLowerCase();
         checkAvailable(email, req.phone());
         if (!otp.consumeProof(req.otpProof(), email)) {
-            throw AppException.badRequest("Vui lòng xác minh email bằng mã gửi về hộp thư trước khi đăng ký");
+            throw AppException.badRequest("Please verify your email with the code sent to your inbox before registering");
         }
         if (Period.between(req.dateOfBirth(), LocalDate.now()).getYears() < 18) {
-            throw AppException.badRequest("Bạn cần đủ 18 tuổi để đăng ký tài khoản thuê xe");
+            throw AppException.badRequest("You must be at least 18 years old to register");
         }
-        Role role = roles.findByName("CUSTOMER").orElseThrow(() -> new IllegalStateException("Thiếu vai trò CUSTOMER trong CSDL"));
+        Role role = roles.findByName("CUSTOMER").orElseThrow(() -> new IllegalStateException("Role CUSTOMER is missing in the database"));
         User u = new User();
         u.setRole(role);
         u.setFullName(req.fullName().trim());
@@ -92,8 +92,8 @@ public class AuthService {
     }
 
     private static void checkPassword(String p) {
-        if (p == null || p.length() < 8 || p.length() > 72) throw AppException.badRequest("Mật khẩu từ 8 đến 72 ký tự");
-        if (!p.matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) throw AppException.badRequest("Mật khẩu cần có cả chữ và số");
+        if (p == null || p.length() < 8 || p.length() > 72) throw AppException.badRequest("Password must be 8 to 72 characters");
+        if (!p.matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) throw AppException.badRequest("Password must contain both letters and digits");
     }
 
     /** Quên mật khẩu: gửi mã về email. Email không có tài khoản thì im lặng (không để lộ email nào đã đăng ký). */
@@ -111,7 +111,7 @@ public class AuthService {
         checkPassword(newPassword);
         String e = email == null ? "" : email.trim().toLowerCase();
         otp.verifyAndConsume(e, code);
-        User u = users.findByEmailIgnoreCase(e).orElseThrow(() -> AppException.badRequest("Mã không đúng hoặc đã hết hạn"));
+        User u = users.findByEmailIgnoreCase(e).orElseThrow(() -> AppException.badRequest("Code is incorrect or has expired"));
         u.setPasswordHash(encoder.encode(newPassword));
         users.save(u);
         revokeAll(u.getId());
@@ -121,12 +121,12 @@ public class AuthService {
     /** Đổi mật khẩu khi đang đăng nhập: cần nhập đúng mật khẩu hiện tại. */
     @Transactional
     public void changePassword(UUID userId, String oldPassword, String newPassword) {
-        User u = users.findById(userId).orElseThrow(() -> AppException.unauthorized("Tài khoản không tồn tại"));
+        User u = users.findById(userId).orElseThrow(() -> AppException.unauthorized("Account does not exist"));
         if (oldPassword == null || !encoder.matches(oldPassword, u.getPasswordHash())) {
-            throw AppException.badRequest("Mật khẩu hiện tại không đúng");
+            throw AppException.badRequest("Current password is incorrect");
         }
         checkPassword(newPassword);
-        if (newPassword.equals(oldPassword)) throw AppException.badRequest("Mật khẩu mới phải khác mật khẩu hiện tại");
+        if (newPassword.equals(oldPassword)) throw AppException.badRequest("New password must be different from the current password");
         u.setPasswordHash(encoder.encode(newPassword));
         users.save(u);
         audit.log(u.getId(), "PASSWORD_CHANGE", "user", u.getId(), null, Map.of());
@@ -140,11 +140,11 @@ public class AuthService {
     public AuthResponse login(LoginRequest req) {
         User u = users.findByEmailIgnoreCase(req.email().trim()).orElse(null);
         if (u == null || !encoder.matches(req.password(), u.getPasswordHash())) {
-            throw AppException.unauthorized("Sai email hoặc mật khẩu");
+            throw AppException.unauthorized("Incorrect email or password");
         }
         if (!"ACTIVE".equals(u.getStatus())) {
             String why = u.getLockReason();
-            throw AppException.forbidden("Tài khoản đã bị khóa" + (why == null || why.isBlank() ? "" : ". Lý do: " + why));
+            throw AppException.forbidden("Account has been locked" + (why == null || why.isBlank() ? "" : ". Reason: " + why));
         }
         return new AuthResponse(toDto(u), jwt.createAccessToken(u), newRefreshToken(u.getId()));
     }
@@ -153,12 +153,12 @@ public class AuthService {
     @Transactional
     public TokenPair refresh(RefreshRequest req) {
         RefreshToken rt = refreshTokens.findByToken(req.refreshToken())
-                .orElseThrow(() -> AppException.unauthorized("Phiên đăng nhập không hợp lệ"));
+                .orElseThrow(() -> AppException.unauthorized("Invalid session"));
         if (rt.isRevoked() || rt.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw AppException.unauthorized("Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại");
+            throw AppException.unauthorized("Session expired, please sign in again");
         }
-        User u = users.findById(rt.getUserId()).orElseThrow(() -> AppException.unauthorized("Tài khoản không tồn tại"));
-        if (!"ACTIVE".equals(u.getStatus())) throw AppException.forbidden("Tài khoản đã bị khóa");
+        User u = users.findById(rt.getUserId()).orElseThrow(() -> AppException.unauthorized("Account does not exist"));
+        if (!"ACTIVE".equals(u.getStatus())) throw AppException.forbidden("Account has been locked");
         rt.setRevoked(true);
         refreshTokens.save(rt);
         return new TokenPair(jwt.createAccessToken(u), newRefreshToken(u.getId()));

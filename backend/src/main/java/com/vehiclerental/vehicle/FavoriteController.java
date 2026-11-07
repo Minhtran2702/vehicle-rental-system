@@ -35,12 +35,12 @@ public class FavoriteController {
     @PostMapping("/{vehicleId}")
     public ApiResponse<Void> add(@PathVariable UUID vehicleId) {
         service.add(vehicleId);
-        return ApiResponse.ok("Đã thêm vào yêu thích", null);
+        return ApiResponse.ok("Added to favorites", null);
     }
 
     @DeleteMapping("/{vehicleId}")
     public ApiResponse<Void> remove(@PathVariable UUID vehicleId) {
         service.remove(vehicleId);
-        return ApiResponse.ok("Đã bỏ khỏi yêu thích", null);
+        return ApiResponse.ok("Removed from favorites", null);
     }
 }

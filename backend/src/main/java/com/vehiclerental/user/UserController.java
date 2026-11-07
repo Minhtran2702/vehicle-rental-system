@@ -34,7 +34,7 @@ public class UserController {
 
     @PutMapping
     public ApiResponse<ProfileDto> updateProfile(@Valid @RequestBody UpdateProfileRequest req) {
-        return ApiResponse.ok("Đã lưu hồ sơ", service.updateProfile(req));
+        return ApiResponse.ok("Profile saved", service.updateProfile(req));
     }
 
     @GetMapping("/addresses")
@@ -44,22 +44,22 @@ public class UserController {
 
     @PostMapping("/addresses")
     public ApiResponse<List<AddressDto>> createAddress(@Valid @RequestBody AddressRequest req) {
-        return ApiResponse.ok("Đã thêm địa chỉ", service.createAddress(req));
+        return ApiResponse.ok("Address added", service.createAddress(req));
     }
 
     @PutMapping("/addresses/{id}")
     public ApiResponse<List<AddressDto>> updateAddress(@PathVariable Long id, @Valid @RequestBody AddressRequest req) {
-        return ApiResponse.ok("Đã lưu địa chỉ", service.updateAddress(id, req));
+        return ApiResponse.ok("Address saved", service.updateAddress(id, req));
     }
 
     @DeleteMapping("/addresses/{id}")
     public ApiResponse<List<AddressDto>> deleteAddress(@PathVariable Long id) {
-        return ApiResponse.ok("Đã xóa địa chỉ", service.deleteAddress(id));
+        return ApiResponse.ok("Address deleted", service.deleteAddress(id));
     }
 
     @PostMapping("/deletion-request")
     public ApiResponse<Void> requestDeletion(@RequestBody(required = false) Map<String, String> body) {
         service.requestDeletion(body == null ? null : body.get("reason"));
-        return ApiResponse.ok("Đã gửi yêu cầu xoá tài khoản", null);
+        return ApiResponse.ok("Account deletion request sent", null);
     }
 }

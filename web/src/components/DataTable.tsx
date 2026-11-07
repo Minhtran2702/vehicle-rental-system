@@ -2,7 +2,7 @@ import { ReactNode } from 'react'
 
 export interface Column<T> { header: string; render: (row: T) => ReactNode; className?: string }
 
-export default function DataTable<T>({ columns, rows, rowKey, empty = 'Chưa có dữ liệu' }: {
+export default function DataTable<T>({ columns, rows, rowKey, empty = 'No data yet' }: {
   columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string | number; empty?: string
 }) {
   return (

@@ -5,11 +5,11 @@ import '../core/config.dart';
 
 /// Báo cáo xe vi phạm. Khoá = mã gửi lên Back-end, giá trị = chữ hiển thị.
 const reportReasons = <String, String>{
-  'FAKE_INFO': 'Thông tin / hình ảnh không đúng thực tế',
-  'SCAM': 'Có dấu hiệu lừa đảo',
-  'UNSAFE': 'Xe không an toàn',
-  'WRONG_PRICE': 'Giá không đúng như đăng',
-  'OTHER': 'Lý do khác',
+  'FAKE_INFO': 'Information / photos do not match reality',
+  'SCAM': 'Signs of fraud',
+  'UNSAFE': 'Unsafe vehicle',
+  'WRONG_PRICE': 'Price differs from the listing',
+  'OTHER': 'Other reason',
 };
 
 class ReportService {

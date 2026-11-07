@@ -18,7 +18,7 @@ class PasswordService {
   static Future<void> reset(String email, String code, String newPassword) async {
     if (AppConfig.useMocks) {
       await delay();
-      if (code != '123456') throw Exception('Mã xác minh không đúng');
+      if (code != '123456') throw Exception('Verification code is incorrect');
       return;
     }
     try {
@@ -41,7 +41,7 @@ class PasswordService {
 /// Kiểm tra mật khẩu mới: 8-72 ký tự, có cả chữ và số (khớp Back-end). Trả null nếu hợp lệ.
 String? validateNewPassword(String? v) {
   final p = v ?? '';
-  if (p.length < 8 || p.length > 72) return 'Mật khẩu từ 8 đến 72 ký tự';
-  if (!RegExp(r'[A-Za-z]').hasMatch(p) || !RegExp(r'\d').hasMatch(p)) return 'Mật khẩu phải có cả chữ và số';
+  if (p.length < 8 || p.length > 72) return 'Password must be 8 to 72 characters';
+  if (!RegExp(r'[A-Za-z]').hasMatch(p) || !RegExp(r'\d').hasMatch(p)) return 'Password must contain both letters and digits';
   return null;
 }

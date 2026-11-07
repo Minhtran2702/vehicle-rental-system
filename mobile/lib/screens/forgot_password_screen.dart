@@ -43,7 +43,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       } else {
         await PasswordService.reset(_email.text.trim(), _code.text.trim(), _pw.text);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Đã đặt lại mật khẩu, hãy đăng nhập')));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Password has been reset, please sign in')));
         context.go('/login');
       }
     } catch (e) {
@@ -56,7 +56,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Quên mật khẩu')),
+      appBar: AppBar(title: const Text('Forgot password')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -65,16 +65,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Column(
               children: [
                 if (_step == 0) ...[
-                  const Text('Nhập email đã đăng ký, hệ thống sẽ gửi mã xác minh về hộp thư.', style: TextStyle(color: AppColors.muted)),
+                  const Text('Enter your registered email and we will send a verification code to your inbox.', style: TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _email,
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
-                    validator: (v) => (v == null || !v.contains('@')) ? 'Email không hợp lệ' : null,
+                    validator: (v) => (v == null || !v.contains('@')) ? 'Invalid email' : null,
                   ),
                 ] else ...[
-                  Text('Nếu ${_email.text.trim()} đã đăng ký, mã xác minh đã được gửi (hiệu lực 5 phút).', textAlign: TextAlign.center),
+                  Text('If ${_email.text.trim()} is registered, a verification code has been sent (valid for 5 minutes).', textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _code,
@@ -82,15 +82,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     maxLength: 6,
                     textAlign: TextAlign.center,
                     style: const TextStyle(fontSize: 24, letterSpacing: 8),
-                    decoration: const InputDecoration(counterText: '', labelText: 'Mã xác minh'),
-                    validator: (v) => (v == null || v.trim().length != 6) ? 'Nhập mã gồm 6 số' : null,
+                    decoration: const InputDecoration(counterText: '', labelText: 'Verification code'),
+                    validator: (v) => (v == null || v.trim().length != 6) ? 'Enter the 6-digit code' : null,
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
                     controller: _pw,
                     obscureText: _hide,
                     decoration: InputDecoration(
-                      labelText: 'Mật khẩu mới',
+                      labelText: 'New password',
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(icon: Icon(_hide ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _hide = !_hide)),
                     ),
@@ -100,8 +100,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   TextFormField(
                     controller: _pw2,
                     obscureText: _hide,
-                    decoration: const InputDecoration(labelText: 'Nhập lại mật khẩu mới', prefixIcon: Icon(Icons.lock_outline)),
-                    validator: (v) => v != _pw.text ? 'Mật khẩu nhập lại không khớp' : null,
+                    decoration: const InputDecoration(labelText: 'Confirm new password', prefixIcon: Icon(Icons.lock_outline)),
+                    validator: (v) => v != _pw.text ? 'Passwords do not match' : null,
                   ),
                 ],
                 if (_error != null) ...[
@@ -113,11 +113,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   onPressed: _loading ? null : _submit,
                   child: _loading
                       ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text(_step == 0 ? 'Gửi mã xác minh' : 'Đặt lại mật khẩu'),
+                      : Text(_step == 0 ? 'Send verification code' : 'Reset password'),
                 ),
                 TextButton(
                   onPressed: _loading ? null : () { if (_step == 1) { setState(() { _step = 0; _error = null; }); } else { context.go('/login'); } },
-                  child: Text(_step == 1 ? 'Đổi email / gửi lại mã' : 'Quay lại đăng nhập'),
+                  child: Text(_step == 1 ? 'Change email / resend code' : 'Back to sign in'),
                 ),
               ],
             ),

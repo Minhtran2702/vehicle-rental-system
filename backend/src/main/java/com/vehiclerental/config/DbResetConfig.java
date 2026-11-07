@@ -30,15 +30,15 @@ public class DbResetConfig {
             if (token != null && !token.isBlank()) {
                 // Đặt file đánh dấu ở thư mục cố định (home của người dùng), không phụ thuộc thư mục chạy (IDE hay terminal chạy ở đâu cũng như nhau)
                 Path dir = Path.of(System.getProperty("user.home"), ".vehicle-rental");
-                try { Files.createDirectories(dir); } catch (IOException e) { log.warn("Không tạo được {}: {}", dir, e.getMessage()); }
+                try { Files.createDirectories(dir); } catch (IOException e) { log.warn("Could not create {}: {}", dir, e.getMessage()); }
                 Path marker = dir.resolve(".db-reset-" + token.trim().replaceAll("[^A-Za-z0-9._-]", "_"));
                 if (!Files.exists(marker)) {
-                    log.warn("Đang XÓA SẠCH CSDL theo app.db.reset-token='{}' (chỉ làm một lần)", token);
+                    log.warn("WIPING THE DATABASE per app.db.reset-token='{}' (runs once)", token);
                     flyway.clean();
                     try {
-                        Files.writeString(marker, "Đã làm sạch CSDL lúc " + LocalDateTime.now() + System.lineSeparator());
+                        Files.writeString(marker, "Database wiped at " + LocalDateTime.now() + System.lineSeparator());
                     } catch (IOException e) {
-                        log.warn("Không ghi được file đánh dấu {}: {}", marker, e.getMessage());
+                        log.warn("Could not write marker file {}: {}", marker, e.getMessage());
                     }
                 }
             }

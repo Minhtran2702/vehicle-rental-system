@@ -8,7 +8,7 @@ import '../review/review_models.dart';
 import '../review/review_service.dart';
 import '../widgets/star_rating.dart';
 
-const _hints = ['', 'Rất tệ', 'Chưa tốt', 'Bình thường', 'Hài lòng', 'Tuyệt vời'];
+const _hints = ['', 'Terrible', 'Poor', 'Average', 'Good', 'Excellent'];
 
 /// Đánh giá chuyến thuê: danh sách chuyến chờ đánh giá + các đánh giá đã viết.
 class ReviewsScreen extends StatefulWidget {
@@ -54,7 +54,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     try {
       await ReviewService.submit(p.bookingId, result.rating, result.comment);
       if (!mounted) return;
-      _toast('Cảm ơn bạn đã đánh giá!');
+      _toast('Thank you for your review!');
       _load();
     } catch (e) {
       if (mounted) _toast(errorMessage(e));
@@ -64,7 +64,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Đánh giá chuyến thuê')),
+      appBar: AppBar(title: const Text('Review your trip')),
       body: _body(),
     );
   }
@@ -74,10 +74,10 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     if (_pending == null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_error ?? 'Không tải được dữ liệu', style: const TextStyle(color: AppColors.danger), textAlign: TextAlign.center),
+          Text(_error ?? 'Could not load data', style: const TextStyle(color: AppColors.danger), textAlign: TextAlign.center),
           TextButton(
             onPressed: () { setState(() { _loading = true; _error = null; }); _load(); },
-            child: const Text('Thử lại'),
+            child: const Text('Try again'),
           ),
         ]),
       );
@@ -86,12 +86,12 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _title('Chờ bạn đánh giá (${pending.length})'),
-        if (pending.isEmpty) const Text('Bạn đã đánh giá hết các chuyến thuê.', style: TextStyle(color: AppColors.muted)),
+        _title('Waiting for your review (${pending.length})'),
+        if (pending.isEmpty) const Text('You have reviewed all your trips.', style: TextStyle(color: AppColors.muted)),
         for (final p in pending) _pendingCard(p),
         const SizedBox(height: 20),
-        _title('Đánh giá của tôi (${_mine.length})'),
-        if (_mine.isEmpty) const Text('Bạn chưa viết đánh giá nào.', style: TextStyle(color: AppColors.muted)),
+        _title('My reviews (${_mine.length})'),
+        if (_mine.isEmpty) const Text('You have not written any reviews.', style: TextStyle(color: AppColors.muted)),
         for (final r in _mine) _reviewCard(r),
       ],
     );
@@ -130,7 +130,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
                   TextButton.icon(
                     onPressed: () => _write(p),
                     icon: const Icon(Icons.rate_review_outlined, size: 18),
-                    label: const Text('Viết đánh giá'),
+                    label: const Text('Write a review'),
                   ),
                 ],
               ),
@@ -197,7 +197,7 @@ class _ReviewFormState extends State<_ReviewForm> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Đánh giá ${widget.vehicleName}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
+            Text('Review ${widget.vehicleName}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
             const SizedBox(height: 14),
             StarRating(value: _rating, size: 40, onChanged: (n) => setState(() => _rating = n)),
             const SizedBox(height: 4),
@@ -207,14 +207,14 @@ class _ReviewFormState extends State<_ReviewForm> {
               controller: _comment,
               maxLines: 4,
               decoration: const InputDecoration(
-                labelText: 'Nhận xét của bạn',
-                hintText: 'Xe sạch không? Chủ xe có thân thiện? Giao nhận đúng hẹn?',
+                labelText: 'Your comment',
+                hintText: 'Was the car clean? Was the owner friendly? Was pickup and return on time?',
                 alignLabelWithHint: true,
               ),
-              validator: (v) => (v ?? '').trim().length < 10 ? 'Nhận xét tối thiểu 10 ký tự' : null,
+              validator: (v) => (v ?? '').trim().length < 10 ? 'Comment must be at least 10 characters' : null,
             ),
             const SizedBox(height: 16),
-            SizedBox(width: double.infinity, child: ElevatedButton(onPressed: _send, child: const Text('Gửi đánh giá'))),
+            SizedBox(width: double.infinity, child: ElevatedButton(onPressed: _send, child: const Text('Submit review'))),
           ],
         ),
       ),

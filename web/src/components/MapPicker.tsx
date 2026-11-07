@@ -23,7 +23,7 @@ function loadLeaflet(): Promise<any> {
     const js = document.createElement('script')
     js.src = LEAFLET_JS
     js.onload = () => resolve(w.L)
-    js.onerror = () => { loading = null; reject(new Error('Không tải được bản đồ')) }
+    js.onerror = () => { loading = null; reject(new Error('Could not load the map')) }
     document.body.appendChild(js)
   })
   return loading
@@ -66,11 +66,11 @@ function LeafletMapPicker({ lat, lng, onChange }: { lat: number; lng: number; on
   }, [lat, lng])
 
   function useMyLocation() {
-    if (!navigator.geolocation) { setGpsMsg('Trình duyệt không hỗ trợ định vị'); return }
-    setGpsMsg('Đang lấy vị trí...')
+    if (!navigator.geolocation) { setGpsMsg('Your browser does not support geolocation'); return }
+    setGpsMsg('Getting location...')
     navigator.geolocation.getCurrentPosition(
       (p) => { setGpsMsg(''); onChange(Math.round(p.coords.latitude * 1e6) / 1e6, Math.round(p.coords.longitude * 1e6) / 1e6) },
-      () => setGpsMsg('Không lấy được vị trí, hãy cho phép định vị'),
+      () => setGpsMsg('Could not get your location, please allow location access'),
       { enableHighAccuracy: true, timeout: 10000 },
     )
   }
@@ -79,8 +79,8 @@ function LeafletMapPicker({ lat, lng, onChange }: { lat: number; lng: number; on
     <div className="space-y-2">
       {err ? <p className="text-sm text-red-600">{err}</p> : <div ref={box} className="h-72 w-full overflow-hidden rounded-xl border" />}
       <div className="flex items-center gap-3 text-xs text-slate-500">
-        <button type="button" onClick={useMyLocation} className="rounded-lg border px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">Vị trí của tôi</button>
-        <span>{gpsMsg || 'Bấm lên bản đồ hoặc kéo ghim để chọn chỗ nhận xe.'}</span>
+        <button type="button" onClick={useMyLocation} className="rounded-lg border px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">My location</button>
+        <span>{gpsMsg || 'Tap the map or drag the pin to choose the pickup spot.'}</span>
       </div>
     </div>
   )

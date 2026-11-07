@@ -60,7 +60,7 @@ public class ReviewService {
                 .filter(b -> !reviews.existsByBookingId(b.getId()))
                 .map(b -> {
                     Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
-                    return new PendingReviewDto(b.getId(), b.getVehicleId(), v == null ? "(xe đã xoá)" : name(v), v == null ? null : image(v),
+                    return new PendingReviewDto(b.getId(), b.getVehicleId(), v == null ? "(vehicle deleted)" : name(v), v == null ? null : image(v),
                             b.getPickupDatetime(), b.getReturnDatetime());
                 }).toList();
     }
@@ -73,7 +73,7 @@ public class ReviewService {
     /** Công khai: điểm tổng hợp và các đánh giá của một xe. */
     @Transactional(readOnly = true)
     public VehicleReviews ofVehicle(UUID vehicleId) {
-        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        Vehicle v = vehicles.findById(vehicleId).orElseThrow(() -> AppException.notFound("Vehicle not found"));
         List<ReviewDto> list = reviews.findByVehicleIdAndHiddenFalseOrderByCreatedAtDesc(vehicleId).stream().map(this::toDto).toList();
         return new VehicleReviews(v.getAverageRating().doubleValue(), v.getTotalReviews(), list);
     }
@@ -81,12 +81,12 @@ public class ReviewService {
     @Transactional
     public ReviewDto create(CreateReviewRequest req) {
         UUID me = SecurityUtils.current().id();
-        Booking b = bookings.findById(req.bookingId()).orElseThrow(() -> AppException.notFound("Không tìm thấy đơn đặt xe"));
-        if (!me.equals(b.getCustomerId())) throw AppException.forbidden("Bạn chỉ được đánh giá chuyến thuê của chính mình");
-        if (!"COMPLETED".equals(b.getStatus())) throw AppException.conflict("Chỉ đánh giá được khi chuyến thuê đã hoàn thành");
-        if (reviews.existsByBookingId(b.getId())) throw AppException.conflict("Đơn này đã được đánh giá");
+        Booking b = bookings.findById(req.bookingId()).orElseThrow(() -> AppException.notFound("Booking not found"));
+        if (!me.equals(b.getCustomerId())) throw AppException.forbidden("You can only review your own trips");
+        if (!"COMPLETED".equals(b.getStatus())) throw AppException.conflict("You can only review a completed trip");
+        if (reviews.existsByBookingId(b.getId())) throw AppException.conflict("This booking has already been reviewed");
 
-        Vehicle v = vehicles.lockById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Không tìm thấy xe"));
+        Vehicle v = vehicles.lockById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Vehicle not found"));
         Review r = new Review();
         r.setBookingId(b.getId());
         r.setCustomerId(me);
@@ -101,8 +101,8 @@ public class ReviewService {
         audit.log("REVIEW_CREATE", "review", r.getId(), null, Map.of("vehicleId", v.getId().toString(), "rating", req.rating()));
         Notification n = new Notification();
         n.setUserId(v.getOwnerId());
-        n.setTitle("Xe của bạn có đánh giá mới");
-        n.setMessage("Xe " + name(v) + " vừa nhận " + req.rating() + " sao.");
+        n.setTitle("Your vehicle has a new review");
+        n.setMessage("Xe " + name(v) + " just received " + req.rating() + " sao.");
         n.setType("REVIEW");
         n.setRefId(v.getId().toString()); // bấm thông báo thì nhảy tới xe được đánh giá
         notifications.save(n);
@@ -131,7 +131,7 @@ public class ReviewService {
     /** Admin: ẩn / hiện một đánh giá, điểm trung bình của xe được tính lại. */
     @Transactional
     public ReviewDto setHidden(UUID id, boolean hidden) {
-        Review r = reviews.findById(id).orElseThrow(() -> AppException.notFound("Không tìm thấy đánh giá"));
+        Review r = reviews.findById(id).orElseThrow(() -> AppException.notFound("Review not found"));
         if (r.isHidden() != hidden) {
             r.setHidden(hidden);
             reviews.saveAndFlush(r);
@@ -143,8 +143,8 @@ public class ReviewService {
 
     private ReviewDto toDto(Review r) {
         Vehicle v = vehicles.findById(r.getVehicleId()).orElse(null);
-        String who = users.findById(r.getCustomerId()).map(u -> u.getFullName()).orElse("Người dùng");
-        return new ReviewDto(r.getId(), r.getBookingId(), r.getVehicleId(), v == null ? "(xe đã xoá)" : name(v), who,
+        String who = users.findById(r.getCustomerId()).map(u -> u.getFullName()).orElse("User");
+        return new ReviewDto(r.getId(), r.getBookingId(), r.getVehicleId(), v == null ? "(vehicle deleted)" : name(v), who,
                 r.getRating(), r.getComment(), r.getCreatedAt(), r.isHidden());
     }
 

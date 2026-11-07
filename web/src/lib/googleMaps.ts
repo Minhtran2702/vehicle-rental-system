@@ -15,7 +15,7 @@ export function loadGoogleMaps(): Promise<any> {
     const js = document.createElement('script')
     js.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_MAPS_KEY)}&language=vi&region=VN&callback=${cb}`
     js.async = true
-    js.onerror = () => { loading = null; reject(new Error('Không tải được Google Maps, kiểm tra key và mạng')) }
+    js.onerror = () => { loading = null; reject(new Error('Could not load Google Maps, check the key and your network')) }
     document.body.appendChild(js)
   })
   return loading

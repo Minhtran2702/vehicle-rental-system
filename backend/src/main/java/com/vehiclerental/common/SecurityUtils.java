@@ -9,7 +9,7 @@ public final class SecurityUtils {
     /** Người đang đăng nhập; ném 401 nếu chưa đăng nhập. */
     public static AuthPrincipal current() {
         AuthPrincipal p = currentOrNull();
-        if (p == null) throw AppException.unauthorized("Bạn chưa đăng nhập");
+        if (p == null) throw AppException.unauthorized("You are not signed in");
         return p;
     }
 
