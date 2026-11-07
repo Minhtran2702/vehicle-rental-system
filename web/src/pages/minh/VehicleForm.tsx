@@ -1,6 +1,6 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { createVehicle, getCatalog, plateExists, uploadImage } from '../../api/minh'
+import { createVehicle, getCatalog, plateExists, uploadCarImage } from '../../api/minh'
 import type { Catalog } from '../../api/minh'
 import { errorMessage, USE_MOCKS } from '../../api/client'
 import { ALL_FEATURES } from '../../mocks/minh'
@@ -126,13 +126,16 @@ export default function VehicleForm() {
     const files = Array.from<File>(e.target.files ?? [])
     e.target.value = ''
     setUploading(true); setError('')
+    const rejected: string[] = []
     try {
       for (const f of files) {
         if (images.length >= 10) break
-        const url = await uploadImage(f)
-        setImages((cur) => [...cur, url].slice(0, 10))
+        try {
+          const url = await uploadCarImage(f)
+          setImages((cur) => [...cur, url].slice(0, 10))
+        } catch (x) { rejected.push(errorMessage(x)) }
       }
-    } catch (x) { setError(errorMessage(x)) } finally { setUploading(false) }
+    } finally { setUploading(false); if (rejected.length) setError(rejected.join(' ')) }
   }
 
   async function next() {
@@ -193,7 +196,7 @@ export default function VehicleForm() {
               ))}
               {images.length < 10 && (
                 <label className="flex h-28 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed text-sm text-slate-500 hover:bg-slate-50">
-                  <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Đang tải' : 'Thêm ảnh'}
+                  <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Đang kiểm tra ảnh...' : 'Thêm ảnh'}
                   <input type="file" accept="image/*" multiple className="hidden" disabled={uploading} onChange={onFiles} />
                 </label>
               )}

@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  addImage, uploadImage, addMaintenance, deleteMaintenance, getMyVehicle, removeImage, saveFeatures, saveLocation,
+  addImage, uploadCarImage, addMaintenance, deleteMaintenance, getMyVehicle, removeImage, saveFeatures, saveLocation,
   setPrimaryImage, setVehicleStatus, updateVehicle,
 } from '../../api/minh'
 import { errorMessage } from '../../api/client'
@@ -91,10 +91,12 @@ function ImagesTab({ v, run }: { v: OwnerVehicle; run: Run }) {
     try {
       for (const f of files) {
         if (v.images.length >= 10) break
-        const url = await uploadImage(f)
-        await run(() => addImage(v.id, url), 'Đã thêm ảnh')
+        try {
+          const url = await uploadCarImage(f)
+          await run(() => addImage(v.id, url), 'Đã thêm ảnh')
+        } catch (x) { await run(() => Promise.reject(x), '') }
       }
-    } catch (x) { run(() => Promise.reject(x), '') } finally { setUploading(false) }
+    } finally { setUploading(false) }
   }
   return (
     <div className="rounded-xl border bg-white p-6 shadow-sm">
@@ -114,7 +116,7 @@ function ImagesTab({ v, run }: { v: OwnerVehicle; run: Run }) {
         ))}
         {v.images.length < 10 && (
           <label className="flex h-40 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed text-sm text-slate-500 hover:bg-slate-50">
-            <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Đang tải' : 'Thêm ảnh'}
+            <span className="text-2xl">{uploading ? '…' : '＋'}</span>{uploading ? 'Đang kiểm tra ảnh...' : 'Thêm ảnh'}
             <input type="file" accept="image/*" multiple className="hidden" disabled={uploading} onChange={onFiles} />
           </label>
         )}

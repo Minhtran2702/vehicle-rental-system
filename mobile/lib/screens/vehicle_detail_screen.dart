@@ -200,7 +200,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
   // ---- các thao tác ----
   Future<void> _addImage() async {
     try {
-      final url = await UploadService.pickAndUpload();
+      final url = await UploadService.pickAndUpload(carOnly: true);
       if (url == null) return; // không chọn ảnh
       _run(() => VehicleService.addImage(widget.vehicleId, url), 'Đã thêm ảnh');
     } catch (e) {

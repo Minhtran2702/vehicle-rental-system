@@ -17,6 +17,7 @@ dependencies:
   google_fonts: ^6.2.1
   geolocator: ^13.0.2
   image_picker: ^1.1.2
+  google_mlkit_image_labeling: ^0.14.2 # nhận diện ảnh có phải ô tô không (chạy trên máy, không cần mạng)
 
 dev_dependencies:
   flutter_test:

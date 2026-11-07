@@ -3,6 +3,7 @@ import {
   seedAddresses, seedMyReviews, seedPending, seedProfile, seedVehicles, BRANDS, CATEGORIES,
 } from '../mocks/minh'
 import { mockUsers } from '../mocks/data'
+import { requireCar } from '../lib/carCheck'
 import type {
   Address, MaintenanceRecord, MyReview, OwnerVehicle, PendingReview, Profile,
   SeedVehicle, VehicleDraft, VehicleLocation,
@@ -81,6 +82,12 @@ export async function uploadImage(file: File): Promise<string> {
   const form = new FormData()
   form.append('file', file)
   return (await api.post('/api/uploads', form)).data.data.url
+}
+/** Ảnh xe: phải nhận diện được là ô tô (từ ngưỡng % trở lên) mới cho tải lên. */
+export async function uploadCarImage(file: File): Promise<string> {
+  if (!file.type.startsWith('image/')) throw new Error('Chỉ chấp nhận file ảnh')
+  await requireCar(file)
+  return uploadImage(file)
 }
 // ---------- Sổ địa chỉ ----------
 type AddressDto = { id: number; label: string; addressLine: string; district: string | null; city: string; defaultAddress: boolean }
