@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { errorMessage } from '../api/client'
 import Button from '../components/Button'
 import Input from '../components/Input'
+import Toast from '../components/Toast'
 
 /** Trang đăng nhập mẫu (chạy được với mocks: user@vrs.local / 123456). Minh làm lại đầy đủ ở việc "login". */
 export default function Login() {
@@ -14,6 +15,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [msg, setMsg] = useState('')
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -42,7 +44,15 @@ export default function Login() {
       <div className="text-right"><Link to="/forgot-password" className="text-sm text-brand-600">Quên mật khẩu?</Link></div>
       <Button type="submit" loading={loading} className="w-full">Đăng nhập</Button>
       <p className="text-center text-sm text-slate-500">Chưa có tài khoản? <Link to="/register" className="text-brand-600">Đăng ký</Link></p>
-      <p className="text-center text-xs text-slate-400">Demo: user@vrs.local / owner@vrs.local / admin@vrs.local – mật khẩu 123456</p>
+      <div className="flex items-center gap-3 text-xs text-slate-400"><span className="h-px flex-1 bg-slate-200" />hoặc đăng nhập với<span className="h-px flex-1 bg-slate-200" /></div>
+      <div className="grid grid-cols-2 gap-3">
+        {[['Facebook', '#1877F2', 'f'], ['Google', '#EA4335', 'G']].map(([name, color, ch]) => (
+          <button key={name} type="button" onClick={() => setMsg(`Đăng nhập bằng ${name} sẽ sớm có`)} className="flex items-center justify-center gap-2 rounded-lg border bg-white py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: color }}>{ch}</span>{name}
+          </button>
+        ))}
+      </div>
+      {msg && <Toast text={msg} onDone={() => setMsg('')} />}
     </form>
   )
 }

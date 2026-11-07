@@ -111,21 +111,35 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: TextButton(onPressed: () => context.go('/'), child: const Text('Xem xe không cần đăng nhập')),
                   ),
                   const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: AppColors.brandSoft, borderRadius: BorderRadius.circular(12)),
-                    child: const Text(
-                      'Tài khoản thử: user@vrs.local, owner@vrs.local, admin@vrs.local\nMật khẩu: 123456',
-                      style: TextStyle(fontSize: 12, color: AppColors.brand, height: 1.5),
-                    ),
-                  ),
+                  Row(children: const [
+                    Expanded(child: Divider()),
+                    Padding(padding: EdgeInsets.symmetric(horizontal: 12), child: Text('hoặc đăng nhập với', style: TextStyle(color: AppColors.muted, fontSize: 12))),
+                    Expanded(child: Divider()),
+                  ]),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: _socialButton('Facebook', const Color(0xFF1877F2), 'f')),
+                    const SizedBox(width: 12),
+                    Expanded(child: _socialButton('Google', const Color(0xFFEA4335), 'G')),
+                  ]),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _socialButton(String name, Color color, String ch) {
+    return OutlinedButton(
+      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Đăng nhập bằng $name sẽ sớm có'))),
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        CircleAvatar(radius: 10, backgroundColor: color, child: Text(ch, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold))),
+        const SizedBox(width: 8),
+        Text(name),
+      ]),
     );
   }
 }
