@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { searchVehicles } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 
-const TYPES = ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Pickup', 'Luxury', 'Electric']
 const W = 'https://upload.wikimedia.org/wikipedia/commons/thumb/'
 const hero = (p: string) => { const f = p.split('/')[2]; return `${W}${p.split('/').slice(0, 2).join('/')}/${f}/960px-${f}` }
 // Ảnh banner đổi ngẫu nhiên mỗi lần tải trang
@@ -84,16 +83,6 @@ export default function Home() {
       </section>
 
       <div className="px-4 sm:px-0">
-        <section className="mt-10">
-          <h2 className="mb-3 text-xl font-extrabold text-brand-900">Loại xe</h2>
-          <div className="flex flex-wrap gap-2">
-            {TYPES.map((t) => (
-              <Link key={t} to={`/vehicles?category=${encodeURIComponent(t)}`}
-                className="rounded-full border border-slate-300 bg-white px-5 py-2 text-sm font-medium text-slate-700 transition hover:border-brand-600 hover:bg-brand-600 hover:text-white">{t}</Link>
-            ))}
-          </div>
-        </section>
-
         <section className="mt-12">
           <h2 className="mb-6 text-center text-3xl font-extrabold text-brand-900">Địa điểm nổi bật</h2>
           <div className="grid gap-5 sm:grid-cols-3">
