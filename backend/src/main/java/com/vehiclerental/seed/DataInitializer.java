@@ -329,7 +329,7 @@ public class DataInitializer implements CommandLineRunner {
             double lat = Double.parseDouble(area[1]) + ((n * 37) % 20 - 10) / 5000.0, lng = Double.parseDouble(area[2]) + ((n * 53) % 20 - 10) / 5000.0;
             String plate = PLATE[city] + (char) ('A' + (n * 7 % 8)) + "-" + String.format("%03d.%02d", 100 + (n * 37 + 11) % 900, 10 + (n * 13) % 90);
             Vehicle v = vehicle(owners.get(oi), p[1], cat, p[2], plate, COLORS[(n * 3 + unit) % COLORS.length], sp[3], fuel, seats, year,
-                    6000 + (n * 4100) % 70000 + unit * 9000, price, Long.parseLong(sp[7]) * 1000,
+                    (2026 - year) * (9000 + (n * 1300) % 6000) + 2000 + (n * 700) % 5000, price, Math.round(price * 0.5 / 50000.0) * 50000L,
                     String.format(DESC[n % DESC.length], p[1] + " " + p[2], year), feats, lat, lng, urls, area[0]);
             out.put(unit == 0 ? p[0] : p[0] + "#" + unit, v);
             n++;
