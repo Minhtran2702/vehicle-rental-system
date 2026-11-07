@@ -22,7 +22,6 @@ export default function UserMenu() {
     { to: '/bookings', label: 'Chuyến của tôi' },
     { to: '/my-vehicles', label: 'Xe của tôi' },
     { to: '/reviews', label: 'Đánh giá' },
-    { to: '/ai', label: 'AI gợi ý' },
     ...(hasRole('ADMIN') ? [{ to: '/admin', label: 'Quản trị' }] : []),
   ]
   return (
