@@ -55,8 +55,8 @@ class _BookingsScreenState extends State<BookingsScreen> {
           appBar: AppBar(
             title: const Text('My bookings'),
             bottom: TabBar(tabs: [
-              _tab('Cars I rent', unread.where(_mine.contains).length),
-              _tab('Cars I rent out', unread.where(_incoming.contains).length),
+              _tab('I rent', unread.where(_mine.contains).length),
+              _tab('My customers', unread.where(_incoming.contains).length),
             ]),
           ),
           body: const TabBarView(children: [_RenterBookings(), OwnerBookingsScreen(embedded: true)]),
