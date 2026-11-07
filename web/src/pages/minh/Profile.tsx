@@ -110,6 +110,16 @@ export default function Profile() {
             <div className="mt-2 divide-y text-sm">
               <div className="flex items-center justify-between py-4"><dt className="text-slate-500">Số điện thoại</dt><dd className="font-semibold">{p.phone || 'Chưa cập nhật'}</dd></div>
               <div className="flex items-center justify-between py-4"><dt className="flex items-center gap-2 text-slate-500">Email <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">Đã xác thực</span></dt><dd className="font-semibold">{p.email}</dd></div>
+              {[['Facebook', '#1877F2', 'f'], ['Google', '#EA4335', 'G']].map(([name, color, ch]) => (
+                <div key={name} className="flex items-center justify-between py-4">
+                  <dt className="flex items-center gap-2 text-slate-500">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: color }}>{ch}</span>{name}
+                  </dt>
+                  <dd>
+                    <button type="button" onClick={() => setMsg(`Liên kết ${name} sẽ sớm có`)} className="font-semibold text-brand-600 hover:underline">Thêm liên kết</button>
+                  </dd>
+                </div>
+              ))}
               {p.bio && <div className="flex items-start justify-between gap-6 py-4"><dt className="text-slate-500">Giới thiệu</dt><dd className="max-w-md text-right">{p.bio}</dd></div>}
             </div>
           </>
