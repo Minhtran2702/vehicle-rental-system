@@ -28,7 +28,15 @@ export default function CarCard({ v, onUnfavorite }: { v: VehicleCard; onUnfavor
         )}
         <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-brand-900 shadow-sm">{v.category}</span>
         <span className="absolute right-3 top-3"><HeartButton vehicleId={v.id} onToggle={(on) => { if (!on) onUnfavorite?.() }} /></span>
-        <span className="absolute bottom-3 left-3 rounded-full bg-brand-900/85 px-2.5 py-0.5 text-xs font-medium text-white">Xe tự lái</span>
+        {v.availability === 'RENTED' ? (
+          <div className="absolute inset-0 flex items-end bg-slate-900/45 p-3">
+            <span className="rounded-full bg-orange-500 px-3 py-1 text-xs font-bold text-white shadow">
+              Đang cho thuê{v.freeFrom ? ` · trống từ ${new Date(v.freeFrom).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
+            </span>
+          </div>
+        ) : (
+          <span className="absolute bottom-3 left-3 rounded-full bg-brand-900/85 px-2.5 py-0.5 text-xs font-medium text-white">Xe tự lái</span>
+        )}
       </div>
       <div className="p-4">
         <h3 className="truncate text-base font-bold text-brand-900">{v.name}</h3>

@@ -6,6 +6,7 @@ import com.vehiclerental.entity.Booking;
 import com.vehiclerental.entity.Vehicle;
 import com.vehiclerental.entity.VehicleFeature;
 import com.vehiclerental.entity.VehicleImage;
+import com.vehiclerental.repository.BookingRepository;
 import com.vehiclerental.repository.UserProfileRepository;
 import com.vehiclerental.repository.UserRepository;
 import com.vehiclerental.repository.VehicleFeatureRepository;
@@ -43,6 +44,8 @@ public class VehicleSearchService {
 
     /** Các trạng thái đơn đang giữ xe (giống BookingService.HOLDING). */
     private static final List<String> HOLDING = List.of("PENDING", "CONFIRMED", "IN_PROGRESS");
+    /** Đơn coi là xe "đang có khách" khi đã tới giờ nhận. */
+    private static final List<String> IN_USE = List.of("CONFIRMED", "IN_PROGRESS");
     private static final int MAX_SIZE = 50;
 
     /** Bộ lọc tìm xe; trường nào null thì không lọc. */
@@ -56,9 +59,12 @@ public class VehicleSearchService {
     private final VehicleLocationRepository locations;
     private final UserRepository users;
     private final UserProfileRepository profiles;
+    private final BookingRepository bookings;
 
     public VehicleSearchService(VehicleRepository vehicles, VehicleImageRepository images, VehicleFeatureRepository features,
-                                VehicleLocationRepository locations, UserRepository users, UserProfileRepository profiles) {
+                                VehicleLocationRepository locations, UserRepository users, UserProfileRepository profiles,
+                                BookingRepository bookings) {
+        this.bookings = bookings;
         this.vehicles = vehicles;
         this.images = images;
         this.features = features;
@@ -145,6 +151,18 @@ public class VehicleSearchService {
             if (f.seats() != null) ps.add(cb.equal(root.get("seats"), f.seats().shortValue()));
             if (notBlank(f.transmission())) ps.add(cb.equal(cb.upper(root.get("transmission")), f.transmission().trim().toUpperCase()));
             if (notBlank(f.fuelType())) ps.add(cb.equal(cb.upper(root.get("fuelType")), f.fuelType().trim().toUpperCase()));
+            if (f.from() == null || f.to() == null) {
+                // Không chọn ngày: ẩn xe đang có khách thuê ngay lúc này (đơn đã xác nhận / đang thuê, đã tới giờ nhận và chưa tới giờ trả)
+                LocalDateTime now = LocalDateTime.now();
+                Subquery<Long> cur = query.subquery(Long.class);
+                Root<Booking> cb2 = cur.from(Booking.class);
+                cur.select(cb.literal(1L)).where(
+                        cb.equal(cb2.get("vehicleId"), root.get("id")),
+                        cb2.get("status").in(IN_USE),
+                        cb.lessThanOrEqualTo(cb2.<LocalDateTime>get("pickupDatetime"), now),
+                        cb.greaterThan(cb2.<LocalDateTime>get("returnDatetime"), now));
+                ps.add(cb.not(cb.exists(cur)));
+            }
             if (f.from() != null && f.to() != null) {
                 // Loại các xe đã có đơn đang giữ xe trùng khoảng [from, to)
                 Subquery<Long> sub = query.subquery(Long.class);
@@ -165,9 +183,14 @@ public class VehicleSearchService {
         List<VehicleImage> imgs = images.findByVehicleIdOrderByDisplayOrderAscIdAsc(v.getId());
         String cover = imgs.stream().filter(VehicleImage::isPrimaryImage).map(VehicleImage::getImageUrl).findFirst()
                 .orElse(imgs.isEmpty() ? null : imgs.get(0).getImageUrl());
+        LocalDateTime now = LocalDateTime.now();
+        // Xe đang có khách thuê: lấy giờ trả muộn nhất của các đơn đang diễn ra để báo "trống từ ..."
+        LocalDateTime freeFrom = bookings.findBusy(v.getId(), IN_USE, now).stream()
+                .filter(b -> !b.getPickupDatetime().isAfter(now)).map(Booking::getReturnDatetime).max(LocalDateTime::compareTo).orElse(null);
         return new Card(v.getId(), v.getBrand().getName() + " " + v.getModel(), v.getBrand().getName(), v.getCategory().getName(),
                 v.getSeats(), v.getTransmission(), v.getFuelType(), v.getPricePerDay(), cover, v.getAverageRating(), v.getTotalReviews(),
-                locations.findByVehicleId(v.getId()).map(com.vehiclerental.entity.VehicleLocation::getAddress).orElse(null));
+                locations.findByVehicleId(v.getId()).map(com.vehiclerental.entity.VehicleLocation::getAddress).orElse(null),
+                freeFrom == null ? "AVAILABLE" : "RENTED", freeFrom);
     }
 
     private static boolean notBlank(String s) { return s != null && !s.isBlank(); }
