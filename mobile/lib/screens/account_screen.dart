@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../auth/auth_provider.dart';
 import '../core/theme.dart';
+import '../vehicle/vehicle_service.dart';
 
 /// Tab "Tài khoản": chưa đăng nhập thì mời đăng nhập; đã đăng nhập thì hiện thông tin và các mục chức năng.
 class AccountScreen extends StatelessWidget {
@@ -85,6 +86,11 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ),
+        _section('Cho thuê xe'),
+        _group([
+          const _MyVehiclesTile(),
+          _tile(context, Icons.add_circle_outline, 'Đăng xe mới', '/me/vehicles/new'),
+        ]),
         _section('Cá nhân'),
         _group([
           _tile(context, Icons.person_outline, 'Hồ sơ của tôi', '/me/profile'),
@@ -93,10 +99,6 @@ class AccountScreen extends StatelessWidget {
           _tile(context, Icons.notifications_outlined, 'Thông báo', '/me/notifications'),
           _tile(context, Icons.favorite_border, 'Xe yêu thích', '/me/favorites'),
           _tile(context, Icons.star_outline, 'Đánh giá của tôi', '/me/reviews'),
-        ]),
-        _section('Cho thuê xe'),
-        _group([
-          _tile(context, Icons.directions_car_outlined, 'Xe của tôi', '/me/vehicles'),
         ]),
         if (u.isAdmin) ...[
           _section('Quản trị'),
@@ -148,6 +150,61 @@ class AccountScreen extends StatelessWidget {
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink)),
       trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
       onTap: () => go ? context.go(route) : context.push(route),
+    );
+  }
+}
+
+/// Dòng "Xe của tôi": hiện luôn số xe đang đăng và tên vài xe đầu tiên để chủ xe thấy ngay mình đã đăng những xe nào.
+class _MyVehiclesTile extends StatefulWidget {
+  const _MyVehiclesTile();
+
+  @override
+  State<_MyVehiclesTile> createState() => _MyVehiclesTileState();
+}
+
+class _MyVehiclesTileState extends State<_MyVehiclesTile> {
+  String _subtitle = 'Đang tải...';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final list = await VehicleService.listMine();
+      if (!mounted) return;
+      setState(() {
+        if (list.isEmpty) {
+          _subtitle = 'Chưa đăng xe nào';
+        } else {
+          final names = list.take(2).map((v) => v.name).join(', ');
+          _subtitle = '${list.length} xe đã đăng · $names${list.length > 2 ? '...' : ''}';
+        }
+      });
+    } catch (_) {
+      if (mounted) setState(() => _subtitle = 'Bấm để xem danh sách xe');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(color: AppColors.brandSoft, borderRadius: BorderRadius.circular(12)),
+        child: const Icon(Icons.directions_car_outlined, color: AppColors.brand, size: 22),
+      ),
+      title: const Text('Xe của tôi', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.ink)),
+      subtitle: Text(_subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+      trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+      onTap: () async {
+        await context.push('/me/vehicles');
+        _load();
+      },
     );
   }
 }
