@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Màn hình rộng thì chữ và khoảng cách to lên theo, cho đỡ cảm giác nhỏ */
+html { font-size: 16px; }
+@media (min-width: 1280px) { html { font-size: 17px; } }
+@media (min-width: 1700px) { html { font-size: 19px; } }
+
 body { @apply bg-slate-50 text-slate-800 antialiased; }
 
 /* Trang chủ: xe chạy vào một lần khi mở trang, vạch kẻ đường trôi chậm */

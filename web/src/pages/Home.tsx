@@ -63,11 +63,11 @@ export default function Home() {
       <section className="relative overflow-hidden bg-brand-900 sm:rounded-3xl">
         {bg && <img src={bg} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />}
         <div className="absolute inset-0 bg-gradient-to-t from-brand-900 via-brand-900/50 to-brand-900/20" aria-hidden="true" />
-        <div className="relative px-5 pb-10 pt-14 text-center text-white sm:px-12 sm:pb-14 sm:pt-20">
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">Vehicle Rental – Cùng bạn trên mọi hành trình</h1>
-          <p className="mx-auto mt-3 max-w-xl text-brand-100 sm:text-lg">Thuê xe tự lái từ chủ xe trong thành phố, giá rõ ràng, nhận xe đúng hẹn.</p>
+        <div className="relative px-5 pb-12 pt-16 text-center text-white sm:px-12 sm:pb-20 sm:pt-28">
+          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Vehicle Rental – Cùng bạn trên mọi hành trình</h1>
+          <p className="mx-auto mt-3 max-w-xl text-brand-100 sm:text-xl">Thuê xe tự lái từ chủ xe trong thành phố, giá rõ ràng, nhận xe đúng hẹn.</p>
 
-          <form onSubmit={search} className="mx-auto mt-8 max-w-4xl rounded-2xl bg-white p-4 text-left text-slate-800 shadow-2xl sm:p-5">
+          <form onSubmit={search} className="mx-auto mt-10 max-w-5xl rounded-3xl bg-white p-5 text-left text-slate-800 shadow-2xl sm:p-7">
             <div className="mb-3 inline-block border-b-2 border-brand-600 pb-1 text-sm font-bold text-brand-600">Xe tự lái</div>
             <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr_1fr_auto] sm:items-end">
               <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Địa điểm thuê xe</span>

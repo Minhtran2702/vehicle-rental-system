@@ -21,7 +21,7 @@ export default function MainLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
           <Link to="/" onClick={(e) => { if (location.pathname === '/') { e.preventDefault(); window.location.reload() } }} className="flex items-center" aria-label="Car Rental"><img src="/logo.png" alt="Car Rental" className="h-11 w-auto" /></Link>
           <nav className="hidden gap-1 md:flex">
             {menu.map((m) => <NavLink key={m.to} to={m.to} className={link}>{m.label}</NavLink>)}
@@ -44,9 +44,9 @@ export default function MainLayout() {
           {menu.map((m) => <NavLink key={m.to} to={m.to} className={link}>{m.label}</NavLink>)}
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-6 pt-4"><Outlet /></main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-6"><Outlet /></main>
       <footer className="mt-10 border-t bg-white text-slate-600">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.3fr_1fr]">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.3fr_1fr]">
           <div>
             <img src="/logo.png" alt="Car Rental" className="h-14 w-auto" />
             <p className="mt-6 font-semibold text-slate-900">vehicle-rental@gmail.com</p>
@@ -83,13 +83,13 @@ export default function MainLayout() {
           </div>
         </div>
         <div className="border-t">
-          <div className="mx-auto grid max-w-6xl gap-4 px-4 py-6 text-sm sm:grid-cols-2">
+          <div className="mx-auto grid max-w-7xl gap-4 px-4 py-6 text-sm sm:grid-cols-2">
             <p>© 2026 Car Rental · Đồ án cuối kỳ – Vehicle Rental System</p>
             <p>Địa chỉ: 84A Nguyên Hồng, TP. Hồ Chí Minh, Việt Nam</p>
           </div>
         </div>
         <div className="border-t">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-6">
             <span className="mr-2 text-sm">Phương thức thanh toán</span>
             {[['MoMo', 'bg-pink-700 text-white'], ['VNPay', 'bg-blue-700 text-white'], ['Visa', 'bg-white text-blue-800 border'], ['Chuyển khoản', 'bg-slate-100 text-slate-700'], ['Tiền mặt', 'bg-slate-100 text-slate-700']].map(([t, c]) => (
               <span key={t} className={`rounded-lg px-3 py-1.5 text-sm font-bold ${c}`}>{t}</span>
