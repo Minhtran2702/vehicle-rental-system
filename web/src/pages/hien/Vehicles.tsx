@@ -111,9 +111,6 @@ export default function Vehicles() {
             <LocationSelect value={form.location ?? ''} onChange={(v) => set('location', v)} className={sel} /></label>
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Từ khoá</span>
             <input value={form.q ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Hãng, mẫu xe, loại xe…" className={sel} /></label>
-          <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Loại xe</span>
-            <select value={form.category ?? ''} onChange={(e) => set('category', e.target.value)} className={sel}>
-              <option value="">Tất cả</option>{cats.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}</select></label>
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Hãng xe</span>
             <select value={form.brand ?? ''} onChange={(e) => set('brand', e.target.value)} className={sel}>
               <option value="">Tất cả</option>{brands.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}</select></label>
