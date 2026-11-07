@@ -12,7 +12,7 @@ export interface Availability { available: boolean; reason: string | null; busy:
 export interface BookingHistory { status: string; note: string | null; at: string }
 export interface Booking {
   id: string; vehicleId: string; vehicleName: string; imageUrl: string | null
-  customerId: string; customerName: string | null; ownerName: string | null
+  customerId: string; customerName: string | null; customerPhone: string | null; ownerName: string | null; ownerPhone: string | null
   pickupDatetime: string; returnDatetime: string; pickupLocation: string; returnLocation: string
   totalDays: number; subtotal: number; discount: number; tax: number; totalAmount: number; securityDeposit: number | null
   couponCode: string | null; status: string; createdAt: string; history: BookingHistory[]

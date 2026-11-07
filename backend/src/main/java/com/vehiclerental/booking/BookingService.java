@@ -409,12 +409,16 @@ public class BookingService {
 
     private BookingDto toDto(Booking b, Vehicle v, String couponCode, boolean withHistory) {
         String image = v == null ? null : primaryImage(v);
-        String customerName = users.findById(b.getCustomerId()).map(u -> u.getFullName()).orElse(null);
-        String ownerName = v == null || v.getOwnerId() == null ? null : users.findById(v.getOwnerId()).map(u -> u.getFullName()).orElse(null);
+        var customer = users.findById(b.getCustomerId()).orElse(null);
+        var owner = v == null || v.getOwnerId() == null ? null : users.findById(v.getOwnerId()).orElse(null);
+        String customerName = customer == null ? null : customer.getFullName();
+        String customerPhone = customer == null ? null : customer.getPhone();
+        String ownerName = owner == null ? null : owner.getFullName();
+        String ownerPhone = owner == null ? null : owner.getPhone();
         List<StatusHistoryDto> hist = withHistory
                 ? history.findByBookingIdOrderByCreatedAtAsc(b.getId()).stream().map(h -> new StatusHistoryDto(h.getStatus(), h.getNote(), h.getCreatedAt())).toList()
                 : List.of();
-        return new BookingDto(b.getId(), b.getVehicleId(), v == null ? "(xe đã xoá)" : vehicleName(v), image, b.getCustomerId(), customerName, ownerName,
+        return new BookingDto(b.getId(), b.getVehicleId(), v == null ? "(xe đã xoá)" : vehicleName(v), image, b.getCustomerId(), customerName, customerPhone, ownerName, ownerPhone,
                 b.getPickupDatetime(), b.getReturnDatetime(), b.getPickupLocation(), b.getReturnLocation(), b.getTotalDays(),
                 b.getSubtotal(), b.getDiscount(), b.getTax(), b.getTotalAmount(), v == null ? null : v.getSecurityDeposit(),
                 couponCode, b.getStatus(), b.getCreatedAt(), hist);

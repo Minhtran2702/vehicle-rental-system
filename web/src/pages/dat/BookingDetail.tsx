@@ -71,25 +71,51 @@ export default function BookingDetail() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
-      <Link to="/bookings" className="text-sm text-brand-600 hover:underline">← Đơn của tôi</Link>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold text-brand-900">{b.vehicleName}</h1>
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Link to="/bookings" className="text-sm font-medium text-brand-600 hover:underline">← Đơn của tôi</Link>
+      <header className="flex flex-wrap items-center gap-4 rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
+        {b.imageUrl && <img src={b.imageUrl} alt={b.vehicleName} className="h-20 w-32 rounded-xl object-cover sm:h-24 sm:w-40" />}
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Mã đơn #{b.id.slice(0, 8).toUpperCase()} · Đặt lúc {fmtTime(b.createdAt)}</p>
+          <h1 className="mt-1 truncate text-2xl font-extrabold text-brand-900 sm:text-3xl">{b.vehicleName}</h1>
+          <p className="mt-1 text-sm text-slate-600">Thuê {b.totalDays} ngày · {vnd(b.totalAmount)}</p>
+        </div>
         <Badge status={b.status} label={statusLabel[b.status] ?? b.status} />
-      </div>
-      <section className="grid gap-3 rounded-2xl border bg-white p-5 text-sm sm:grid-cols-2">
-        <div><p className="text-slate-500">Nhận xe</p><p className="font-medium">{fmtTime(b.pickupDatetime)}</p><p>{b.pickupLocation}</p></div>
-        <div><p className="text-slate-500">Trả xe</p><p className="font-medium">{fmtTime(b.returnDatetime)}</p><p>{b.returnLocation}</p></div>
+      </header>
+
+      <section className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+        <h2 className="border-b bg-slate-50 px-5 py-3 text-sm font-bold uppercase tracking-wide text-brand-900">Lịch nhận / trả xe</h2>
+        <div className="grid sm:grid-cols-2">
+          <div className="border-b p-5 sm:border-b-0 sm:border-r">
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">● Nhận xe</span>
+            <p className="mt-3 text-2xl font-extrabold text-brand-900">{timeOf(b.pickupDatetime)}</p>
+            <p className="text-base font-semibold text-slate-700">{dateOf(b.pickupDatetime)}</p>
+            <p className="mt-2 flex gap-1.5 text-sm text-slate-600"><span>📍</span><span>{b.pickupLocation || 'Chưa có địa điểm'}</span></p>
+          </div>
+          <div className="p-5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">● Trả xe</span>
+            <p className="mt-3 text-2xl font-extrabold text-brand-900">{timeOf(b.returnDatetime)}</p>
+            <p className="text-base font-semibold text-slate-700">{dateOf(b.returnDatetime)}</p>
+            <p className="mt-2 flex gap-1.5 text-sm text-slate-600"><span>📍</span><span>{b.returnLocation || 'Chưa có địa điểm'}</span></p>
+          </div>
+        </div>
       </section>
-      <section className="space-y-2 rounded-2xl border bg-white p-5 text-sm">
+
+      <section className="grid gap-4 sm:grid-cols-2">
+        <Person title="Khách thuê xe" name={b.customerName} phone={b.customerPhone} />
+        <Person title="Chủ xe" name={b.ownerName} phone={b.ownerPhone} />
+      </section>
+
+      <section className="space-y-2 rounded-2xl border bg-white p-5 text-sm shadow-sm">
+        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-brand-900">Chi phí</h2>
         <Line k={`Tiền thuê (${b.totalDays} ngày)`} v={vnd(b.subtotal)} />
         {b.discount > 0 && <Line k={`Giảm giá${b.couponCode ? ` (${b.couponCode})` : ''}`} v={`− ${vnd(b.discount)}`} />}
         <Line k="Thuế VAT 10%" v={vnd(b.tax)} />
-        <div className="border-t pt-2 text-base font-bold text-brand-900"><Line k="Tổng tiền thuê" v={vnd(b.totalAmount)} /></div>
-        {b.securityDeposit != null && <p className="text-xs text-slate-500">Tiền cọc {vnd(b.securityDeposit)} chủ xe thu riêng.</p>}
+        <div className="border-t pt-3 text-lg font-extrabold text-brand-900"><Line k="Tổng tiền thuê" v={vnd(b.totalAmount)} /></div>
+        {b.securityDeposit != null && <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">Tiền cọc {vnd(b.securityDeposit)} do chủ xe thu riêng, không nằm trong tổng trên.</p>}
       </section>
-      <section className="space-y-3 rounded-2xl border bg-white p-5 text-sm">
-        <h2 className="font-bold text-brand-900">Thanh toán</h2>
+      <section className="space-y-3 rounded-2xl border bg-white p-5 text-sm shadow-sm">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-brand-900">Thanh toán</h2>
         {pays.length === 0 && !canPay && <p className="text-slate-500">{b.status === 'PENDING' ? 'Chờ chủ xe chấp nhận đơn rồi mới thanh toán được.' : 'Chưa có thanh toán.'}</p>}
         {pays.map((p) => (
           <div key={p.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-slate-50 p-3">
@@ -138,7 +164,7 @@ export default function BookingDetail() {
         </section>
       )}
       <section className="rounded-2xl border bg-white p-5">
-        <h2 className="mb-3 font-bold text-brand-900">Lịch sử trạng thái</h2>
+        <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-brand-900">Lịch sử trạng thái</h2>
         <ol className="space-y-2 border-l-2 border-road-500 pl-4 text-sm">
           {b.history.map((h, i) => (
             <li key={i}><span className="font-medium">{statusLabel[h.status] ?? h.status}</span> <span className="text-slate-500">· {fmtTime(h.at)}</span>{h.note && <p className="text-slate-600">{h.note}</p>}</li>
@@ -152,4 +178,20 @@ export default function BookingDetail() {
 
 function Line({ k, v }: { k: string; v: string }) {
   return <div className="flex justify-between gap-3"><span>{k}</span><span>{v}</span></div>
+}
+
+const timeOf = (iso: string) => new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
+const dateOf = (iso: string) => new Date(iso).toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
+
+function Person({ title, name, phone }: { title: string; name: string | null; phone: string | null }) {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-sm">
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-600 text-lg font-bold text-white">{(name || '?').trim().charAt(0).toUpperCase()}</div>
+      <div className="min-w-0">
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{title}</p>
+        <p className="truncate text-base font-bold text-brand-900">{name || 'Chưa cập nhật'}</p>
+        {phone ? <a href={`tel:${phone}`} className="text-sm font-semibold text-brand-600 hover:underline">📞 {phone}</a> : <p className="text-sm text-slate-500">📞 Chưa có số điện thoại</p>}
+      </div>
+    </div>
+  )
 }
