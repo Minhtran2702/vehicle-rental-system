@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import LocationSelect from '../components/LocationSelect'
 import { searchVehicles } from '../api/vehicles'
 import { useAuth } from '../auth/AuthContext'
 
@@ -70,8 +71,7 @@ export default function Home() {
             <div className="mb-3 inline-block border-b-2 border-brand-600 pb-1 text-sm font-bold text-brand-600">Xe tự lái</div>
             <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr_1fr_auto] sm:items-end">
               <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Địa điểm thuê xe</span>
-                <input value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="Quận, thành phố…" list="home-loc" className="w-full rounded-lg border border-slate-300 px-3 py-2.5" />
-                <datalist id="home-loc"><option value="Hồ Chí Minh" /><option value="Hà Nội" /><option value="Đà Nẵng" /></datalist></label>
+                <LocationSelect value={loc} onChange={setLoc} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5" /></label>
               <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Ngày nhận</span>
                 <input type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2.5" /></label>
               <label className="block text-sm"><span className="mb-1 block text-xs font-medium text-slate-500">Ngày trả</span>

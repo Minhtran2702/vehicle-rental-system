@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { VehicleCard, listBrands, listCategories, searchVehicles, Paged } from '../../api/vehicles'
 import { errorMessage } from '../../api/client'
+import LocationSelect from '../../components/LocationSelect'
 import CarCard from '../../components/CarCard'
 import Pagination from '../../components/Pagination'
 import Spinner from '../../components/Spinner'
@@ -107,8 +108,7 @@ export default function Vehicles() {
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         <form onSubmit={apply} className={`${openFilter ? 'block' : 'hidden'} space-y-4 self-start rounded-2xl border bg-white p-4 lg:sticky lg:top-20 lg:block`}>
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Địa điểm thuê xe</span>
-            <input value={form.location ?? ''} onChange={(e) => set('location', e.target.value)} placeholder="Quận, thành phố…" list="loc-list" className={sel} />
-            <datalist id="loc-list"><option value="Hồ Chí Minh" /><option value="Hà Nội" /><option value="Đà Nẵng" /></datalist></label>
+            <LocationSelect value={form.location ?? ''} onChange={(v) => set('location', v)} className={sel} /></label>
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Từ khoá</span>
             <input value={form.q ?? ''} onChange={(e) => set('q', e.target.value)} placeholder="Hãng, mẫu xe, loại xe…" className={sel} /></label>
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Loại xe</span>
