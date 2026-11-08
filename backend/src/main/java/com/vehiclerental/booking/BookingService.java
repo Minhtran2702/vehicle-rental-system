@@ -345,13 +345,15 @@ public class BookingService {
         return amount.multiply(BigDecimal.valueOf(pct)).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
     }
 
-    /** Huỷ đơn khi còn PENDING hoặc CONFIRMED. Khách (đơn của mình), chủ xe hoặc admin. Nếu đã thanh toán thì hoàn tiền theo chính sách. */
+    /** Huỷ đơn khi còn PENDING hoặc CONFIRMED. Khách (đơn của mình) hoặc chủ xe, admin chỉ xem. Nếu đã thanh toán thì hoàn tiền theo chính sách. */
     @Transactional
     public BookingDto cancel(UUID id, String note) {
         UUID me = SecurityUtils.current().id();
         Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Booking not found"));
         Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
-        if (!Ownership.canAccess(b.getCustomerId(), v == null ? null : v.getOwnerId())) throw AppException.forbidden("You are not allowed to cancel this booking");
+        // admin chỉ xem, không huỷ thay ai
+        boolean party = me.equals(b.getCustomerId()) || (v != null && me.equals(v.getOwnerId()));
+        if (!party) throw AppException.forbidden("You are not allowed to cancel this booking");
         if (!List.of("PENDING", "CONFIRMED").contains(b.getStatus())) {
             throw AppException.conflict("Only pending or confirmed bookings can be cancelled (booking is currently " + b.getStatus() + ")");
         }

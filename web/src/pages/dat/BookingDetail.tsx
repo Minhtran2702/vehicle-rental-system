@@ -44,7 +44,7 @@ export default function BookingDetail() {
   // Khách (người đặt) được huỷ đơn; chủ xe thì thấy nút chấp nhận / từ chối / giao xe / hoàn thành
   const isCustomer = user?.id === b.customerId
   const isAdmin = user?.role === 'ADMIN'
-  const canCancel = (isCustomer || isAdmin) && ['PENDING', 'CONFIRMED'].includes(b.status)
+  const canCancel = isCustomer && ['PENDING', 'CONFIRMED'].includes(b.status)
   const actions = !isCustomer && !isAdmin ? ownerActions[b.status] ?? [] : []
 
   async function act(action: BookingAction) {
@@ -147,7 +147,7 @@ export default function BookingDetail() {
           </div>
         </section>
       )}
-      {isAdmin && ['PENDING', 'CONFIRMED'].includes(b.status) && <p className="rounded-2xl border bg-white p-5 text-sm text-slate-600">View only: accepting, rejecting and handing over the car are done by the vehicle owner. As admin you can still cancel the booking (customer is refunded 100%).</p>}
+      {isAdmin && ['PENDING', 'CONFIRMED'].includes(b.status) && <p className="rounded-2xl border bg-white p-5 text-sm text-slate-600">View only: accepting, rejecting, handing over and cancelling are done by the customer or the vehicle owner.</p>}
       {!isCustomer && b.status === 'IN_PROGRESS' && (
         <p className="rounded-2xl border bg-white p-5 text-sm text-slate-600">The vehicle is rented out. The booking completes automatically when the return time is reached ({fmtTime(b.returnDatetime)}).</p>
       )}
