@@ -248,7 +248,8 @@ public class BookingService {
         if (step == null) throw AppException.badRequest("Invalid action");
         Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Booking not found"));
         Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Vehicle not found"));
-        Ownership.requireOwnerOrAdmin(v.getOwnerId(), "this booking");
+        // Admin chỉ xem và hỗ trợ (huỷ + hoàn tiền qua cancel); nhận/từ chối/giao xe là quyền của chủ xe
+        Ownership.requireOwner(v.getOwnerId(), "this booking (only the vehicle owner can accept, reject or start a trip)");
         if (!step.from().equals(b.getStatus())) {
             throw AppException.conflict("Booking is currently " + b.getStatus() + ", this action is not allowed");
         }
