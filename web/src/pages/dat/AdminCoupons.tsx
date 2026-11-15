@@ -9,6 +9,15 @@ import Toast from '../../components/Toast'
 import { vnd } from '../../components/CarCard'
 
 const day = (iso: string) => iso.slice(0, 10)
+/** Trạng thái hiển thị: tắt tay, hết lượt, hết hạn, chưa đến ngày bắt đầu hoặc đang bật. */
+function couponState(c: Coupon): { status: string; label: string } {
+  const now = new Date()
+  if (!c.active) return { status: 'INACTIVE', label: 'Off' }
+  if (c.usedCount >= c.usageLimit) return { status: 'INACTIVE', label: 'Used up' }
+  if (now > new Date(c.validTo)) return { status: 'INACTIVE', label: 'Expired' }
+  if (now < new Date(c.validFrom)) return { status: 'PENDING', label: 'Not started' }
+  return { status: 'ACTIVE', label: 'On' }
+}
 const empty = (): CouponInput => {
   const from = new Date().toISOString().slice(0, 10)
   const to = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10)
@@ -59,7 +68,7 @@ export default function AdminCoupons() {
                 <td className="p-3">{vnd(c.minOrderAmount)}</td>
                 <td className="p-3">{c.usedCount}/{c.usageLimit}</td>
                 <td className="p-3 text-slate-600">{day(c.validFrom)} → {day(c.validTo)}</td>
-                <td className="p-3"><Badge status={c.active ? 'ACTIVE' : 'INACTIVE'} label={c.active ? 'On' : 'Off'} /></td>
+                <td className="p-3"><Badge status={couponState(c).status} label={couponState(c).label} /></td>
                 <td className="space-x-2 p-3 text-right">
                   <Button variant="secondary" onClick={() => setEditing({ id: c.id, form: { code: c.code, description: c.description ?? '', discountType: c.discountType, discountValue: c.discountValue, maxDiscount: c.maxDiscount, minOrderAmount: c.minOrderAmount, usageLimit: c.usageLimit, validFrom: c.validFrom, validTo: c.validTo } })}>Edit</Button>
                   <Button variant={c.active ? 'danger' : 'primary'} onClick={() => toggle(c)}>{c.active ? 'Turn off' : 'Turn on'}</Button>

@@ -14,14 +14,14 @@ public final class PaymentDtos {
     public record PayRequest(@NotBlank(message = "Please choose a payment method") String methodCode) {
     }
 
-    /** Một giao dịch. commission = hoa hồng nền tảng 10%, ownerPayout = chủ xe thực nhận. */
+    /** Một giao dịch. commission = hoa hồng 10% trên giá gốc, couponCover = phần giảm giá do nền tảng chịu, ownerPayout = chủ xe thực nhận. */
     public record PaymentDto(UUID id, UUID bookingId, String vehicleName, String methodCode, String methodName, BigDecimal amount,
-                             BigDecimal refundAmount, BigDecimal commission, BigDecimal ownerPayout, String status, String transactionRef,
+                             BigDecimal refundAmount, BigDecimal commission, BigDecimal couponCover, BigDecimal ownerPayout, String status, String transactionRef,
                              LocalDateTime paidAt, LocalDateTime refundedAt, LocalDateTime createdAt) {
     }
 
     /** Thu nhập của chủ xe: tổng đã thu, hoa hồng nền tảng và số thực nhận. */
-    public record Earnings(BigDecimal totalPaid, BigDecimal totalCommission, BigDecimal totalPayout, int paymentCount,
+    public record Earnings(BigDecimal totalPaid, BigDecimal totalCommission, BigDecimal totalCouponCover, BigDecimal totalPayout, int paymentCount,
                            java.util.List<PaymentDto> payments) {
     }
 

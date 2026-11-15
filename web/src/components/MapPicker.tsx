@@ -42,8 +42,9 @@ function LeafletMapPicker({ lat, lng, onChange }: { lat: number; lng: number; on
     let dead = false
     loadLeaflet().then((L) => {
       if (dead || !box.current || map.current) return
-      const m = L.map(box.current).setView([lat, lng], 15)
+      const m = L.map(box.current, { attributionControl: false }).setView([lat, lng], 15)
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(m)
+      L.control.attribution({ prefix: false }).addTo(m)
       const mk = L.marker([lat, lng], { draggable: true }).addTo(m)
       const round = (n: number) => Math.round(n * 1e6) / 1e6
       mk.on('dragend', () => { const p = mk.getLatLng(); cb.current(round(p.lat), round(p.lng)) })

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/api_client.dart';
 import '../core/theme.dart';
+import '../vehicle/brand_models.dart';
 import '../vehicle/vehicle_models.dart';
 import '../vehicle/vehicle_service.dart';
 
@@ -21,9 +22,17 @@ class VehicleFormScreen extends StatefulWidget {
 class _VehicleFormScreenState extends State<VehicleFormScreen> {
   final _form = GlobalKey<FormState>();
   final _model = TextEditingController();
+
+  /// Tên hãng đang chọn, dùng để gợi ý ví dụ ở ô Model.
+  String? get _brandName {
+    for (final b in _brands) {
+      if (b.id == _brandId) return b.name;
+    }
+    return null;
+  }
   final _plate = TextEditingController();
   final _color = TextEditingController();
-  final _seats = TextEditingController();
+  final _seats = TextEditingController(text: '5');
   final _year = TextEditingController();
   final _mileage = TextEditingController();
   final _price = TextEditingController();
@@ -103,7 +112,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         year: int.parse(_year.text.trim()),
         mileage: int.parse(_mileage.text.trim()),
         pricePerDay: int.parse(_price.text.trim()),
-        securityDeposit: int.parse(_deposit.text.trim()),
+        securityDeposit: 0,
         description: _blank(_desc.text),
       );
       if (_isEdit) {
@@ -165,7 +174,10 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           const SizedBox(height: 14),
           TextFormField(
             controller: _model,
-            decoration: const InputDecoration(labelText: 'Model (Vios, CX-5...)'),
+            decoration: InputDecoration(
+              labelText: modelHint(_brandName).$1,
+              hintText: modelHint(_brandName).$2,
+            ),
             validator: (v) {
               final s = (v ?? '').trim();
               if (s.isEmpty) return 'Please enter the model name';
@@ -176,14 +188,8 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           TextFormField(
             controller: _plate,
             textCapitalization: TextCapitalization.characters,
-            decoration: const InputDecoration(labelText: 'License plate', hintText: '51K-123.45'),
-            validator: (v) => RegExp(r'^\d{2}[A-Za-z]{1,2}\d?-\d{3}\.\d{2}$').hasMatch((v ?? '').trim()) ? null : 'License plate format, e.g. 51K-123.45',
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: _color,
-            decoration: const InputDecoration(labelText: 'Color'),
-            validator: (v) => (v ?? '').length > 30 ? 'Maximum 30 characters' : null,
+            decoration: const InputDecoration(labelText: 'License plate', hintText: '51K-12345'),
+            validator: (v) => RegExp(r'^\d{2}[A-Za-z]{1,2}\d?-(\d{4,5}|\d{3}\.\d{2})$').hasMatch((v ?? '').trim()) ? null : 'License plate format, e.g. 51K-12345 or 51K-1234',
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
@@ -209,7 +215,21 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           ),
           const SizedBox(height: 14),
           Row(children: [
-            Expanded(child: _numField(_seats, 'Seats', (n) => (n < 1 || n > 16) ? 'From 1 to 16' : null)),
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                value: (() {
+                  final cur = int.tryParse(_seats.text.trim()) ?? 5;
+                  return {5, 7, 16, cur}.contains(cur) ? cur : 5;
+                })(),
+                decoration: const InputDecoration(labelText: 'Seats'),
+                items: (() {
+                  final cur = int.tryParse(_seats.text.trim()) ?? 5;
+                  final list = {5, 7, 16, if (cur >= 1 && cur <= 16) cur}.toList()..sort();
+                  return [for (final n in list) DropdownMenuItem(value: n, child: Text('$n seats'))];
+                })(),
+                onChanged: (v) => setState(() => _seats.text = '${v ?? 5}'),
+              ),
+            ),
             const SizedBox(width: 12),
             Expanded(child: _numField(_year, 'Year of manufacture', (n) => (n < 1990 || n > 2100) ? 'Invalid year' : null)),
           ]),
@@ -217,8 +237,6 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
           _numField(_mileage, 'Mileage', (n) => null),
           const SizedBox(height: 14),
           _numField(_price, 'Rental price / day (VND)', (n) => n < 50000 ? 'Minimum 50,000 VND' : null),
-          const SizedBox(height: 14),
-          _numField(_deposit, 'Deposit (VND)', (n) => null),
           const SizedBox(height: 14),
           TextFormField(
             controller: _desc,

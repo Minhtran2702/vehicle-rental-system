@@ -158,6 +158,19 @@ public class OwnerVehicleService {
         return toDetail(v);
     }
 
+    /** Chủ xe xoá xe của mình. Xe đã có đơn thuê thì không xoá được (giữ lịch sử), chỉ ẩn đi. */
+    @Transactional
+    public void deleteVehicle(UUID id) {
+        Vehicle v = load(id, true);
+        if (bookings.existsByVehicleId(id)) {
+            throw AppException.conflict("This vehicle already has booking history, so it cannot be deleted. Hide the listing instead.");
+        }
+        Map<String, Object> before = Map.of("model", String.valueOf(v.getModel()), "plate", String.valueOf(v.getLicensePlate()));
+        vehicles.delete(v);
+        vehicles.flush();
+        audit.log("VEHICLE_DELETE", "vehicle", id, before, null);
+    }
+
     // ---------------- Ảnh ----------------
     @Transactional
     public VehicleDetail addImage(UUID id, String url) {

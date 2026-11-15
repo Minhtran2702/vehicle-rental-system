@@ -29,7 +29,7 @@ const STEPS = [
   { n: '4', title: 'Return & review', text: 'Finish the trip and leave a review to help the community choose better cars.' },
 ]
 const REASONS = [
-  { title: 'Clear price and deposit', text: 'Daily price and deposit are shown right on each car, no hidden fees.' },
+  { title: 'Clear price', text: 'The daily price is shown right on each car, no hidden fees.' },
   { title: 'Wide variety of cars', text: 'From small city cars, SUVs and 7-seat MPVs to electric and luxury cars.' },
   { title: 'Verified owners', text: 'Accounts are verified by email, listings are moderated and can be reported when the information is wrong.' },
   { title: 'One account, two roles', text: 'Rent a car for a trip today, list your own car for rent tomorrow.' },
@@ -128,7 +128,7 @@ export default function Home() {
         <section className="mt-14 overflow-hidden rounded-3xl bg-brand-900 p-8 text-white sm:p-12">
           <div className="max-w-xl">
             <h2 className="text-3xl font-extrabold leading-tight">Have an idle car?<br />Rent it out to earn extra income.</h2>
-            <p className="mt-3 text-brand-100">Set your own rental price and deposit, and choose when your car accepts guests.</p>
+            <p className="mt-3 text-brand-100">Set your own rental price, and choose when your car accepts guests.</p>
             <Link to={user ? '/my-vehicles/new' : '/register'} className="mt-6 inline-block rounded-lg bg-road-500 px-7 py-3 font-bold text-brand-900 shadow-md transition hover:bg-road-400">
               {user ? 'List your car' : 'Register as an owner'}
             </Link>

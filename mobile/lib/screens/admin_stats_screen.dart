@@ -111,7 +111,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                     ]),
                     const SizedBox(height: 12),
                     Row(children: [
-                      _card('Bookings', '${s.totalBookings}', '${s.byStatus['PENDING'] ?? 0} pending approval'),
+                      _card('Bookings', '${s.totalBookings}', '${s.byStatus['AWAITING_PAYMENT'] ?? 0} awaiting payment'),
                       const SizedBox(width: 12),
                       _card('Doanh thu', vnd(s.revenue), '10% commission: ${vnd(s.commission)}'),
                     ]),

@@ -27,14 +27,21 @@ class ApiClient {
             req.extra['retried'] = true;
             req.headers['Authorization'] = 'Bearer $newToken';
             return handler.resolve(await dio.fetch(req));
-          } catch (_) {
-            await TokenStore.clear();
+          } catch (err) {
+            // Chỉ đăng xuất khi Back-end từ chối làm mới (tài khoản bị khóa/phiên hết hạn), không phải do mất mạng
+            if (err is! DioException || err.response != null) {
+              await TokenStore.clear();
+              onSessionExpired?.call();
+            }
           }
         }
         handler.next(e);
       },
     ));
   }
+
+  /// AuthProvider gắn vào đây để đưa người dùng về màn đăng nhập khi phiên bị từ chối.
+  static void Function()? onSessionExpired;
 
   static final ApiClient instance = ApiClient._();
   late final Dio dio;

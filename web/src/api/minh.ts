@@ -23,6 +23,15 @@ let pending: PendingReview[] = clone(seedPending)
 let myReviews: MyReview[] = clone(seedMyReviews)
 
 // ---------- Đăng ký ----------
+// Hỏi trước xem email / số điện thoại đã có người dùng chưa (trước khi gửi mã). Trùng thì backend trả 409 kèm lỗi từng ô
+export async function checkAvailable(email: string, phone: string) {
+  if (!USE_MOCKS) { await api.get('/api/auth/check', { params: { email, phone } }); return }
+  await delay()
+  if (mockUsers.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+    throw Object.assign(new Error('Email is already in use'), { response: { data: { message: 'Email is already in use', data: { email: 'Email is already in use' } } } })
+  }
+}
+
 // Gửi mã xác minh về email (mock: mã đúng luôn là 123456)
 export async function sendEmailCode(email: string) {
   if (!USE_MOCKS) { await api.post('/api/auth/otp/send', { email }); return }
@@ -229,6 +238,11 @@ export async function updateVehicle(id: string, d: VehicleDraft) {
 export async function setVehicleStatus(id: string, status: OwnerVehicle['status']) {
   if (!USE_MOCKS) { await api.patch(`/api/owner/vehicles/${id}/status`, { status }); return getMyVehicle(id) }
   await delay(150); return mutate(id, (v) => { v.status = status })
+}
+/** Xoá xe (chỉ khi xe chưa có đơn thuê nào). */
+export async function deleteVehicle(id: string) {
+  if (!USE_MOCKS) { await api.delete(`/api/owner/vehicles/${id}`); return }
+  await delay(150)
 }
 /** Thêm ảnh bằng đường dẫn (URL). Khi chạy API thật, ảnh phải là link; tải file lên sẽ làm khi có API upload. */
 export async function addImage(id: string, url: string) {

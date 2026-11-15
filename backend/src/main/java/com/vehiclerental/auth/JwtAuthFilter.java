@@ -38,6 +38,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                             current, null, List.of(new SimpleGrantedAuthority("ROLE_" + u.getRole().getName())));
                     SecurityContextHolder.getContext().setAuthentication(auth);
+                } else {
+                    // Tài khoản đã bị khóa/xóa: trả 401 ngay ở mọi đường dẫn (kể cả trang công khai) để web/app đăng xuất người dùng
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"success\":false,\"message\":\"Account has been locked\"}");
+                    return;
                 }
             } catch (RuntimeException ex) {
                 // token sai hoặc hết hạn: coi như chưa đăng nhập, các đường dẫn cần đăng nhập sẽ trả 401

@@ -6,10 +6,21 @@ import org.springframework.http.HttpStatus;
 public class AppException extends RuntimeException {
 
     private final HttpStatus status;
+    /** Lỗi theo từng ô nhập (ví dụ email, phone), có thể null. */
+    private final java.util.Map<String, String> fields;
 
     public AppException(HttpStatus status, String message) {
+        this(status, message, null);
+    }
+
+    public AppException(HttpStatus status, String message, java.util.Map<String, String> fields) {
         super(message);
         this.status = status;
+        this.fields = fields;
+    }
+
+    public java.util.Map<String, String> getFields() {
+        return fields;
     }
 
     public HttpStatus getStatus() {
@@ -26,6 +37,10 @@ public class AppException extends RuntimeException {
 
     public static AppException conflict(String message) {
         return new AppException(HttpStatus.CONFLICT, message);
+    }
+
+    public static AppException conflict(String message, java.util.Map<String, String> fields) {
+        return new AppException(HttpStatus.CONFLICT, message, fields);
     }
 
     public static AppException forbidden(String message) {

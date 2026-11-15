@@ -27,9 +27,17 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     /** Đơn đang trong trạng thái `status` mà giờ trả xe đã tới (dùng để tự hoàn thành đơn). */
     List<Booking> findByStatusAndReturnDatetimeLessThanEqual(String status, LocalDateTime time);
 
+    /** Đơn đang ở trạng thái `status` được tạo trước thời điểm `time` (dùng để tự huỷ đơn quá hạn thanh toán). */
+    List<Booking> findByStatusAndCreatedAtBefore(String status, LocalDateTime time);
+
     /** Đơn của các xe do một chủ xe sở hữu (dùng cho việc chấp nhận / từ chối ở CV61). */
     @Query("select b from Booking b where b.vehicleId in (select v.id from Vehicle v where v.ownerId = :ownerId) order by b.createdAt desc")
     List<Booking> findByOwner(@Param("ownerId") UUID ownerId);
+
+    /** Xe đã từng có đơn (dùng để chặn xoá xe có lịch sử thuê). */
+    boolean existsByVehicleId(UUID vehicleId);
+
+    boolean existsByVehicleIdAndStatusAndIdNot(UUID vehicleId, String status, UUID id);
 
     /** Có đơn nào đang giữ xe trong khoảng [from, to) không (hai khoảng giao nhau). */
     @Query("select count(b) > 0 from Booking b where b.vehicleId = :vehicleId and b.status in :statuses "

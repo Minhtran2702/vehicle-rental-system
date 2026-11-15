@@ -158,9 +158,6 @@ export default function BookingReceipt() {
             <div><p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Status</p><p className={`font-bold ${r.status === 'REFUNDED' ? 'text-purple-700' : 'text-emerald-700'}`}>{r.status === 'PAID' ? 'Paid' : r.status === 'REFUNDED' ? 'Refunded' : r.status}</p></div>
           </div>
 
-          <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800" style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}>
-            Deposit {vnd(r.securityDeposit)} is collected separately by the owner at handover and is not included in this receipt.
-          </p>
 
           {/* Chữ ký */}
           <div className="mt-8 grid grid-cols-2 gap-6 text-center">

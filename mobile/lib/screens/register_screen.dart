@@ -36,7 +36,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   int _step = 0; // 0 = nhập thông tin, 1 = nhập mã OTP
   bool _loading = false;
   bool _hide = true;
+  bool _hideConfirm = true;
   String? _error;
+  String? _emailError; // báo trùng email (từ server)
+  String? _phoneError; // báo trùng số điện thoại (từ server)
 
   @override
   void dispose() {
@@ -71,7 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   // Bước 1: kiểm tra form rồi gửi mã OTP
   Future<void> _sendOtp() async {
     if (!_form.currentState!.validate()) return;
-    setState(() { _loading = true; _error = null; });
+    setState(() { _loading = true; _error = null; _emailError = null; _phoneError = null; });
     try {
       await context.read<AuthProvider>().checkAvailable(
         email: _email.text.trim(),
@@ -81,6 +84,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await EmailOtp.send(_email.text.trim());
       if (!mounted) return;
       setState(() => _step = 1);
+    } on DuplicateFieldsException catch (e) {
+      // Trùng ô nào báo ngay dưới ô đó, chưa gửi mã
+      if (mounted) setState(() { _emailError = e.emailError; _phoneError = e.phoneError; });
     } catch (e) {
       final msg = errorMessage(e);
       if (mounted) {
@@ -153,14 +159,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
           TextFormField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email_outlined)),
+            onChanged: (_) { if (_emailError != null) setState(() => _emailError = null); },
+            decoration: InputDecoration(labelText: 'Email', prefixIcon: const Icon(Icons.email_outlined), errorText: _emailError),
             validator: (v) => _emailRe.hasMatch((v ?? '').trim()) ? null : 'Invalid email (for example: name@gmail.com)',
           ),
           const SizedBox(height: 14),
           TextFormField(
             controller: _phone,
             keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(labelText: 'Phone number', prefixIcon: Icon(Icons.phone_outlined)),
+            onChanged: (_) { if (_phoneError != null) setState(() => _phoneError = null); },
+            decoration: InputDecoration(labelText: 'Phone number', prefixIcon: const Icon(Icons.phone_outlined), errorText: _phoneError),
             validator: (v) => RegExp(r'^(03|05|07|08|09)\d{8}$').hasMatch(v?.trim() ?? '') ? null : 'Phone number must have 10 digits',
           ),
           const SizedBox(height: 14),
@@ -190,8 +198,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const SizedBox(height: 14),
           TextFormField(
             controller: _confirm,
-            obscureText: _hide,
-            decoration: const InputDecoration(labelText: 'Confirm password', prefixIcon: Icon(Icons.lock_outline)),
+            obscureText: _hideConfirm,
+            decoration: InputDecoration(
+              labelText: 'Confirm password',
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(icon: Icon(_hideConfirm ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => _hideConfirm = !_hideConfirm)),
+            ),
             validator: (v) => v != _password.text ? 'Passwords do not match' : null,
           ),
           const SizedBox(height: 20),
@@ -215,8 +227,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const Icon(Icons.mark_email_read_outlined, size: 56, color: AppColors.brand),
           const SizedBox(height: 12),
           Text('Verification code sent to ${_email.text.trim()}', textAlign: TextAlign.center),
-          const SizedBox(height: 4),
-          const Text('Demo: enter 123456', style: TextStyle(fontSize: 12, color: AppColors.muted)),
           const SizedBox(height: 16),
           TextFormField(
             controller: _otp,

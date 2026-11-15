@@ -20,7 +20,7 @@ public final class PublicVehicleDtos {
 
     /** Trang chi tiết xe. */
     public record Detail(UUID id, String name, Long brandId, String brand, Long categoryId, String category, String model,
-                         String color, String transmission, String fuelType, int seats, int year, int mileage,
+                         String licensePlate, String color, String transmission, String fuelType, int seats, int year, int mileage,
                          BigDecimal pricePerDay, BigDecimal securityDeposit, String description, String status,
                          BigDecimal rating, int reviewCount, List<ImageDto> images, List<String> features,
                          LocationDto location, Owner owner, LocalDateTime createdAt) {}

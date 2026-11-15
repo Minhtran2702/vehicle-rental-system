@@ -2,11 +2,6 @@ import HeartButton from '../../components/HeartButton'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { VehicleDetail as Detail, VehicleReviews, fuelLabel, getVehicle, getVehicleReviews, transmissionLabel } from '../../api/vehicles'
-import { REPORT_REASONS, reportVehicle } from '../../api/adminHien'
-import Button from '../../components/Button'
-import Modal from '../../components/Modal'
-import Toast from '../../components/Toast'
-import { Select, Textarea } from '../../components/Field'
 import { Availability, checkAvailability } from '../../api/dat'
 import { errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
@@ -27,10 +22,6 @@ export default function VehicleDetail() {
   const [avail, setAvail] = useState<Availability | null>(null)
   const [err, setErr] = useState('')
   const [shot, setShot] = useState(0)
-  const [reportOpen, setReportOpen] = useState(false)
-  const [rp, setRp] = useState({ reason: 'FAKE_INFO', description: '' })
-  const [rpBusy, setRpBusy] = useState(false)
-  const [toast, setToast] = useState<{ text: string; type: 'ok' | 'error' } | null>(null)
   const [broken, setBroken] = useState<Record<string, boolean>>({})
 
   useEffect(() => {
@@ -47,16 +38,6 @@ export default function VehicleDetail() {
     const t = setTimeout(() => document.getElementById('reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150)
     return () => clearTimeout(t)
   }, [hash, v, reviews])
-
-  async function submitReport(e: React.FormEvent) {
-    e.preventDefault()
-    setRpBusy(true)
-    try {
-      await reportVehicle(v!.id, rp.reason, rp.description)
-      setReportOpen(false); setRp({ reason: 'FAKE_INFO', description: '' })
-      setToast({ text: 'Report sent, thank you', type: 'ok' })
-    } catch (x) { setToast({ text: errorMessage(x), type: 'error' }) } finally { setRpBusy(false) }
-  }
 
   if (err) return (
     <div className="mx-auto max-w-lg rounded-2xl border bg-white p-8 text-center">
@@ -114,7 +95,7 @@ export default function VehicleDetail() {
               {[
                 ['Seats', `${v.seats} seats`], ['Transmission', transmissionLabel[v.transmission] ?? v.transmission],
                 ['Fuel', fuelLabel[v.fuelType] ?? v.fuelType], ['Year', String(v.year)],
-                ['Mileage', `${v.mileage.toLocaleString('en-GB')} km`], ['Color', v.color ?? 'Unknown'],
+                ['Mileage', `${v.mileage.toLocaleString('en-GB')} km`], ['License plate', v.licensePlate ?? '—'],
               ].map(([k, val]) => (
                 <div key={k} className="rounded-xl border bg-white p-3"><dt className="text-xs text-slate-500">{k}</dt><dd className="mt-0.5 font-semibold text-brand-900">{val}</dd></div>
               ))}
@@ -134,15 +115,14 @@ export default function VehicleDetail() {
             {loc ? (
               <>
                 {loc.address && <p className="mb-2 text-slate-700">{loc.address}</p>}
-                <iframe title="Vehicle location" src={mapSrc} className="h-64 w-full rounded-2xl border" loading="lazy" />
+                <div className="relative h-64 overflow-hidden rounded-2xl border">
+                  <iframe title="Vehicle location" src={mapSrc} className="absolute left-0 top-0 w-full" style={{ height: 'calc(100% + 26px)' }} loading="lazy" />
+                  <span className="pointer-events-none absolute bottom-0 right-0 rounded-tl bg-white/80 px-1.5 text-[10px] text-slate-500">© OpenStreetMap</span>
+                </div>
                 <a href={`https://www.google.com/maps?q=${loc.latitude},${loc.longitude}`} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-brand-600 hover:underline">Open in Google Maps</a>
               </>
             ) : <p className="text-sm text-slate-500">The owner has not provided a location. You can arrange a pickup location with the owner when booking.</p>}
           </section>
-
-          {user && v.owner?.id !== user.id && (
-            <button onClick={() => setReportOpen(true)} className="text-sm text-slate-500 hover:text-red-600 hover:underline">⚑ Report this vehicle</button>
-          )}
 
           <section id="reviews" className="scroll-mt-24">
             <h2 className="mb-3 text-lg font-bold text-brand-900">Reviews</h2>
@@ -179,7 +159,6 @@ export default function VehicleDetail() {
         {/* Hộp đặt xe */}
         <aside className="self-start rounded-2xl border bg-white p-5 shadow-sm lg:sticky lg:top-20">
           <p className="text-3xl font-extrabold text-brand-900">{vnd(v.pricePerDay)}<span className="text-sm font-normal text-slate-500"> / day</span></p>
-          <p className="mt-1 text-sm text-slate-600">Deposit: <b>{vnd(v.securityDeposit)}</b></p>
 
           {canBook ? (
             <button onClick={() => navigate(`/book/${v.id}`)} className="mt-5 w-full rounded-lg bg-road-500 px-5 py-3 font-bold text-brand-900 shadow-md transition hover:-translate-y-0.5 hover:bg-road-400">Book now</button>
@@ -190,13 +169,6 @@ export default function VehicleDetail() {
             </p>
           )}
           {!user && canBook && <p className="mt-2 text-center text-xs text-slate-500">You will be taken to the sign-in page before booking.</p>}
-
-          {avail && avail.busy.length > 0 && (
-            <div className="mt-5 border-t pt-4">
-              <p className="mb-2 text-sm font-semibold text-slate-700">Booked dates</p>
-              <ul className="space-y-1 text-sm text-slate-600">{avail.busy.slice(0, 5).map((b, i) => <li key={i}>{fmt(b.from)} → {fmt(b.to)}</li>)}</ul>
-            </div>
-          )}
 
           {v.owner && (
             <div className="mt-5 flex items-center gap-3 border-t pt-4">
@@ -209,20 +181,6 @@ export default function VehicleDetail() {
         </aside>
       </div>
 
-      <Modal open={reportOpen} title="Report a vehicle" onClose={() => setReportOpen(false)}>
-        <form onSubmit={submitReport} className="space-y-3">
-          <Select label="Reason" value={rp.reason} onChange={(e) => setRp({ ...rp, reason: e.target.value })}>
-            {Object.entries(REPORT_REASONS).map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-          </Select>
-          <Textarea label={rp.reason === 'OTHER' ? 'Description (required)' : 'Additional description (optional)'} value={rp.description}
-            onChange={(e) => setRp({ ...rp, description: e.target.value })} maxLength={1000} required={rp.reason === 'OTHER'} />
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" type="button" onClick={() => setReportOpen(false)}>Cancel</Button>
-            <Button type="submit" loading={rpBusy}>Submit report</Button>
-          </div>
-        </form>
-      </Modal>
-      {toast && <Toast text={toast.text} type={toast.type} onDone={() => setToast(null)} />}
     </div>
   )
 }

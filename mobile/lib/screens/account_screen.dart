@@ -95,7 +95,6 @@ class AccountScreen extends StatelessWidget {
         _group([
           _tile(context, Icons.person_outline, 'My profile', '/me/profile'),
           _tile(context, Icons.lock_outline, 'Change password', '/me/password'),
-          _tile(context, Icons.notifications_outlined, 'Notifications', '/me/notifications'),
           _tile(context, Icons.favorite_border, 'Favorite cars', '/me/favorites'),
           _tile(context, Icons.star_outline, 'My reviews', '/me/reviews'),
         ]),

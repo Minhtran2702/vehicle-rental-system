@@ -79,9 +79,9 @@ public class CouponService {
         Coupon c = repo.findById(id).orElseThrow(() -> AppException.notFound("Coupon not found"));
         String code = r.code().trim().toUpperCase();
         repo.findByCodeIgnoreCase(code).filter(x -> !x.getId().equals(id)).ifPresent(x -> { throw AppException.conflict("Coupon code already exists"); });
-        if (r.usageLimit() < c.getUsedCount()) throw AppException.badRequest("Number of uses cannot be lower than the number already used (" + c.getUsedCount() + ")");
         Map<String, Object> before = snapshot(c);
         apply(c, r, code);
+        c.setUsedCount(0); // mỗi lần sửa xong coi như mở đợt mới: làm mới số lượt đã dùng về 0
         c = repo.save(c);
         audit.log("COUPON_UPDATE", "coupon", c.getId(), before, snapshot(c));
         return toDto(c);

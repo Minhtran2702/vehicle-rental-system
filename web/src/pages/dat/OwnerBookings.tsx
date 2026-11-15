@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Booking, BookingAction, Earnings, bookingAction, getEarnings, incomingBookings, ownerActions, statusLabel } from '../../api/dat'
+import { Booking, BookingAction, Earnings, bookingAction, getEarnings, incomingBookings, ownerActionsFor, statusLabel } from '../../api/dat'
 import { errorMessage } from '../../api/client'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
@@ -9,9 +9,9 @@ import Toast from '../../components/Toast'
 import { vnd } from '../../components/CarCard'
 import { fmtTime } from './Bookings'
 
-const FILTERS = ['ALL', 'PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED']
+const FILTERS = ['ALL', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED']
 
-/** Chủ xe: đơn gửi tới xe của mình, chấp nhận / từ chối / giao xe / hoàn thành. */
+/** Chủ xe: các đơn đã thanh toán của xe mình. Chủ xe chỉ giao xe (đơn tự hoàn thành khi tới giờ trả). */
 export default function OwnerBookings() {
   const navigate = useNavigate()
   const [items, setItems] = useState<Booking[] | null>(null)
@@ -46,8 +46,9 @@ export default function OwnerBookings() {
   return (
     <div>
       {earn && (
-        <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        <div className={`mb-5 grid gap-3 ${earn.totalCouponCover > 0 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
           <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Customer paid ({earn.paymentCount} transactions)</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPaid)}</p></div>
+          {earn.totalCouponCover > 0 && <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">Coupons paid by the platform</p><p className="text-xl font-extrabold text-purple-700">+ {vnd(earn.totalCouponCover)}</p></div>}
           <div className="rounded-2xl border bg-white p-4"><p className="text-sm text-slate-500">10% platform commission</p><p className="text-xl font-extrabold text-slate-700">{vnd(earn.totalCommission)}</p></div>
           <div className="rounded-2xl border border-road-500 bg-white p-4"><p className="text-sm text-slate-500">You receive</p><p className="text-xl font-extrabold text-brand-900">{vnd(earn.totalPayout)}</p></div>
         </div>
@@ -71,10 +72,10 @@ export default function OwnerBookings() {
                 </div>
                 <div className="text-right"><p className="font-bold">{vnd(b.totalAmount)}</p><Badge status={b.status} label={statusLabel[b.status] ?? b.status} /></div>
               </div>
-              {(ownerActions[b.status] ?? []).length > 0 && (
+              {ownerActionsFor(b).length > 0 && (
                 <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                  {ownerActions[b.status].map((a) => (
-                    <Button key={a.action} variant={a.danger ? 'danger' : 'primary'} loading={busyId === b.id} onClick={() => act(b, a.action)}>{a.label}</Button>
+                  {ownerActionsFor(b).map((a) => (
+                    <Button key={a.action} variant={a.danger ? 'danger' : 'primary'} loading={busyId === b.id} disabled={a.disabled} onClick={() => act(b, a.action)}>{a.label}</Button>
                   ))}
                 </div>
               )}

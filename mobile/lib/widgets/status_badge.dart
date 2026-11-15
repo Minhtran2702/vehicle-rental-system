@@ -7,6 +7,7 @@ class StatusBadge extends StatelessWidget {
   const StatusBadge({super.key, required this.status, this.label});
 
   static const _colors = <String, List<Color>>{
+    'AWAITING_PAYMENT': [Color(0xFFFFEDD5), Color(0xFF9A3412)],
     'PENDING': [Color(0xFFFEF3C7), Color(0xFF92400E)],
     'CONFIRMED': [Color(0xFFDBEAFE), Color(0xFF1E40AF)],
     'IN_PROGRESS': [Color(0xFFE0E7FF), Color(0xFF3730A3)],

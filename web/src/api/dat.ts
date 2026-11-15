@@ -7,6 +7,7 @@ export interface Quote {
   vehicleId: string; vehicleName: string; imageUrl: string | null
   pricePerDay: number; totalDays: number; subtotal: number
   couponCode: string | null; discount: number; tax: number; totalAmount: number; securityDeposit: number
+  couponNote?: string | null // lý do mã giảm giá không dùng được (mã sai chỉ không giảm giá, vẫn đặt được)
 }
 export interface Availability { available: boolean; reason: string | null; busy: { from: string; to: string }[] }
 export interface BookingHistory { status: string; note: string | null; at: string }
@@ -23,7 +24,7 @@ export interface BookingInput {
 }
 
 export const statusLabel: Record<string, string> = {
-  PENDING: 'Awaiting owner approval', CONFIRMED: 'Confirmed', REJECTED: 'Rejected',
+  AWAITING_PAYMENT: 'Awaiting payment', PENDING: 'Awaiting owner approval', CONFIRMED: 'Confirmed (paid)', REJECTED: 'Rejected',
   IN_PROGRESS: 'In progress', COMPLETED: 'Completed', CANCELLED: 'Cancelled',
 }
 
@@ -59,19 +60,26 @@ export async function bookingAction(id: string, action: BookingAction, note?: st
   return (await api.post<ApiResponse<Booking>>(`/api/bookings/${id}/${action}`, { note: note || null })).data.data
 }
 /** Nút hiện cho chủ xe theo trạng thái đơn. */
-export const ownerActions: Record<string, { action: BookingAction; label: string; danger?: boolean }[]> = {
-  PENDING: [{ action: 'confirm', label: 'Accept' }, { action: 'reject', label: 'Reject', danger: true }],
-  CONFIRMED: [{ action: 'start', label: 'Hand over the car, start the trip' }, { action: 'cancel', label: 'Cancel booking', danger: true }],
+export const ownerActions: Record<string, { action: BookingAction; label: string; danger?: boolean; disabled?: boolean }[]> = {
+  // Đơn tự xác nhận khi khách thanh toán xong: chủ xe chỉ giao xe (hoặc huỷ). Đang thuê thì không có nút, đơn tự hoàn thành khi tới giờ trả.
+  CONFIRMED: [{ action: 'start', label: 'Hand over the car' }],
+}
+
+/** Nút chủ xe: "Hand over the car" bị xám cho tới khi tới giờ nhận xe của đơn. */
+export function ownerActionsFor(b: { status: string; pickupDatetime: string }) {
+  const list = ownerActions[b.status] ?? []
+  const started = new Date(b.pickupDatetime).getTime() <= Date.now()
+  return list.map((a) => (a.action === 'start' && !started ? { ...a, disabled: true } : a))
 }
 
 // ---- CV63: thanh toán ----
 export interface PayMethod { id: number; code: string; name: string }
 export interface Payment {
   id: string; bookingId: string; vehicleName: string | null; methodCode: string | null; methodName: string | null
-  amount: number; refundAmount: number; refundedAt: string | null; commission: number; ownerPayout: number; status: string; transactionRef: string | null
+  amount: number; refundAmount: number; refundedAt: string | null; commission: number; couponCover: number; ownerPayout: number; status: string; transactionRef: string | null
   paidAt: string | null; createdAt: string
 }
-export interface Earnings { totalPaid: number; totalCommission: number; totalPayout: number; paymentCount: number; payments: Payment[] }
+export interface Earnings { totalPaid: number; totalCommission: number; totalCouponCover: number; totalPayout: number; paymentCount: number; payments: Payment[] }
 export async function listPayMethods(): Promise<PayMethod[]> {
   return (await api.get<ApiResponse<PayMethod[]>>('/api/payment-methods')).data.data
 }

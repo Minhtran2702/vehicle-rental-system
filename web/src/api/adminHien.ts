@@ -47,12 +47,14 @@ export async function setReviewHidden(id: string, hidden: boolean): Promise<Admi
 
 export interface AdminVehicle {
   id: string; name: string; licensePlate: string; ownerName: string | null; pricePerDay: number; status: string
-  averageRating: number; totalReviews: number; imageUrl: string | null; createdAt: string
+  averageRating: number; totalReviews: number; imageUrl: string | null; createdAt: string; rentalState: 'RENTED' | 'BOOKED' | 'FREE'
 }
-export async function listAdminVehicles(p: { q?: string; status?: string; page: number }): Promise<PageOf<AdminVehicle>> {
-  const params: Record<string, string | number> = { page: p.page, size: 12 }
+export async function listAdminVehicles(p: { q?: string; status?: string; sort?: string; stars?: string; size?: number; page: number }): Promise<PageOf<AdminVehicle>> {
+  const params: Record<string, string | number> = { page: p.page, size: p.size ?? 12 }
   if (p.q) params.q = p.q
   if (p.status) params.status = p.status
+  if (p.sort) params.sort = p.sort
+  if (p.stars) params.stars = p.stars
   return (await api.get<ApiResponse<PageOf<AdminVehicle>>>('/api/admin/vehicles', { params })).data.data
 }
 export async function setVehicleStatus(id: string, status: 'ACTIVE' | 'HIDDEN', reason?: string): Promise<AdminVehicle> {
@@ -108,4 +110,20 @@ export interface Insights { current: Period; previous: Period; utilization: numb
 
 export async function getInsights(): Promise<Insights> {
   return (await api.get<ApiResponse<Insights>>('/api/admin/stats/insights')).data.data
+}
+
+export interface BookedVehicle { vehicleId: string; name: string; plate: string; owner: string; bookings: number; revenue: number }
+export interface Point { label: string; bookings: number }
+export interface OwnerBooked { owner: string; vehicles: number; bookings: number; revenue: number; rating: number | null; commission: number; couponCost: number }
+export interface CategoryShare { name: string; bookings: number }
+export interface Needs { openReports: number; overdueReturns: number; awaitingPayment: number; lowRated: number }
+export interface TopBooked {
+  period: string; totalBookings: number; prevBookings: number; revenue: number; prevRevenue: number; commission: number; couponCost: number
+  cancelled: number; newUsers: number; series: Point[]; vehicles: BookedVehicle[]; owners: OwnerBooked[]; categories: CategoryShare[]; needs: Needs
+}
+export async function getTopBooked(period: 'day' | 'week' | 'month'): Promise<TopBooked> {
+  return (await api.get<ApiResponse<TopBooked>>('/api/admin/stats/top-booked', { params: { period } })).data.data
+}
+export async function getRatingSummary(): Promise<Record<string, number>> {
+  return (await api.get<ApiResponse<Record<string, number>>>('/api/admin/vehicles/rating-summary')).data.data
 }

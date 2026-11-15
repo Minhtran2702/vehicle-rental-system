@@ -15,7 +15,7 @@ public record VehicleRequest(
         @NotNull(message = "Please choose a category") Long categoryId,
         @NotBlank(message = "Please enter the model name") @Size(max = 100) String model,
         @NotBlank(message = "Please enter the license plate")
-        @Pattern(regexp = "^\\d{2}[A-Za-z]{1,2}\\d?-\\d{3}\\.\\d{2}$", message = "License plate format, e.g. 51K-123.45") String licensePlate,
+        @Pattern(regexp = "^\\d{2}[A-Za-z]{1,2}\\d?-(\\d{4,5}|\\d{3}\\.\\d{2})$", message = "License plate format, e.g. 51K-12345 or 51K-1234") String licensePlate,
         @Size(max = 30) String color,
         @NotBlank @Pattern(regexp = "AUTO|MANUAL", message = "Transmission must be AUTO or MANUAL") String transmission,
         @NotBlank @Pattern(regexp = "GASOLINE|DIESEL|ELECTRIC|HYBRID", message = "Fuel must be GASOLINE, DIESEL, ELECTRIC or HYBRID") String fuelType,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Booking, adminBookings, statusLabel } from '../../api/dat'
 import { errorMessage } from '../../api/client'
 import Badge from '../../components/Badge'
@@ -9,10 +9,11 @@ import Spinner from '../../components/Spinner'
 import { vnd } from '../../components/CarCard'
 import { fmtTime } from './Bookings'
 
-const FILTERS = ['', 'PENDING', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'REJECTED', 'CANCELLED']
+const FILTERS = ['', 'AWAITING_PAYMENT', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED']
 
-/** Admin: chỉ xem đơn đặt xe (lọc trạng thái, tìm theo tên khách / tên xe), không thao tác. */
+/** Admin: xem đơn đặt xe (lọc trạng thái, tìm theo tên khách / tên xe); bấm vào một dòng để xem chi tiết đầy đủ, không thao tác. */
 export default function AdminBookings() {
+  const nav = useNavigate()
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(0)
   const [input, setInput] = useState('')
@@ -46,7 +47,7 @@ export default function AdminBookings() {
             <thead className="bg-slate-50 text-slate-500"><tr><th className="p-3">Vehicle</th><th className="p-3">Customer</th><th className="p-3">Owner</th><th className="p-3">Time</th><th className="p-3">Total</th><th className="p-3">Status</th></tr></thead>
             <tbody>
               {data.items.map((b) => (
-                <tr key={b.id} className="border-t hover:bg-slate-50">
+                <tr key={b.id} onClick={() => nav(`/bookings/${b.id}`)} className="cursor-pointer border-t hover:bg-slate-50">
                   <td className="p-3"><Link to={`/bookings/${b.id}`} className="font-medium text-brand-700 hover:underline">{b.vehicleName}</Link></td>
                   <td className="p-3">{b.customerName ?? '—'}</td>
                   <td className="p-3">{b.ownerName ?? '—'}</td>

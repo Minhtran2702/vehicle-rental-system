@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CAR_MIN_PERCENT, RejectedImage } from '../lib/carCheck'
+import { RejectedImage } from '../lib/carCheck'
 
 /** Hộp thông báo các ảnh bị từ chối khi tải ảnh xe: ảnh nhỏ, tên file, thanh % giống ô tô so với ngưỡng cần đạt. */
 export default function RejectedImages({ items, accepted = 0, onClose }: { items: RejectedImage[]; accepted?: number; onClose: () => void }) {
@@ -23,17 +23,7 @@ export default function RejectedImages({ items, accepted = 0, onClose }: { items
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-slate-800">{it.name}</p>
-                {it.percent != null ? (
-                  <>
-                    <div className="relative mt-1.5 h-2 rounded-full bg-slate-200">
-                      <div className="h-2 rounded-full bg-red-500" style={{ width: `${Math.max(it.percent, 2)}%` }} />
-                      <div className="absolute -top-1 h-4 w-0.5 bg-emerald-600" style={{ left: `${CAR_MIN_PERCENT}%` }} title={`Needs at least ${CAR_MIN_PERCENT}%`} />
-                    </div>
-                    <p className="mt-1 text-xs text-slate-500"><b className="text-red-600">{it.percent}%</b> looks like a car · needs at least <b className="text-emerald-700">{CAR_MIN_PERCENT}%</b></p>
-                  </>
-                ) : (
-                  <p className="mt-0.5 text-xs text-red-600">{it.message}</p>
-                )}
+                <p className="mt-0.5 text-xs text-red-600">{it.message}</p>
               </div>
             </li>
           ))}

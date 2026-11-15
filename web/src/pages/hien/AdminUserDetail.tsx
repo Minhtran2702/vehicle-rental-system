@@ -78,31 +78,36 @@ export default function AdminUserDetail() {
         ))}
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className="rounded-2xl border bg-white p-5 shadow-sm">
-          <h2 className="mb-2 font-bold text-brand-900">Personal information</h2>
-          <Row label="Phone number" value={u.phone ?? '—'} />
-          <Row label="Date of birth" value={day(u.dateOfBirth)} />
-          <Row label="Gender" value={u.gender ? GENDER[u.gender] ?? u.gender : '—'} />
-          <Row label="CCCD" value={u.idCardNumber ?? '—'} />
-          <Row label="Driver's license" value={u.driverLicenseNumber ?? '—'} />
-          <Row label="Email verified" value={u.emailVerified ? 'Verified' : 'Not yet'} />
-          <Row label="Joined" value={day(u.createdAt)} />
-        </section>
-        <section className="rounded-2xl border bg-white p-5 shadow-sm">
-          <h2 className="mb-2 font-bold text-brand-900">Vehicles owned</h2>
-          {u.vehicles.length === 0 ? <p className="py-3 text-sm text-slate-500">No vehicles listed yet.</p> : (
-            <ul className="divide-y">
-              {u.vehicles.map((v) => (
-                <li key={v.id}><Link to={`/vehicles/${v.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm hover:text-brand-700">
-                  <span><span className="font-medium">{v.name}</span><span className="block text-xs text-slate-500">{v.licensePlate}</span></span>
-                  <span className="text-xs text-slate-500">{VSTATUS[v.status] ?? v.status}</span>
-                </Link></li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+      <section className="mb-5 rounded-2xl border bg-white p-5 shadow-sm">
+        <h2 className="mb-2 font-bold text-brand-900">Personal information</h2>
+        <div className="grid gap-x-8 md:grid-cols-2">
+          <div>
+            <Row label="Phone number" value={u.phone ?? '—'} />
+            <Row label="Date of birth" value={day(u.dateOfBirth)} />
+            <Row label="Gender" value={u.gender ? GENDER[u.gender] ?? u.gender : '—'} />
+          </div>
+          <div>
+            <Row label="Email verified" value={u.emailVerified ? 'Verified' : 'Not yet'} />
+            <Row label="Joined" value={day(u.createdAt)} />
+          </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border bg-white p-5 shadow-sm">
+        <h2 className="mb-3 flex items-center gap-2 font-bold text-brand-900">Vehicles owned <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-700">{u.vehicles.length}</span></h2>
+        {u.vehicles.length === 0 ? <p className="py-3 text-sm text-slate-500">No vehicles listed yet.</p> : (
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {[...u.vehicles].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })).map((v) => (
+              <li key={v.id}>
+                <Link to={`/vehicles/${v.id}`} className="flex h-full items-center justify-between gap-3 rounded-xl border bg-slate-50 px-4 py-3 text-sm transition hover:border-brand-500 hover:bg-white hover:shadow-sm">
+                  <span className="min-w-0"><span className="block truncate font-semibold text-brand-900">{v.name}</span><span className="block text-xs tracking-wide text-slate-500">{v.licensePlate}</span></span>
+                  <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">{VSTATUS[v.status] ?? v.status}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <ReasonModal open={askLock} title={`Lock account ${u.email}`} hint="This person will no longer be able to sign in. The reason will be shown to them when they try to sign in."
         confirmText="Lock account" onClose={() => setAskLock(false)}
         onConfirm={async (r) => { setAskLock(false); await apply(true, r) }} />

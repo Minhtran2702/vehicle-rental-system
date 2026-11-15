@@ -1,10 +1,12 @@
 package com.vehiclerental.payment;
 
 import com.vehiclerental.audit.AuditService;
+import com.vehiclerental.booking.BookingService;
 import com.vehiclerental.common.AppException;
 import com.vehiclerental.common.Ownership;
 import com.vehiclerental.common.SecurityUtils;
 import com.vehiclerental.entity.Booking;
+import com.vehiclerental.entity.BookingStatusHistory;
 import com.vehiclerental.entity.Notification;
 import com.vehiclerental.entity.Payment;
 import com.vehiclerental.entity.PaymentMethod;
@@ -16,6 +18,7 @@ import com.vehiclerental.payment.dto.PaymentDtos.Receipt;
 import com.vehiclerental.repository.CouponRepository;
 import com.vehiclerental.repository.UserRepository;
 import com.vehiclerental.repository.BookingRepository;
+import com.vehiclerental.repository.BookingStatusHistoryRepository;
 import com.vehiclerental.repository.NotificationRepository;
 import com.vehiclerental.repository.PaymentMethodRepository;
 import com.vehiclerental.repository.PaymentRepository;
@@ -32,7 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Thanh toán (CV63). Hệ thống chưa nối cổng thanh toán thật: khách chọn phương thức, hệ thống ghi nhận giao dịch PAID ngay.
  * Quy tắc:
- *  - Chỉ người thuê được trả tiền cho đơn của mình, đơn phải đã được chủ xe chấp nhận (CONFIRMED) hoặc đang thuê (IN_PROGRESS).
+ *  - Chỉ người thuê được trả tiền cho đơn của mình. Đơn mới tạo ở trạng thái AWAITING_PAYMENT; trả tiền xong đơn tự thành CONFIRMED
+ *    và mới tới chủ xe (chủ xe không cần chấp nhận, chỉ giao xe). Đơn cũ đã CONFIRMED / IN_PROGRESS mà chưa trả vẫn trả được.
  *  - Mỗi đơn chỉ trả một lần (không có giao dịch PAID khác).
  *  - Số tiền = tổng tiền thuê của đơn. Hoa hồng nền tảng 10%, chủ xe nhận 90%. Tiền cọc thu riêng, không nằm ở đây.
  */
@@ -49,10 +53,11 @@ public class PaymentService {
     private final AuditService audit;
     private final UserRepository users;
     private final CouponRepository coupons;
+    private final BookingStatusHistoryRepository history;
 
     public PaymentService(PaymentRepository payments, PaymentMethodRepository methods, BookingRepository bookings,
                           VehicleRepository vehicles, NotificationRepository notifications, AuditService audit,
-                          UserRepository users, CouponRepository coupons) {
+                          UserRepository users, CouponRepository coupons, BookingStatusHistoryRepository history) {
         this.payments = payments;
         this.methods = methods;
         this.bookings = bookings;
@@ -61,6 +66,7 @@ public class PaymentService {
         this.audit = audit;
         this.users = users;
         this.coupons = coupons;
+        this.history = history;
     }
 
     @Transactional(readOnly = true)
@@ -73,8 +79,8 @@ public class PaymentService {
         UUID me = SecurityUtils.current().id();
         Booking b = bookings.findById(bookingId).orElseThrow(() -> AppException.notFound("Booking not found"));
         if (!me.equals(b.getCustomerId())) throw AppException.forbidden("You can only pay for your own bookings");
-        if (!List.of("CONFIRMED", "IN_PROGRESS").contains(b.getStatus())) {
-            throw AppException.conflict("Payment is only possible after the owner accepts the booking (booking is currently " + b.getStatus() + ")");
+        if (!List.of("AWAITING_PAYMENT", "CONFIRMED", "IN_PROGRESS").contains(b.getStatus())) {
+            throw AppException.conflict("This booking can no longer be paid (booking is currently " + b.getStatus() + ")");
         }
         if (payments.existsByBookingIdAndStatus(b.getId(), "PAID")) throw AppException.conflict("This booking has already been paid");
         PaymentMethod m = methods.findByCodeIgnoreCase(methodCode.trim())
@@ -89,18 +95,26 @@ public class PaymentService {
         p.setPaidAt(LocalDateTime.now());
         p = payments.save(p);
 
+        // Trả tiền xong thì đơn được xác nhận luôn, chủ xe chỉ việc giao xe
+        if ("AWAITING_PAYMENT".equals(b.getStatus())) {
+            b.setStatus("CONFIRMED");
+            bookings.save(b);
+            history.save(new BookingStatusHistory(b.getId(), "CONFIRMED", me, "Payment received, booking confirmed"));
+        }
+
         Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
         audit.log("PAYMENT_CREATE", "payment", p.getId(), null, Map.of("bookingId", b.getId().toString(), "amount", p.getAmount(), "method", m.getCode()));
         if (v != null) {
             Notification n = new Notification();
             n.setUserId(v.getOwnerId());
-            n.setTitle("Customer has paid");
-            n.setMessage("Booking for " + v.getBrand().getName() + " " + v.getModel() + " has been paid " + p.getAmount().setScale(0, RoundingMode.HALF_UP).toPlainString() + " VND.");
-            n.setType("PAYMENT");
+            n.setTitle("New paid booking");
+            n.setMessage("Booking for " + v.getBrand().getName() + " " + v.getModel() + " from " + b.getPickupDatetime().toLocalDate() + " to " + b.getReturnDatetime().toLocalDate()
+                    + " has been paid " + p.getAmount().setScale(0, RoundingMode.HALF_UP).toPlainString() + " VND. Please hand over the vehicle at pickup time.");
+            n.setType("BOOKING");
             n.setRefId(b.getId().toString());
             notifications.save(n);
         }
-        return toDto(p, m, v);
+        return toDto(p, m, v, b);
     }
 
     /** Lịch sử thanh toán của một đơn (khách, chủ xe hoặc admin). */
@@ -131,7 +145,9 @@ public class PaymentService {
         // thực thu = số đã trả trừ phần hoàn lại
         BigDecimal total = list.stream().map(x -> x.amount().subtract(x.refundAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal commission = list.stream().map(PaymentDto::commission).reduce(BigDecimal.ZERO, BigDecimal::add);
-        return new Earnings(total, commission, total.subtract(commission), list.size(), list);
+        BigDecimal cover = list.stream().map(PaymentDto::couponCover).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal payout = list.stream().map(PaymentDto::ownerPayout).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new Earnings(total, commission, cover, payout, list.size(), list);
     }
 
     /** Biên lai (CV72): chỉ có khi đơn đã có giao dịch thanh toán. Khách, chủ xe hoặc admin xem được. */
@@ -160,18 +176,48 @@ public class PaymentService {
         return amount.multiply(COMMISSION_RATE).setScale(0, RoundingMode.HALF_UP);
     }
 
+    /**
+     * Cách chia tiền một giao dịch. Mã giảm giá do nền tảng chịu, không trừ vào chủ xe:
+     * hoa hồng 10% và tiền chủ xe nhận đều tính trên giá gốc (chưa giảm); phần giảm là chi phí của nền tảng.
+     * Lãi thực của nền tảng = hoa hồng - phần giảm giá nền tảng chịu.
+     */
+    public record Split(BigDecimal net, BigDecimal commission, BigDecimal couponCover, BigDecimal ownerPayout) {
+        public BigDecimal platformNet() { return commission.subtract(couponCover); }
+    }
+
+    private static Split splitOf(Booking b, BigDecimal paid, BigDecimal net) {
+        BigDecimal gross = net;
+        if (b != null && b.getSubtotal() != null && b.getTotalAmount() != null && paid.signum() > 0) {
+            BigDecimal full = b.getSubtotal().add(b.getSubtotal().multiply(BookingService.VAT).setScale(0, RoundingMode.HALF_UP));
+            if (full.compareTo(b.getTotalAmount()) > 0) gross = full.multiply(net).divide(paid, 0, RoundingMode.HALF_UP); // có hoàn tiền thì chia theo tỉ lệ
+        }
+        BigDecimal commission = commissionOf(gross);
+        return new Split(net, commission, gross.subtract(net).max(BigDecimal.ZERO), gross.subtract(commission));
+    }
+
+    /** Một giao dịch đã thanh toán (trừ phần hoàn). */
+    public static Split split(Payment p, Booking b) {
+        BigDecimal refund = p.getRefundAmount() == null ? BigDecimal.ZERO : p.getRefundAmount();
+        return splitOf(b, p.getAmount(), p.getAmount().subtract(refund));
+    }
+
+    /** Một đơn đã trả đủ, dùng cho thống kê theo đơn. */
+    public static Split splitOfPaidBooking(Booking b) {
+        BigDecimal t = b.getTotalAmount() == null ? BigDecimal.ZERO : b.getTotalAmount();
+        return splitOf(b, t, t);
+    }
+
     private PaymentDto toDto(Payment p) {
         PaymentMethod m = methods.findById(p.getPaymentMethodId()).orElse(null);
         Booking b = bookings.findById(p.getBookingId()).orElse(null);
         Vehicle v = b == null ? null : vehicles.findById(b.getVehicleId()).orElse(null);
-        return toDto(p, m, v);
+        return toDto(p, m, v, b);
     }
 
-    private PaymentDto toDto(Payment p, PaymentMethod m, Vehicle v) {
-        BigDecimal net = p.getAmount().subtract(p.getRefundAmount()); // số tiền thực thu sau khi hoàn
-        BigDecimal commission = commissionOf(net);
+    private PaymentDto toDto(Payment p, PaymentMethod m, Vehicle v, Booking b) {
+        Split sp = split(p, b);
         return new PaymentDto(p.getId(), p.getBookingId(), v == null ? null : v.getBrand().getName() + " " + v.getModel(),
-                m == null ? null : m.getCode(), m == null ? null : m.getName(), p.getAmount(), p.getRefundAmount(), commission, net.subtract(commission),
+                m == null ? null : m.getCode(), m == null ? null : m.getName(), p.getAmount(), p.getRefundAmount(), sp.commission(), sp.couponCover(), sp.ownerPayout(),
                 p.getStatus(), p.getTransactionRef(), p.getPaidAt(), p.getRefundedAt(), p.getCreatedAt());
     }
 }

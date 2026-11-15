@@ -70,6 +70,7 @@ class CatalogDetail {
   final int year;
   final int mileage;
   final String? color;
+  final String? licensePlate;
   final int pricePerDay;
   final int securityDeposit;
   final String? description;
@@ -94,6 +95,7 @@ class CatalogDetail {
     required this.year,
     required this.mileage,
     this.color,
+    this.licensePlate,
     required this.pricePerDay,
     required this.securityDeposit,
     this.description,
@@ -122,6 +124,7 @@ class CatalogDetail {
       year: (j['year'] as num).toInt(),
       mileage: (j['mileage'] as num).toInt(),
       color: j['color'] as String?,
+      licensePlate: j['licensePlate'] as String?,
       pricePerDay: (j['pricePerDay'] as num).toInt(),
       securityDeposit: (j['securityDeposit'] as num).toInt(),
       description: j['description'] as String?,

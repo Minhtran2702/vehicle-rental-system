@@ -65,6 +65,12 @@ public class OwnerVehicleController {
         return ApiResponse.ok("Vehicle updated", service.update(id, req));
     }
 
+    @DeleteMapping("/{id}")
+    public ApiResponse<Void> delete(@PathVariable UUID id) {
+        service.deleteVehicle(id);
+        return ApiResponse.ok("Vehicle deleted", null);
+    }
+
     @PatchMapping("/{id}/status")
     public ApiResponse<VehicleDetail> status(@PathVariable UUID id, @Valid @RequestBody StatusRequest req) {
         return ApiResponse.ok("Status changed", service.setStatus(id, req.status()));

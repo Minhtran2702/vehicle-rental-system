@@ -40,7 +40,9 @@ public final class BookingDtos {
             BigDecimal discount,
             BigDecimal tax,
             BigDecimal totalAmount,
-            BigDecimal securityDeposit) {
+            BigDecimal securityDeposit,
+            /** Lý do mã giảm giá không dùng được (null nếu không nhập mã hoặc mã dùng được). Mã sai chỉ không giảm giá. */
+            String couponNote) {
     }
 
     /** Ghi chú khi đổi trạng thái (ví dụ lý do từ chối), không bắt buộc. */

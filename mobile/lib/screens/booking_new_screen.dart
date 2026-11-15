@@ -84,7 +84,12 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
     final time = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(init));
     if (time == null) return;
     final d = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    if (!d.isAfter(DateTime.now())) {
+      if (mounted) setState(() => _error = 'Please pick a time in the future');
+      return;
+    }
     setState(() {
+      _error = null;
       if (isFrom) { _from = d; } else { _to = d; }
       _avail = null;
       _quote = null;
@@ -125,7 +130,7 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
         _pickup.text.trim(), _return.text.trim(), c.isEmpty ? null : c,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request sent, waiting for the owner\'s approval')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Booking created, please complete the payment')));
       context.go('/me/bookings/$id');
     } catch (e) {
       if (mounted) setState(() => _error = errorMessage(e));
@@ -185,6 +190,12 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
         ],
         if (_avail != null && !_avail!.available)
           Text(_avail!.reason ?? 'The vehicle is not available during this period', style: const TextStyle(color: AppColors.danger)),
+        if (q != null && q.couponNote != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text('Coupon not valid: ${q.couponNote}. No discount applied, you can still book at the full price.',
+                style: const TextStyle(color: Color(0xFFB45309), fontSize: 13)),
+          ),
         if (q != null)
           Container(
             padding: const EdgeInsets.all(16),
@@ -196,12 +207,10 @@ class _BookingNewScreenState extends State<BookingNewScreen> {
               if (q.discount > 0) _row('Discount${q.couponCode != null ? ' (${q.couponCode})' : ''}', '-${vnd(q.discount)}'),
               _row('VAT 10%', vnd(q.tax)),
               _row('Total', vnd(q.totalAmount), bold: true),
-              const SizedBox(height: 4),
-              Text('Deposit ${vnd(q.securityDeposit)} is collected separately by the owner.', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
             ]),
           ),
         const SizedBox(height: 16),
-        FilledButton(onPressed: ready && !_busy ? _book : null, child: const Text('Send booking request')),
+        FilledButton(onPressed: ready && !_busy ? _book : null, child: const Text('Continue to payment')),
         if (q != null && !ready)
           const Padding(padding: EdgeInsets.only(top: 8), child: Text('Enter pickup and return locations to book.', style: TextStyle(color: AppColors.muted, fontSize: 12))),
       ]),

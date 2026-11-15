@@ -101,8 +101,9 @@ public class ReviewService {
         audit.log("REVIEW_CREATE", "review", r.getId(), null, Map.of("vehicleId", v.getId().toString(), "rating", req.rating()));
         Notification n = new Notification();
         n.setUserId(v.getOwnerId());
-        n.setTitle("Your vehicle has a new review");
-        n.setMessage("Xe " + name(v) + " just received " + req.rating() + " sao.");
+        n.setTitle("New review for " + name(v));
+        n.setMessage("Your vehicle just received " + req.rating() + " star(s)"
+                + (r.getComment() == null ? "." : ": \"" + (r.getComment().length() > 120 ? r.getComment().substring(0, 120) + "..." : r.getComment()) + "\""));
         n.setType("REVIEW");
         n.setRefId(v.getId().toString()); // bấm thông báo thì nhảy tới xe được đánh giá
         notifications.save(n);

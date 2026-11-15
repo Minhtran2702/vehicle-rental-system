@@ -42,7 +42,7 @@ class UploadService {
           name: x.name,
           path: x.path,
           percent: e is NotCarException ? e.percent : null,
-          message: e is NotCarException ? 'Not a car' : errorMessage(e),
+          message: e is NotCarException ? 'This is not a car photo' : errorMessage(e),
         ));
       }
     }
@@ -61,7 +61,6 @@ class UploadService {
     }
   }
 
-  /// carOnly = true (ảnh xe): chỉ nhận ảnh được nhận diện là ô tô.
   static Future<String?> pickAndUpload({bool carOnly = false}) async {
     final x = await _picker.pickImage(source: ImageSource.gallery, maxWidth: 1600, imageQuality: 85);
     if (x == null) return null;
@@ -77,22 +76,19 @@ class UploadService {
   }
 }
 
-/// Ảnh bị loại: không giống ô tô (percent có giá trị) hoặc lỗi khác (message).
 class RejectedPhoto {
   final String name, path, message;
   final int? percent;
   const RejectedPhoto({required this.name, required this.path, required this.message, this.percent});
 }
 
-/// Ảnh không đủ giống ô tô.
 class NotCarException implements Exception {
   final int percent;
   const NotCarException(this.percent);
   @override
-  String toString() => 'Photo only looks ${percent}% like a car';
+  String toString() => 'This is not a car photo';
 }
 
-/// Kết quả chọn nhiều ảnh: đường dẫn các ảnh đã tải lên, các ảnh bị loại và số ảnh bị bỏ qua vì vượt giới hạn.
 class UploadBatch {
   final List<String> urls = [];
   final List<RejectedPhoto> rejected = [];

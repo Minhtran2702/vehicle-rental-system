@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { VehicleCard, listBrands, listCategories, searchVehicles, Paged } from '../../api/vehicles'
 import { errorMessage } from '../../api/client'
@@ -26,6 +26,22 @@ export default function Vehicles() {
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState('')
   const [openFilter, setOpenFilter] = useState(false)
+  const filterScroll = useRef<HTMLDivElement>(null)
+
+  // Kéo trang thì phần ô lọc bên trái cuộn theo, kéo tới cuối trang là thấy nút Apply
+  useEffect(() => {
+    const sync = () => {
+      const el = filterScroll.current
+      if (!el) return
+      const pageMax = document.documentElement.scrollHeight - window.innerHeight
+      const ratio = pageMax > 0 ? Math.min(1, Math.max(0, window.scrollY / pageMax)) : 0
+      el.scrollTop = ratio * (el.scrollHeight - el.clientHeight)
+    }
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    sync()
+    return () => { window.removeEventListener('scroll', sync); window.removeEventListener('resize', sync) }
+  }, [])
 
   const page = Number(params.get('page') ?? 0)
   const sort = params.get('sort') ?? 'newest'
@@ -106,7 +122,8 @@ export default function Vehicles() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
-        <form onSubmit={apply} className={`${openFilter ? 'block' : 'hidden'} space-y-4 self-start rounded-2xl border bg-white p-4 lg:sticky lg:top-20 lg:block`}>
+        <form onSubmit={apply} className={`${openFilter ? 'flex' : 'hidden'} flex-col self-start overflow-hidden rounded-2xl border bg-white lg:sticky lg:top-20 lg:flex lg:max-h-[calc(100vh-6rem)]`}>
+          <div ref={filterScroll} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Pickup location</span>
             <LocationSelect value={form.location ?? ''} onChange={(v) => set('location', v)} className={sel} /></label>
           <label className="block text-sm"><span className="mb-1 block font-medium text-slate-700">Keyword</span>
@@ -134,7 +151,8 @@ export default function Vehicles() {
               <input type="date" min={today} value={form.from ?? ''} onChange={(e) => set('from', e.target.value)} className={sel} aria-label="Pickup date" />
               <input type="date" min={form.from || today} value={form.to ?? ''} onChange={(e) => set('to', e.target.value)} className={sel} aria-label="Return date" />
             </div></div>
-          <div className="flex gap-2">
+          </div>
+          <div className="flex gap-2 border-t bg-white p-3">
             <button type="submit" className="flex-1 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Apply</button>
             <button type="button" onClick={reset} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Clear</button>
           </div>

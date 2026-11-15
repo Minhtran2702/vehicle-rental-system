@@ -1,7 +1,7 @@
 import { ChangeEvent, FormEvent, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { register, sendEmailCode, verifyEmailCode } from '../../api/minh'
-import { errorMessage } from '../../api/client'
+import { checkAvailable, register, sendEmailCode, verifyEmailCode } from '../../api/minh'
+import { errorFields, errorMessage } from '../../api/client'
 import Button from '../../components/Button'
 import Input from '../../components/Input'
 
@@ -47,6 +47,17 @@ export default function Register() {
     if (!validate()) return
     setLoading(true)
     try {
+      // Kiểm tra trùng trước: trùng ô nào báo đúng ô đó (trùng cả hai thì báo cả hai), chưa gửi mã
+      try {
+        await checkAvailable(f.email.trim(), f.phone.trim())
+      } catch (err) {
+        const fields = errorFields(err)
+        const dup: Record<string, string> = {}
+        if (fields.email) dup.email = fields.email
+        if (fields.phone) dup.phone = fields.phone
+        if (Object.keys(dup).length > 0) { setErrors(dup); return }
+        throw err
+      }
       await sendEmailCode(f.email.trim())
       setStep(1)
     } catch (err) { setServerError(errorMessage(err)) } finally { setLoading(false) }

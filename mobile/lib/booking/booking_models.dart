@@ -88,8 +88,9 @@ class CancelPreview {
 }
 
 const bookingStatusLabel = <String, String>{
+  'AWAITING_PAYMENT': 'Awaiting payment',
   'PENDING': 'Awaiting owner approval',
-  'CONFIRMED': 'Confirmed',
+  'CONFIRMED': 'Confirmed (paid)',
   'REJECTED': 'Rejected',
   'IN_PROGRESS': 'In progress',
   'COMPLETED': 'Completed',
@@ -108,8 +109,9 @@ class Quote {
   final int pricePerDay, subtotal, discount, tax, totalAmount, securityDeposit;
   final double totalDays;
   final String? couponCode;
+  final String? couponNote; // lý do mã giảm giá không dùng được (mã sai chỉ không giảm giá, vẫn đặt được)
   const Quote({required this.vehicleName, required this.pricePerDay, required this.totalDays, required this.subtotal,
-      required this.discount, required this.tax, required this.totalAmount, required this.securityDeposit, this.couponCode});
+      required this.discount, required this.tax, required this.totalAmount, required this.securityDeposit, this.couponCode, this.couponNote});
   factory Quote.fromJson(Map<String, dynamic> j) => Quote(
         vehicleName: j['vehicleName'] ?? '',
         pricePerDay: _int(j['pricePerDay']),
@@ -120,6 +122,7 @@ class Quote {
         totalAmount: _int(j['totalAmount']),
         securityDeposit: _int(j['securityDeposit']),
         couponCode: j['couponCode'],
+        couponNote: j['couponNote'],
       );
 }
 

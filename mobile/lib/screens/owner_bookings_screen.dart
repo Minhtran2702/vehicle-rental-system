@@ -10,8 +10,9 @@ import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/date_range_filter.dart';
 
-/// Đơn nhận: các đơn khách đặt xe của mình. Chủ xe chấp nhận / từ chối / giao xe / hoàn thành.
+/// Đơn nhận: các đơn khách đã thanh toán cho xe của mình. Chủ xe chỉ giao xe.
 class OwnerBookingsScreen extends StatefulWidget {
   /// true = nhúng làm 1 tab (không có thanh tiêu đề riêng)
   final bool embedded;
@@ -24,13 +25,13 @@ class OwnerBookingsScreen extends StatefulWidget {
 class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
   List<Booking>? _items;
   String? _error;
+  BookingFilter _filter = const BookingFilter();
   String? _busyId;
 
   /// Nút hiện theo trạng thái đơn: (action, nhãn, nguy hiểm?)
   static const _actions = <String, List<(String, String, bool)>>{
-    'PENDING': [('confirm', 'Accept', false), ('reject', 'Reject', true)],
-    'CONFIRMED': [('start', 'Giao xe', false), ('cancel', 'Cancel booking', true)],
-    'IN_PROGRESS': [('complete', 'Completed', false)],
+    // Đơn tự xác nhận khi khách thanh toán xong: chủ xe chỉ giao xe (hoặc huỷ). Đang thuê thì tự hoàn thành khi tới giờ trả, không có nút.
+    'CONFIRMED': [('start', 'Hand over the car', false)],
   };
 
   @override
@@ -92,17 +93,23 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
     if (_items!.isEmpty) return const Center(child: Text('No customers have booked your cars yet', style: TextStyle(color: AppColors.muted)));
-    return ValueListenableBuilder<Set<String>>(
+    final shown = _filter.apply<Booking>(_items!, (b) => b.pickupDatetime, (b) => b.returnDatetime);
+    return Column(children: [
+      BookingFilterBar(filter: _filter, onChanged: (f) => setState(() => _filter = f)),
+      Expanded(child: shown.isEmpty
+        ? Center(child: Text(_filter.emptyText, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)))
+        : ClipRect(child: ValueListenableBuilder<Set<String>>(
       valueListenable: NotificationService.unreadRefs,
       builder: (_, __, ___) => RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: _items!.length,
+        itemCount: shown.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (_, i) {
-          final b = _items![i];
-          final acts = _actions[b.status] ?? const [];
+          final b = shown[i];
+          final acts = _actions[b.status] ?? const <(String, String, bool)>[];
+          final notYet = DateTime.parse(b.pickupDatetime).isAfter(DateTime.now()); // chưa tới giờ nhận xe thì nút giao xe bị xám
           final isNew = NotificationService.unreadRefs.value.contains(b.id);
           final img = b.imageUrl;
           final phone = b.customerPhone;
@@ -181,7 +188,7 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
                                   style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                                   child: Text(acts[k].$2),
                                 )
-                              : FilledButton(onPressed: _busyId == b.id ? null : () => _run(b, acts[k].$1, acts[k].$2, false), child: Text(acts[k].$2)),
+                              : FilledButton(onPressed: (_busyId == b.id || (acts[k].$1 == 'start' && notYet)) ? null : () => _run(b, acts[k].$1, acts[k].$2, false), child: Text(acts[k].$2)),
                         ),
                       ],
                     ]),
@@ -192,7 +199,8 @@ class _OwnerBookingsScreenState extends State<OwnerBookingsScreen> {
           );
         },
       ),
-    ));
+    )))),
+    ]);
   }
 }
 

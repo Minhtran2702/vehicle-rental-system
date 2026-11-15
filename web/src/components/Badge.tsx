@@ -1,4 +1,5 @@
 const colors: Record<string, string> = {
+  AWAITING_PAYMENT: 'bg-orange-100 text-orange-800',
   PENDING: 'bg-amber-100 text-amber-800',
   CONFIRMED: 'bg-blue-100 text-blue-800',
   IN_PROGRESS: 'bg-indigo-100 text-indigo-800',

@@ -80,9 +80,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
   }
 
   static const _ownerActions = <String, List<(String, String, bool)>>{
-    'PENDING': [('confirm', 'Accept booking', false), ('reject', 'Reject', true)],
-    'CONFIRMED': [('start', 'Giao xe', false), ('cancel', 'Cancel booking', true)],
-    'IN_PROGRESS': [('complete', 'Completed', false)],
+    // Chủ xe chỉ giao xe (hoặc huỷ). Đang thuê thì không có nút, đơn tự hoàn thành khi tới giờ trả.
+    'CONFIRMED': [('start', 'Hand over the car', false)],
   };
 
   Future<void> _ownerAct(String action, String label, bool danger) async {
@@ -258,30 +257,22 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     final b = _b;
     if (b == null) return const Center(child: CircularProgressIndicator());
     final isCustomer = context.read<AuthProvider>().user?.id == b.customerId;
-    final canPay = isCustomer && (b.status == 'CONFIRMED' || b.status == 'IN_PROGRESS') && _pays.isEmpty;
-    final canCancel = isCustomer && (b.status == 'PENDING' || b.status == 'CONFIRMED');
+    final canPay = isCustomer && (b.status == 'AWAITING_PAYMENT' || b.status == 'CONFIRMED' || b.status == 'IN_PROGRESS') && _pays.isEmpty;
+    final canCancel = isCustomer && (b.status == 'AWAITING_PAYMENT' || b.status == 'PENDING' || b.status == 'CONFIRMED');
+    final awaitingPay = canPay && b.status == 'AWAITING_PAYMENT'; // vừa đặt xong: phần thanh toán lên đầu
     final ownerActs = isCustomer ? const <(String, String, bool)>[] : (_ownerActions[b.status] ?? const []);
-    return RefreshIndicator(onRefresh: _load, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
-      _header(b),
-      _schedule(b),
-      _person('Customer', b.customerName, b.customerPhone, Icons.person),
-      _person('Owner', b.ownerName, b.ownerPhone, Icons.key),
-      _card([
-        _row('Rental price (${daysText(b.totalDays)} days)', vnd(b.subtotal)),
-        if (b.discount > 0) _row('Discount${b.couponCode != null ? ' (${b.couponCode})' : ''}', '-${vnd(b.discount)}'),
-        _row('VAT 10%', vnd(b.tax)),
-        _row('Total', vnd(b.totalAmount), bold: true),
-        if (b.securityDeposit != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text('Deposit ${vnd(b.securityDeposit!)} is collected separately by the owner.', style: const TextStyle(color: AppColors.muted, fontSize: 12)),
-          ),
-      ]),
-      _card([
+    final notYet = DateTime.parse(b.pickupDatetime).isAfter(DateTime.now()); // chưa tới giờ nhận xe thì nút giao xe bị xám
+    final payCard = _card([
         const Text('Payment', style: TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
+        if (b.status == 'AWAITING_PAYMENT' && canPay)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text('Choose a payment method and pay to confirm your booking. Unpaid bookings are cancelled automatically after 15 minutes.',
+                style: TextStyle(color: Color(0xFFB45309), fontSize: 13)),
+          ),
         if (_pays.isEmpty && !canPay)
-          Text(b.status == 'PENDING' ? 'Payment is available only after the owner accepts the booking.' : 'No payment yet.', style: const TextStyle(color: AppColors.muted)),
+          const Text('No payment yet.', style: TextStyle(color: AppColors.muted)),
         for (final p in _pays)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
@@ -309,10 +300,23 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             child: FilledButton(onPressed: _busy ? null : _pay, child: Text('Pay ${vnd(b.totalAmount)}')),
           ),
         ],
+    ]);
+    return RefreshIndicator(onRefresh: _load, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+      _header(b),
+      if (awaitingPay) payCard,
+      _schedule(b),
+      _person('Customer', b.customerName, b.customerPhone, Icons.person),
+      _person('Owner', b.ownerName, b.ownerPhone, Icons.key),
+      _card([
+        _row('Rental price (${daysText(b.totalDays)} days)', vnd(b.subtotal)),
+        if (b.discount > 0) _row('Discount${b.couponCode != null ? ' (${b.couponCode})' : ''}', '-${vnd(b.discount)}'),
+        _row('VAT 10%', vnd(b.tax)),
+        _row('Total', vnd(b.totalAmount), bold: true),
       ]),
+      if (!awaitingPay) payCard,
       if (ownerActs.isNotEmpty)
         _card([
-          Text(b.status == 'PENDING' ? 'The customer is waiting for you to accept this booking' : 'Update booking status', style: const TextStyle(fontWeight: FontWeight.w700)),
+          const Text('The customer has paid. Hand over the vehicle at pickup time to start the trip.', style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
           Row(children: [
             for (var k = 0; k < ownerActs.length; k++) ...[
@@ -326,11 +330,18 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                           style: OutlinedButton.styleFrom(foregroundColor: AppColors.danger),
                           child: Text(ownerActs[k].$2),
                         )
-                      : FilledButton(onPressed: _busy ? null : () => _ownerAct(ownerActs[k].$1, ownerActs[k].$2, false), child: Text(ownerActs[k].$2)),
+                      : FilledButton(onPressed: (_busy || (ownerActs[k].$1 == 'start' && notYet)) ? null : () => _ownerAct(ownerActs[k].$1, ownerActs[k].$2, false), child: Text(ownerActs[k].$2)),
                 ),
               ),
             ],
           ]),
+        ]),
+      if (b.status == 'IN_PROGRESS')
+        _card([
+          Text(
+            '${isCustomer ? 'Your trip is in progress.' : 'The vehicle is rented out.'} The booking completes automatically when the return time is reached (${fmtTime(b.returnDatetime)}).',
+            style: const TextStyle(color: AppColors.muted),
+          ),
         ]),
       if (canCancel)
         Padding(

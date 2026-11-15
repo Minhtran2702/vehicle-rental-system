@@ -12,7 +12,7 @@ export interface VehicleCard {
 export interface Paged<T> { items: T[]; page: number; size: number; totalItems: number; totalPages: number }
 export interface VehicleImage { id: number; imageUrl: string; primaryImage: boolean; displayOrder: number }
 export interface VehicleDetail {
-  id: string; name: string; brandId: number; brand: string; categoryId: number; category: string; model: string
+  id: string; name: string; brandId: number; brand: string; categoryId: number; category: string; model: string; licensePlate?: string
   color: string | null; transmission: string; fuelType: string; seats: number; year: number; mileage: number
   pricePerDay: number; securityDeposit: number; description: string | null; status: string
   rating: number; reviewCount: number; images: VehicleImage[]; features: string[]

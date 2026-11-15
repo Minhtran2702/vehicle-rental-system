@@ -34,9 +34,7 @@ export default function CarCard({ v, onUnfavorite }: { v: VehicleCard; onUnfavor
               Being rented{v.freeFrom ? ` · free from ${new Date(v.freeFrom).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
             </span>
           </div>
-        ) : (
-          <span className="absolute bottom-3 left-3 rounded-full bg-brand-900/85 px-2.5 py-0.5 text-xs font-medium text-white">Self-drive</span>
-        )}
+        ) : null}
       </div>
       <div className="p-4">
         <h3 className="truncate text-base font-bold text-brand-900">{v.name}</h3>

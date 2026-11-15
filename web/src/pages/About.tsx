@@ -29,7 +29,7 @@ export default function About() {
           Every trip is a journey to discover life and the world around us. That is why the quality of our customers' experience is always our top priority.
         </p>
         <p className="mt-5 text-lg leading-relaxed text-slate-600">
-          Vehicle Rental is a car-sharing platform that connects owners and renters quickly, safely and conveniently, with clear prices and deposits from the start.
+          Vehicle Rental is a car-sharing platform that connects owners and renters quickly, safely and conveniently, with clear prices from the start.
         </p>
       </section>
 

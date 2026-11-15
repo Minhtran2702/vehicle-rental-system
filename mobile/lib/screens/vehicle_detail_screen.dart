@@ -10,6 +10,8 @@ import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/upload_service.dart';
 import '../core/theme.dart';
+import '../vehicle/catalog_models.dart';
+import '../vehicle/catalog_service.dart';
 import '../vehicle/vehicle_models.dart';
 import '../vehicle/vehicle_service.dart';
 import '../widgets/status_badge.dart';
@@ -237,7 +239,6 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
 
   /// Bảng báo các ảnh bị loại: ảnh nhỏ, tên file, thanh % giống ô tô so với ngưỡng cần đạt.
   Future<void> _showRejected(UploadBatch batch, int added) {
-    const need = UploadService.carMinConfidence;
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -289,29 +290,7 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(r.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                             const SizedBox(height: 6),
-                            if (r.percent != null) ...[
-                              Stack(clipBehavior: Clip.none, children: [
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(99),
-                                  child: LinearProgressIndicator(value: (r.percent! / 100).clamp(0.02, 1.0), minHeight: 8, backgroundColor: AppColors.line, color: AppColors.danger),
-                                ),
-                                // vạch xanh đánh dấu ngưỡng cần đạt
-                                Positioned.fill(
-                                  child: FractionallySizedBox(
-                                    alignment: Alignment.centerLeft,
-                                    widthFactor: need,
-                                    child: Align(alignment: Alignment.centerRight, child: Container(width: 2, height: 14, color: AppColors.success)),
-                                  ),
-                                ),
-                              ]),
-                              const SizedBox(height: 4),
-                              Text.rich(TextSpan(style: const TextStyle(fontSize: 12, color: AppColors.muted), children: [
-                                TextSpan(text: '${r.percent}%', style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w800)),
-                                const TextSpan(text: ' looks like a car · needs at least '),
-                                TextSpan(text: '${(need * 100).round()}%', style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w800)),
-                              ])),
-                            ] else
-                              Text(r.message, style: const TextStyle(fontSize: 12, color: AppColors.danger)),
+                            Text(r.message, style: const TextStyle(fontSize: 12, color: AppColors.danger)),
                           ]),
                         ),
                       ]),
@@ -412,12 +391,8 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 20),
-              _sectionTitle('Maintenance', null, null, null),
-              OutlinedButton.icon(
-                onPressed: () => context.push('/me/vehicles/${v.id}/maintenance'),
-                icon: const Icon(Icons.build_circle_outlined),
-                label: const Text('View maintenance history'),
-              ),
+              _sectionTitle('Reviews', null, null, null),
+              _OwnerReviews(vehicleId: v.id.toString()),
               const SizedBox(height: 24),
             ],
           ),
@@ -453,26 +428,35 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
                 style: const TextStyle(color: AppColors.muted)),
             const SizedBox(height: 10),
             Text('${vnd(v.pricePerDay)} / day', style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700, fontSize: 18)),
-            Text('Deposit: ${vnd(v.securityDeposit)}', style: const TextStyle(color: AppColors.muted)),
             if (v.description != null && v.description!.isNotEmpty) ...[
               const SizedBox(height: 10),
               Text(v.description!),
             ],
             const Divider(height: 28),
-            Row(
+            // Wrap: màn hẹp thì nhãn "Change status" tự xuống dòng thay vì tràn khỏi khung
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
+              runSpacing: 4,
               children: [
                 StatusBadge(status: v.status, label: statusLabel(v.status)),
-                const Spacer(),
-                const Text('Change status: ', style: TextStyle(color: AppColors.muted, fontSize: 12)),
-                DropdownButton<String>(
-                  value: v.status,
-                  underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: 'ACTIVE', child: Text('Available for rent')),
-                    DropdownMenuItem(value: 'INACTIVE', child: Text('Hidden')),
-                    DropdownMenuItem(value: 'MAINTENANCE', child: Text('Maintenance')),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('Change status: ', style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                    DropdownButton<String>(
+                      value: v.status,
+                      isDense: true,
+                      underline: const SizedBox(),
+                      items: const [
+                        DropdownMenuItem(value: 'ACTIVE', child: Text('Available for rent')),
+                        DropdownMenuItem(value: 'INACTIVE', child: Text('Hidden')),
+                        DropdownMenuItem(value: 'MAINTENANCE', child: Text('Maintenance')),
+                      ],
+                      onChanged: _busy ? null : (s) => _run(() => VehicleService.setStatus(v.id, s!), 'Status changed'),
+                    ),
                   ],
-                  onChanged: _busy ? null : (s) => _run(() => VehicleService.setStatus(v.id, s!), 'Status changed'),
                 ),
               ],
             ),
@@ -565,6 +549,63 @@ class _VehicleDetailScreenState extends State<VehicleDetailScreen> {
           onPressed: _busy ? null : () => _addFeature(v),
         ),
       ],
+    );
+  }
+}
+
+/// Danh sách đánh giá của xe, hiện cho chủ xe trong màn hình quản lý xe.
+class _OwnerReviews extends StatefulWidget {
+  final String vehicleId;
+  const _OwnerReviews({required this.vehicleId});
+  @override
+  State<_OwnerReviews> createState() => _OwnerReviewsState();
+}
+
+class _OwnerReviewsState extends State<_OwnerReviews> {
+  late final Future<CatalogReviews> _f = CatalogService.reviews(widget.vehicleId);
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<CatalogReviews>(
+      future: _f,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const Padding(padding: EdgeInsets.all(12), child: Center(child: CircularProgressIndicator()));
+        }
+        if (snap.hasError || snap.data == null) {
+          return const Text('Could not load reviews', style: TextStyle(color: AppColors.muted));
+        }
+        final d = snap.data!;
+        if (d.reviews.isEmpty) return const Text('No reviews yet', style: TextStyle(color: AppColors.muted));
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${d.total} reviews • ${d.average.toStringAsFixed(1)} ★', style: const TextStyle(color: AppColors.muted)),
+            const SizedBox(height: 8),
+            for (final r in d.reviews)
+              Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(r.customerName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          Text(r.createdAt, style: const TextStyle(color: AppColors.muted, fontSize: 12)),
+                        ],
+                      ),
+                      Text('★' * r.rating + '☆' * (5 - r.rating), style: const TextStyle(color: Colors.amber)),
+                      if ((r.comment ?? '').isNotEmpty) Text(r.comment!),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

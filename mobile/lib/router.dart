@@ -43,6 +43,7 @@ GoRouter buildRouter(AuthProvider auth) {
     redirect: (context, state) {
       if (auth.loading) return null;
       final loc = state.matchedLocation;
+      if (auth.kickedOut && !auth.isLoggedIn && loc != '/login' && loc != '/register' && loc != '/forgot-password') return '/login';
       final needLogin = loc.startsWith('/bookings') || loc.startsWith('/my-vehicles') || loc.startsWith('/me/');
       if (needLogin && !auth.isLoggedIn) return '/login';
       if (loc.startsWith('/admin') && !auth.isAdmin) return auth.isLoggedIn ? '/' : '/login';

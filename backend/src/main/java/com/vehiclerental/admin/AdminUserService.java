@@ -1,6 +1,7 @@
 package com.vehiclerental.admin;
 
 import com.vehiclerental.audit.AuditService;
+import com.vehiclerental.auth.MailService;
 import com.vehiclerental.common.AppException;
 import com.vehiclerental.common.PageResponse;
 import com.vehiclerental.common.SecurityUtils;
@@ -42,15 +43,17 @@ public class AdminUserService {
     private final BookingRepository bookings;
     private final VehicleRepository vehicles;
     private final ReviewRepository reviews;
+    private final MailService mail;
 
     public AdminUserService(UserRepository users, AuditService audit, UserProfileRepository profiles, BookingRepository bookings,
-                            VehicleRepository vehicles, ReviewRepository reviews) {
+                            VehicleRepository vehicles, ReviewRepository reviews, MailService mail) {
         this.users = users;
         this.audit = audit;
         this.profiles = profiles;
         this.bookings = bookings;
         this.vehicles = vehicles;
         this.reviews = reviews;
+        this.mail = mail;
     }
 
     /** Hồ sơ cá nhân của một người dùng + số liệu hoạt động, để admin xem. */
@@ -102,6 +105,11 @@ public class AdminUserService {
         u.setUpdatedAt(LocalDateTime.now());
         users.save(u);
         audit.log("USER_STATUS_CHANGE", "user", u.getId(), Map.of("status", old), Map.of("status", s, "reason", why));
+        if (s.equals("LOCKED") && !"LOCKED".equals(old)) {
+            // Gửi lý do khoá về email của tài khoản (luồng riêng, lỗi gửi mail không làm hỏng việc khoá)
+            final String to = u.getEmail(), name = u.getFullName();
+            java.util.concurrent.CompletableFuture.runAsync(() -> mail.sendAccountLocked(to, name, why));
+        }
         return toRow(u);
     }
 

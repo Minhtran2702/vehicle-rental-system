@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { listMyVehicles, setVehicleStatus } from '../../api/minh'
+import { deleteVehicle, listMyVehicles, setVehicleStatus } from '../../api/minh'
 import { errorMessage } from '../../api/client'
 import Badge from '../../components/Badge'
 import Button from '../../components/Button'
@@ -28,6 +28,15 @@ export default function MyVehicles() {
       const updated = await setVehicleStatus(v.id, next)
       setItems((cur) => (cur ?? []).map((x) => (x.id === v.id ? { ...x, status: updated.status } : x)))
       setMsg(next === 'ACTIVE' ? 'Listing is now visible' : 'Listing hidden')
+    } catch (e) { setErr(errorMessage(e)) }
+  }
+
+  async function remove(v: OwnerVehicle) {
+    if (!window.confirm(`Delete ${v.name} (${v.plate})? This cannot be undone.`)) return
+    try {
+      await deleteVehicle(v.id)
+      setItems((cur) => (cur ?? []).filter((x) => x.id !== v.id))
+      setMsg('Vehicle deleted')
     } catch (e) { setErr(errorMessage(e)) }
   }
 
@@ -72,6 +81,7 @@ export default function MyVehicles() {
                   {v.status !== 'MAINTENANCE' && (
                     <Button variant="ghost" onClick={() => toggle(v)}>{v.status === 'ACTIVE' ? 'Hide listing' : 'Show listing'}</Button>
                   )}
+                  <Button variant="ghost" onClick={() => remove(v)} className="!text-red-600">Delete</Button>
                 </div>
               </div>
             </div>

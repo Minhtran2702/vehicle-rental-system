@@ -14,6 +14,15 @@ import '../mocks/mock_data.dart';
 class AuthProvider extends ChangeNotifier {
   AuthUser? user;
   bool loading = true;
+  bool kickedOut = false; // bị đăng xuất vì tài khoản bị khóa / phiên không còn hợp lệ
+
+  AuthProvider() {
+    ApiClient.onSessionExpired = () {
+      user = null;
+      kickedOut = true;
+      notifyListeners();
+    };
+  }
   final List<MockUser> _registered = [];
 
   bool get isLoggedIn => user != null;
@@ -36,6 +45,7 @@ class AuthProvider extends ChangeNotifier {
   static const _adminWebOnly = 'Admin accounts can only sign in on the web';
 
   Future<AuthUser> login(String email, String password) async {
+    kickedOut = false;
     AuthUser u;
     if (AppConfig.useMocks) {
       await delay();
@@ -61,18 +71,26 @@ class AuthProvider extends ChangeNotifier {
     return u;
   }
 
-  /// Hỏi trước xem email / số điện thoại đã có người dùng chưa. Trùng thì ném lỗi kèm câu thông báo.
+  /// Hỏi trước xem email / số điện thoại đã có người dùng chưa. Trùng cái nào báo cái đó
+  /// (trùng cả hai thì báo cả hai): ném [DuplicateFieldsException] kèm lỗi từng ô.
   Future<void> checkAvailable({required String email, required String phone}) async {
     if (AppConfig.useMocks) {
       await delay();
       final exists = [...mockUsers, ..._registered]
           .any((m) => m.user.email.toLowerCase() == email.toLowerCase());
-      if (exists) throw Exception('Email is already in use');
+      if (exists) throw DuplicateFieldsException(emailError: 'Email is already in use');
       return;
     }
     try {
       await ApiClient.instance.dio.get('/api/auth/check', queryParameters: {'email': email, 'phone': phone});
     } on DioException catch (e) {
+      final data = e.response?.data is Map ? e.response?.data['data'] : null;
+      if (e.response?.statusCode == 409 && data is Map && (data['email'] is String || data['phone'] is String)) {
+        throw DuplicateFieldsException(
+          emailError: data['email'] as String?,
+          phoneError: data['phone'] as String?,
+        );
+      }
       throw Exception(errorMessage(e));
     }
   }
@@ -124,4 +142,15 @@ class AuthProvider extends ChangeNotifier {
     user = null;
     notifyListeners();
   }
+}
+
+/// Email và/hoặc số điện thoại đã có người dùng. Mỗi ô có thông báo riêng (null = ô đó không trùng).
+class DuplicateFieldsException implements Exception {
+  DuplicateFieldsException({this.emailError, this.phoneError});
+
+  final String? emailError;
+  final String? phoneError;
+
+  @override
+  String toString() => [emailError, phoneError].whereType<String>().join('. ');
 }

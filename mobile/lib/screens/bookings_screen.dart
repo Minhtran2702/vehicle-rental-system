@@ -8,6 +8,7 @@ import '../core/api_client.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/status_badge.dart';
+import '../widgets/date_range_filter.dart';
 import 'owner_bookings_screen.dart';
 
 /// Tab "Đơn của tôi": 2 tab con "Xe tôi thuê" (đơn mình đặt) và "Xe tôi cho thuê" (đơn gửi tới xe mình).
@@ -79,6 +80,7 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
 
   List<Booking>? _items;
   String? _error;
+  BookingFilter _filter = const BookingFilter();
 
   @override
   void initState() {
@@ -114,16 +116,21 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
     }
     if (_items == null) return const Center(child: CircularProgressIndicator());
     if (_items!.isEmpty) return const Center(child: Text('You have not rented any cars yet', style: TextStyle(color: AppColors.muted)));
-    return ValueListenableBuilder<Set<String>>(
+    final shown = _filter.apply<Booking>(_items!, (b) => b.pickupDatetime, (b) => b.returnDatetime);
+    return Column(children: [
+      BookingFilterBar(filter: _filter, onChanged: (f) => setState(() => _filter = f)),
+      Expanded(child: shown.isEmpty
+        ? Center(child: Text(_filter.emptyText, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.muted)))
+        : ClipRect(child: ValueListenableBuilder<Set<String>>(
       valueListenable: NotificationService.unreadRefs,
       builder: (_, __, ___) => RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
-        itemCount: _items!.length,
+        itemCount: shown.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (_, i) {
-          final b = _items![i];
+          final b = shown[i];
           final isNew = NotificationService.unreadRefs.value.contains(b.id);
           return InkWell(
             borderRadius: BorderRadius.circular(16),
@@ -159,6 +166,7 @@ class _RenterBookingsState extends State<_RenterBookings> with AutomaticKeepAliv
           );
         },
       ),
-    ));
+    )))),
+    ]);
   }
 }

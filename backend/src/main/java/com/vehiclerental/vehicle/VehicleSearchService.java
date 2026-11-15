@@ -43,9 +43,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class VehicleSearchService {
 
     /** Các trạng thái đơn đang giữ xe (giống BookingService.HOLDING). */
-    private static final List<String> HOLDING = List.of("PENDING", "CONFIRMED", "IN_PROGRESS");
-    /** Đơn coi là xe "đang có khách" khi đã tới giờ nhận. */
-    private static final List<String> IN_USE = List.of("CONFIRMED", "IN_PROGRESS");
+    private static final List<String> HOLDING = List.of("AWAITING_PAYMENT", "PENDING", "CONFIRMED", "IN_PROGRESS");
+    /** Xe "đang có khách" = chủ xe đã giao xe (đơn IN_PROGRESS): vẫn hiện trong danh sách nhưng gắn nhãn "Being rented". */
+    private static final List<String> IN_USE = List.of("IN_PROGRESS");
     private static final int MAX_SIZE = 50;
 
     /** Bộ lọc tìm xe; trường nào null thì không lọc. */
@@ -93,7 +93,7 @@ public class VehicleSearchService {
                 .map(u -> new Owner(u.getId(), u.getFullName(), profiles.findByUserId(u.getId()).map(p -> p.getAvatarUrl()).orElse(null)))
                 .orElse(null);
         return new Detail(v.getId(), v.getBrand().getName() + " " + v.getModel(), v.getBrand().getId(), v.getBrand().getName(),
-                v.getCategory().getId(), v.getCategory().getName(), v.getModel(), v.getColor(), v.getTransmission(), v.getFuelType(),
+                v.getCategory().getId(), v.getCategory().getName(), v.getModel(), v.getLicensePlate(), v.getColor(), v.getTransmission(), v.getFuelType(),
                 v.getSeats(), v.getYear(), v.getMileage(), v.getPricePerDay(), v.getSecurityDeposit(), v.getDescription(),
                 v.getStatus(), v.getAverageRating(), v.getTotalReviews(), imgs, feats, loc, owner, v.getCreatedAt());
     }
@@ -151,18 +151,6 @@ public class VehicleSearchService {
             if (f.seats() != null) ps.add(cb.equal(root.get("seats"), f.seats().shortValue()));
             if (notBlank(f.transmission())) ps.add(cb.equal(cb.upper(root.get("transmission")), f.transmission().trim().toUpperCase()));
             if (notBlank(f.fuelType())) ps.add(cb.equal(cb.upper(root.get("fuelType")), f.fuelType().trim().toUpperCase()));
-            if (f.from() == null || f.to() == null) {
-                // Không chọn ngày: ẩn xe đang có khách thuê ngay lúc này (đơn đã xác nhận / đang thuê, đã tới giờ nhận và chưa tới giờ trả)
-                LocalDateTime now = LocalDateTime.now();
-                Subquery<Long> cur = query.subquery(Long.class);
-                Root<Booking> cb2 = cur.from(Booking.class);
-                cur.select(cb.literal(1L)).where(
-                        cb.equal(cb2.get("vehicleId"), root.get("id")),
-                        cb2.get("status").in(IN_USE),
-                        cb.lessThanOrEqualTo(cb2.<LocalDateTime>get("pickupDatetime"), now),
-                        cb.greaterThan(cb2.<LocalDateTime>get("returnDatetime"), now));
-                ps.add(cb.not(cb.exists(cur)));
-            }
             if (f.from() != null && f.to() != null) {
                 // Loại các xe đã có đơn đang giữ xe trùng khoảng [from, to)
                 Subquery<Long> sub = query.subquery(Long.class);

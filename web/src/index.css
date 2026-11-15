@@ -18,3 +18,6 @@ body { @apply bg-slate-50 text-slate-800 antialiased; }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Bản đồ Leaflet có z-index rất cao, không để nó đè lên menu tài khoản / header */
+.leaflet-container { z-index: 0; }

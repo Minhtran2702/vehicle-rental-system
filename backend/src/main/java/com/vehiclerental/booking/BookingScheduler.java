@@ -16,5 +16,6 @@ public class BookingScheduler {
     @Scheduled(fixedDelay = 60_000, initialDelay = 15_000)
     public void completeDueBookings() {
         service.autoCompleteDue();
+        service.expireUnpaid(); // đơn chờ thanh toán quá hạn thì tự huỷ
     }
 }

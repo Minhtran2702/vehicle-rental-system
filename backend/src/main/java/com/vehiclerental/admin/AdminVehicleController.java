@@ -23,9 +23,16 @@ public class AdminVehicleController {
     @GetMapping
     public ApiResponse<PageResponse<VehicleRow>> list(@RequestParam(required = false) String q,
                                                       @RequestParam(required = false) String status,
+                                                      @RequestParam(required = false) String sort,
+                                                      @RequestParam(required = false) String stars,
                                                       @RequestParam(defaultValue = "0") int page,
                                                       @RequestParam(defaultValue = "20") int size) {
-        return ApiResponse.ok(service.list(q, status, page, size));
+        return ApiResponse.ok(service.list(q, status, sort, stars, page, size));
+    }
+
+    @GetMapping("/rating-summary")
+    public ApiResponse<Map<String, Long>> ratingSummary() {
+        return ApiResponse.ok(service.ratingSummary());
     }
 
     @PutMapping("/{id}/status")

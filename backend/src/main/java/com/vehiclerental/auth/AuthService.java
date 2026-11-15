@@ -49,20 +49,21 @@ public class AuthService {
         this.otp = otp;
     }
 
-    /** Kiểm tra email và số điện thoại chưa ai dùng. Trùng thì báo lỗi 409. */
     @Transactional(readOnly = true)
     public void checkAvailable(String email, String phone) {
         if (!email.trim().matches(EmailRules.REGEX)) throw AppException.badRequest("Invalid email (for example: name@gmail.com)");
-        if (users.existsByEmailIgnoreCase(email.trim())) throw AppException.conflict("Email is already in use");
-        if (phone != null && !phone.isBlank() && !phone.trim().matches(PhoneRules.REGEX)) {
+        boolean hasPhone = phone != null && !phone.isBlank();
+        if (hasPhone && !phone.trim().matches(PhoneRules.REGEX)) {
             throw AppException.badRequest("Phone number must have 10 digits");
         }
-        if (phone != null && !phone.isBlank() && users.existsByPhone(phone.trim())) {
-            throw AppException.conflict("Phone number is already in use");
+        Map<String, String> taken = new java.util.LinkedHashMap<>();
+        if (users.existsByEmailIgnoreCase(email.trim())) taken.put("email", "Email is already in use");
+        if (hasPhone && users.existsByPhone(phone.trim())) taken.put("phone", "Phone number is already in use");
+        if (!taken.isEmpty()) {
+            throw AppException.conflict(String.join(". ", taken.values()), taken);
         }
     }
 
-    /** Đăng ký tài khoản khách thuê (cũng đăng được xe cho thuê). Không tự đăng nhập. */
     @Transactional
     public UserDto register(RegisterRequest req) {
         String email = req.email().trim().toLowerCase();
@@ -96,7 +97,6 @@ public class AuthService {
         if (!p.matches("^(?=.*[A-Za-z])(?=.*\\d).+$")) throw AppException.badRequest("Password must contain both letters and digits");
     }
 
-    /** Quên mật khẩu: gửi mã về email. Email không có tài khoản thì im lặng (không để lộ email nào đã đăng ký). */
     @Transactional(readOnly = true)
     public void forgotPassword(String email) {
         String e = email == null ? "" : email.trim().toLowerCase();
@@ -105,7 +105,6 @@ public class AuthService {
         otp.send(e);
     }
 
-    /** Đặt lại mật khẩu bằng mã gửi về email. Xong thì mọi phiên đăng nhập cũ bị đăng xuất. */
     @Transactional
     public void resetPassword(String email, String code, String newPassword) {
         checkPassword(newPassword);
@@ -118,7 +117,6 @@ public class AuthService {
         audit.log(u.getId(), "PASSWORD_RESET", "user", u.getId(), null, Map.of("email", e));
     }
 
-    /** Đổi mật khẩu khi đang đăng nhập: cần nhập đúng mật khẩu hiện tại. */
     @Transactional
     public void changePassword(UUID userId, String oldPassword, String newPassword) {
         User u = users.findById(userId).orElseThrow(() -> AppException.unauthorized("Account does not exist"));
@@ -144,12 +142,11 @@ public class AuthService {
         }
         if (!"ACTIVE".equals(u.getStatus())) {
             String why = u.getLockReason();
-            throw AppException.forbidden("Account has been locked" + (why == null || why.isBlank() ? "" : ". Reason: " + why));
+            throw AppException.forbidden("Account has been locked. Reason: have sent to your email");
         }
         return new AuthResponse(toDto(u), jwt.createAccessToken(u), newRefreshToken(u.getId()));
     }
 
-    /** Đổi refresh token cũ lấy cặp token mới (token cũ bị thu hồi). */
     @Transactional
     public TokenPair refresh(RefreshRequest req) {
         RefreshToken rt = refreshTokens.findByToken(req.refreshToken())

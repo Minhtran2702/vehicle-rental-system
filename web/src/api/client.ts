@@ -69,5 +69,12 @@ export function errorMessage(e: unknown): string {
   return err.response?.data?.message ?? err.message ?? 'Something went wrong'
 }
 
+/** Lỗi theo từng ô nhập (ví dụ { email: '...', phone: '...' }) nếu backend có trả về, không thì {}. */
+export function errorFields(e: unknown): Record<string, string> {
+  const err = e as AxiosError<ApiResponse<unknown>>
+  const d = err.response?.data?.data
+  return d && typeof d === 'object' && !Array.isArray(d) ? (d as Record<string, string>) : {}
+}
+
 /** Giả lập độ trễ mạng khi dùng mocks. */
 export const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms))

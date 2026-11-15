@@ -11,7 +11,6 @@ import '../core/models.dart';
 import '../core/theme.dart';
 import '../vehicle/catalog_models.dart';
 import '../vehicle/catalog_service.dart';
-import '../vehicle/report_service.dart';
 import '../core/api_client.dart';
 import '../widgets/heart_button.dart';
 import '../widgets/star_rating.dart';
@@ -79,57 +78,6 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
     });
   }
 
-  /// Hộp thoại báo cáo xe vi phạm: chọn lý do, mô tả thêm, gửi cho quản trị viên.
-  Future<void> _openReport(String vehicleId) async {
-    String reason = 'FAKE_INFO';
-    final desc = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setS) => AlertDialog(
-          title: const Text('Report a vehicle'),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<String>(
-                    value: reason,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Reason'),
-                    items: [for (final e in reportReasons.entries) DropdownMenuItem(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis))],
-                    onChanged: (v) => setS(() => reason = v ?? reason),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: desc,
-                    maxLines: 4,
-                    maxLength: 1000,
-                    decoration: InputDecoration(labelText: reason == 'OTHER' ? 'Description (required)' : 'Additional description (optional)'),
-                    validator: (v) => reason == 'OTHER' && (v == null || v.trim().length < 10) ? 'Please describe in more detail (at least 10 characters)' : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            ElevatedButton(onPressed: () { if (formKey.currentState!.validate()) Navigator.pop(ctx, true); }, child: const Text('Submit report')),
-          ],
-        ),
-      ),
-    );
-    if (ok != true || !mounted) return;
-    try {
-      await ReportService.report(vehicleId, reason, desc.text.trim());
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report sent, thank you')));
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessage(e)), backgroundColor: AppColors.danger));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final v = _v;
@@ -159,11 +107,6 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
         title: Text(v.name, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink, fontSize: 18)),
         actions: [
           HeartButton(vehicleId: v.id, plain: true),
-          if (me != null && !mine)
-            PopupMenuButton<String>(
-              onSelected: (_) => _openReport(v.id),
-              itemBuilder: (_) => const [PopupMenuItem(value: 'report', child: Text('Report this vehicle'))],
-            ),
         ],
       ),
       body: ListView(
@@ -222,7 +165,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
             Expanded(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(vnd(v.pricePerDay), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.ink)),
-                Text('/ day · deposit ${vnd(v.securityDeposit)}', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                Text('/ day', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -308,7 +251,7 @@ class _VehiclePublicScreenState extends State<VehiclePublicScreen> {
       (Icons.local_gas_station_outlined, 'Fuel', fuelNames[v.fuelType] ?? v.fuelType),
       (Icons.calendar_today_outlined, 'Year', '${v.year}'),
       (Icons.speed, 'Mileage', '${v.mileage} km'),
-      (Icons.palette_outlined, 'Color', v.color ?? 'Unknown'),
+      (Icons.pin_outlined, 'License plate', v.licensePlate ?? '—'),
     ];
     return GridView.count(
       crossAxisCount: 2,

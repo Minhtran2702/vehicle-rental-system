@@ -31,6 +31,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,8 +51,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class BookingService {
 
     /** Các trạng thái đang giữ xe. */
-    static final List<String> HOLDING = List.of("PENDING", "CONFIRMED", "IN_PROGRESS");
-    static final BigDecimal VAT = new BigDecimal("0.10");
+    /** Khoảng nghỉ tối thiểu giữa hai đơn của cùng một xe. */
+    static final long TURNAROUND_HOURS = 1;
+    static final List<String> HOLDING = List.of("AWAITING_PAYMENT", "PENDING", "CONFIRMED", "IN_PROGRESS");
+    /** Đơn chưa thanh toán quá số phút này thì tự huỷ, nhả xe và mã giảm giá. */
+    static final int PAYMENT_TIMEOUT_MINUTES = 15;
+    public static final BigDecimal VAT = new BigDecimal("0.10");
 
     private final BookingRepository bookings;
     private final BookingStatusHistoryRepository history;
@@ -96,7 +101,9 @@ public class BookingService {
         if (from != null && to != null) {
             if (!to.isAfter(from)) return "Return time must be after pickup time";
             if (from.isBefore(LocalDateTime.now())) return "Pickup time must be in the future";
-            if (bookings.existsOverlap(v.getId(), HOLDING, from, to)) return "This vehicle is already booked for this period";
+            // Chừa 1 giờ trước và sau mỗi đơn để chủ xe nhận lại và chuẩn bị xe
+            if (bookings.existsOverlap(v.getId(), HOLDING, from.minusHours(TURNAROUND_HOURS), to.plusHours(TURNAROUND_HOURS)))
+                return "This vehicle is booked around this time. Leave at least " + TURNAROUND_HOURS + " hour between two bookings";
         }
         return null;
     }
@@ -121,14 +128,25 @@ public class BookingService {
 
         Coupon coupon = null;
         BigDecimal discount = BigDecimal.ZERO;
+        String couponNote = null;
         if (couponCode != null && !couponCode.isBlank()) {
-            coupon = coupons.findByCodeIgnoreCase(couponCode.trim()).orElseThrow(() -> AppException.badRequest("Coupon does not exist"));
-            discount = discountOf(coupon, subtotal);
+            Coupon found = coupons.findByCodeIgnoreCase(couponCode.trim()).orElse(null);
+            if (found == null) {
+                couponNote = "Coupon does not exist";
+            } else {
+                try {
+                    discount = discountOf(found, subtotal);
+                    coupon = found;
+                } catch (AppException ex) {
+                    // Mã không đủ điều kiện: chỉ không giảm giá, đơn vẫn đặt được bình thường
+                    couponNote = ex.getMessage();
+                }
+            }
         }
         BigDecimal tax = subtotal.subtract(discount).multiply(VAT).setScale(0, RoundingMode.HALF_UP);
         BigDecimal total = subtotal.subtract(discount).add(tax);
         Quote q = new Quote(v.getId(), vehicleName(v), primaryImage(v), v.getPricePerDay(), days, subtotal, coupon == null ? null : coupon.getCode(),
-                discount, tax, total, v.getSecurityDeposit());
+                discount, tax, total, v.getSecurityDeposit(), couponNote);
         return new Priced(q, coupon);
     }
 
@@ -173,28 +191,22 @@ public class BookingService {
         b.setDiscount(p.quote.discount());
         b.setTax(p.quote.tax());
         b.setTotalAmount(p.quote.totalAmount());
-        b.setStatus("PENDING");
+        b.setStatus("AWAITING_PAYMENT"); // khách thanh toán xong đơn mới thành CONFIRMED và tới chủ xe
         if (p.coupon != null) {
             b.setCouponId(p.coupon.getId());
             p.coupon.setUsedCount(p.coupon.getUsedCount() + 1);
             coupons.save(p.coupon);
         }
         b = bookings.save(b);
-        history.save(new BookingStatusHistory(b.getId(), "PENDING", me, "Customer created a booking request"));
+        history.save(new BookingStatusHistory(b.getId(), "AWAITING_PAYMENT", me, "Booking created, waiting for payment"));
 
         Map<String, Object> snap = new LinkedHashMap<>();
         snap.put("vehicleId", v.getId().toString());
         snap.put("total", b.getTotalAmount());
-        snap.put("status", "PENDING");
+        snap.put("status", "AWAITING_PAYMENT");
         audit.log("BOOKING_CREATE", "booking", b.getId(), null, snap);
 
-        Notification n = new Notification();
-        n.setUserId(v.getOwnerId());
-        n.setTitle("New booking request");
-        n.setMessage("Xe " + vehicleName(v) + " has a new booking request from " + b.getPickupDatetime().toLocalDate() + " to " + b.getReturnDatetime().toLocalDate() + ".");
-        n.setType("BOOKING");
-        n.setRefId(b.getId().toString());
-        notifications.save(n);
+        // Chủ xe chỉ được báo sau khi khách thanh toán xong (xem PaymentService.pay)
         return toDto(b, v, p.coupon == null ? null : p.coupon.getCode(), true);
     }
 
@@ -222,7 +234,8 @@ public class BookingService {
     @Transactional(readOnly = true)
     public List<BookingDto> incoming() {
         UUID me = SecurityUtils.current().id();
-        return bookings.findByOwner(me).stream()
+        // đơn chưa thanh toán (AWAITING_PAYMENT) chưa tới chủ xe
+        return bookings.findByOwner(me).stream().filter(b -> !"AWAITING_PAYMENT".equals(b.getStatus()))
                 .map(b -> toDto(b, vehicles.findById(b.getVehicleId()).orElse(null), null, false)).toList();
     }
 
@@ -244,14 +257,26 @@ public class BookingService {
     public BookingDto changeStatus(UUID id, String action, String note) {
         // đơn chỉ được hoàn thành tự động khi tới hạn trả xe, không ai bấm tay
         if ("complete".equals(action)) throw AppException.badRequest("The booking completes automatically when the return time is reached");
+        // đơn tự xác nhận khi khách thanh toán xong, chủ xe chỉ còn việc giao xe
+        if ("confirm".equals(action) || "reject".equals(action)) {
+            throw AppException.badRequest("Bookings are confirmed automatically once the customer pays. The owner only hands over the vehicle");
+        }
         Step step = STEPS.get(action);
         if (step == null) throw AppException.badRequest("Invalid action");
         Booking b = bookings.findById(id).orElseThrow(() -> AppException.notFound("Booking not found"));
         Vehicle v = vehicles.findById(b.getVehicleId()).orElseThrow(() -> AppException.notFound("Vehicle not found"));
         // Admin chỉ xem và hỗ trợ (huỷ + hoàn tiền qua cancel); nhận/từ chối/giao xe là quyền của chủ xe
-        Ownership.requireOwner(v.getOwnerId(), "this booking (only the vehicle owner can accept, reject or start a trip)");
+        Ownership.requireOwner(v.getOwnerId(), "this booking (only the vehicle owner can hand over the vehicle)");
         if (!step.from().equals(b.getStatus())) {
             throw AppException.conflict("Booking is currently " + b.getStatus() + ", this action is not allowed");
+        }
+        if ("start".equals(action)) {
+            if (b.getPickupDatetime().isAfter(LocalDateTime.now())) {
+                throw AppException.conflict("It is not pickup time yet, you can hand over the vehicle from " + b.getPickupDatetime().toString().replace('T', ' '));
+            }
+            if (bookings.existsByVehicleIdAndStatusAndIdNot(b.getVehicleId(), "IN_PROGRESS", b.getId())) {
+                throw AppException.conflict("This vehicle is still with another customer, it cannot be handed over yet");
+            }
         }
         if ("confirm".equals(action) && !b.getReturnDatetime().isAfter(LocalDateTime.now())) {
             throw AppException.conflict("Booking is overdue and cannot be accepted");
@@ -280,10 +305,17 @@ public class BookingService {
     public int autoCompleteDue() {
         Step step = STEPS.get("complete");
         int n = 0;
-        for (Booking b : bookings.findByStatusAndReturnDatetimeLessThanEqual("IN_PROGRESS", LocalDateTime.now())) {
+        LocalDateTime now = LocalDateTime.now();
+        List<Booking> due = new ArrayList<>(bookings.findByStatusAndReturnDatetimeLessThanEqual("IN_PROGRESS", now));
+        // chủ xe quên bấm "giao xe": tới giờ trả vẫn tự hoàn thành để đơn không bị kẹt
+        due.addAll(bookings.findByStatusAndReturnDatetimeLessThanEqual("CONFIRMED", now));
+        for (Booking b : due) {
+            boolean notHandedOver = "CONFIRMED".equals(b.getStatus());
             b.setStatus(step.to());
             bookings.save(b);
-            history.save(new BookingStatusHistory(b.getId(), step.to(), null, "Return time reached, booking completed automatically"));
+            history.save(new BookingStatusHistory(b.getId(), step.to(), null, notHandedOver
+                    ? "Return time reached, handover was not confirmed, booking completed automatically"
+                    : "Return time reached, booking completed automatically"));
             Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
             String name = v == null ? "" : vehicleName(v);
             for (UUID uid : new UUID[] {b.getCustomerId(), v == null ? null : v.getOwnerId()}) {
@@ -296,6 +328,30 @@ public class BookingService {
                 noti.setRefId(b.getId().toString());
                 notifications.save(noti);
             }
+            n++;
+        }
+        return n;
+    }
+
+    /** Tự huỷ các đơn chờ thanh toán quá PAYMENT_TIMEOUT_MINUTES phút: nhả xe, trả lượt mã giảm giá, báo khách. Được gọi định kỳ bởi BookingScheduler. */
+    @Transactional
+    public int expireUnpaid() {
+        int n = 0;
+        for (Booking b : bookings.findByStatusAndCreatedAtBefore("AWAITING_PAYMENT", LocalDateTime.now().minusMinutes(PAYMENT_TIMEOUT_MINUTES))) {
+            b.setStatus("CANCELLED");
+            bookings.save(b);
+            if (b.getCouponId() != null) {
+                coupons.findById(b.getCouponId()).ifPresent(c -> { c.setUsedCount(Math.max(0, c.getUsedCount() - 1)); coupons.save(c); });
+            }
+            history.save(new BookingStatusHistory(b.getId(), "CANCELLED", null, "Payment was not completed in " + PAYMENT_TIMEOUT_MINUTES + " minutes, booking cancelled automatically"));
+            Vehicle v = vehicles.findById(b.getVehicleId()).orElse(null);
+            Notification noti = new Notification();
+            noti.setUserId(b.getCustomerId());
+            noti.setTitle("Booking cancelled");
+            noti.setMessage("Your booking" + (v == null ? "" : " " + vehicleName(v)) + " was cancelled because the payment was not completed in time.");
+            noti.setType("BOOKING");
+            noti.setRefId(b.getId().toString());
+            notifications.save(noti);
             n++;
         }
         return n;
@@ -354,8 +410,8 @@ public class BookingService {
         // admin chỉ xem, không huỷ thay ai
         boolean party = me.equals(b.getCustomerId()) || (v != null && me.equals(v.getOwnerId()));
         if (!party) throw AppException.forbidden("You are not allowed to cancel this booking");
-        if (!List.of("PENDING", "CONFIRMED").contains(b.getStatus())) {
-            throw AppException.conflict("Only pending or confirmed bookings can be cancelled (booking is currently " + b.getStatus() + ")");
+        if (!List.of("AWAITING_PAYMENT", "PENDING", "CONFIRMED").contains(b.getStatus())) {
+            throw AppException.conflict("Only unpaid or confirmed bookings can be cancelled (booking is currently " + b.getStatus() + ")");
         }
         boolean byCustomer = me.equals(b.getCustomerId());
         int pct = refundPercent(b, byCustomer);

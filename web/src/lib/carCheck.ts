@@ -5,7 +5,7 @@ const COCO_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3
 const CAR_CLASSES = new Set(['car', 'truck', 'bus'])
 
 type Detector = { detect: (img: HTMLImageElement, maxBoxes?: number, minScore?: number) => Promise<{ class: string; score: number }[]> }
-let modelPromise: Promise<Detector> | null = null
+const models: Record<string, Promise<Detector>> = {}
 
 function loadScript(src: string): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -19,16 +19,19 @@ function loadScript(src: string): Promise<void> {
   })
 }
 
-function getModel(): Promise<Detector> {
-  if (!modelPromise) {
-    modelPromise = (async () => {
-      const w = window as unknown as { tf?: unknown; cocoSsd?: { load: (o?: object) => Promise<Detector> } }
-      if (!w.tf) await loadScript(TF_URL)
-      if (!w.cocoSsd) await loadScript(COCO_URL)
-      return w.cocoSsd!.load({ base: 'lite_mobilenet_v2' })
-    })().catch((e) => { modelPromise = null; throw e })
+type TfLike = { setBackend: (b: string) => Promise<boolean>; ready: () => Promise<void> }
+
+/** Nạp mô hình cho một backend của TensorFlow.js ("webgl" dùng card đồ hoạ, "cpu" chậm hơn nhưng chạy được mọi máy). */
+async function getModel(backend: string): Promise<Detector> {
+  const w = window as unknown as { tf?: TfLike; cocoSsd?: { load: (o?: object) => Promise<Detector> } }
+  if (!w.tf) await loadScript(TF_URL)
+  if (!w.cocoSsd) await loadScript(COCO_URL)
+  await w.tf!.setBackend(backend)
+  await w.tf!.ready()
+  if (!models[backend]) {
+    models[backend] = w.cocoSsd!.load({ base: 'lite_mobilenet_v2' }).catch((e) => { delete models[backend]; throw e })
   }
-  return modelPromise
+  return models[backend]
 }
 
 function readImage(file: File): Promise<HTMLImageElement> {
@@ -41,13 +44,23 @@ function readImage(file: File): Promise<HTMLImageElement> {
   })
 }
 
-/** Trả về phần trăm giống ô tô (0 - 100). */
+/** Trả về phần trăm giống ô tô (0 - 100). Một số máy chạy webgl cho kết quả rỗng nên nếu không thấy gì thì thử lại bằng cpu. */
 export async function carPercent(file: File): Promise<number> {
-  let model: Detector
-  try { model = await getModel() } catch { throw new Error('Could not load the car recognition model (a network connection is required). Please try again.') }
   const img = await readImage(file)
-  const found = await model.detect(img, 10, 0.05)
-  const best = found.filter((f) => CAR_CLASSES.has(f.class)).reduce((m, f) => Math.max(m, f.score), 0)
+  let best = 0
+  for (const backend of ['webgl', 'cpu']) {
+    let found: { class: string; score: number }[]
+    try {
+      const model = await getModel(backend)
+      found = await model.detect(img, 10, 0.05)
+    } catch {
+      if (backend === 'cpu') throw new Error('Could not load the car recognition model (a network connection is required). Please try again.')
+      continue
+    }
+    console.debug(`[carCheck] ${backend}:`, found.map((f) => `${f.class} ${Math.round(f.score * 100)}%`).join(', ') || 'nothing found')
+    best = found.filter((f) => CAR_CLASSES.has(f.class)).reduce((m, f) => Math.max(m, f.score), 0)
+    if (found.length > 0) break
+  }
   return Math.round(best * 100)
 }
 
@@ -56,7 +69,7 @@ export class CarCheckError extends Error {
   file: File
   percent: number
   constructor(file: File, percent: number) {
-    super(`"${file.name}" only looks ${percent}% like a car (at least ${CAR_MIN_PERCENT}% is required). Please choose a photo that clearly shows the car.`)
+    super(`"${file.name}" is not a car photo. Please choose a photo that clearly shows the car.`)
     this.file = file
     this.percent = percent
   }
@@ -68,7 +81,7 @@ export interface RejectedImage { name: string; preview: string | null; percent: 
 export function toRejected(file: File, err: unknown): RejectedImage {
   let preview: string | null = null
   try { preview = URL.createObjectURL(file) } catch { /* bỏ qua */ }
-  if (err instanceof CarCheckError) return { name: file.name, preview, percent: err.percent, message: 'Not a car' }
+  if (err instanceof CarCheckError) return { name: file.name, preview, percent: err.percent, message: 'This is not a car photo' }
   return { name: file.name, preview, percent: null, message: err instanceof Error ? err.message : 'Upload failed' }
 }
 

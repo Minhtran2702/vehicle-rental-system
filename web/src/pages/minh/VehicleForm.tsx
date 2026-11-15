@@ -7,6 +7,7 @@ import { ALL_FEATURES } from '../../mocks/minh'
 import Button from '../../components/Button'
 import RejectedImages from '../../components/RejectedImages'
 import { RejectedImage, toRejected } from '../../lib/carCheck'
+import { modelHint } from '../../lib/brandModels'
 import Input from '../../components/Input'
 import { Select, Textarea } from '../../components/Field'
 import AddressSearch from '../../components/AddressSearch'
@@ -17,7 +18,7 @@ import type { VehicleDraft, VehicleLocation } from '../../types/minh'
 export function VehicleInfoFields({ d, set, errors }: {
   d: VehicleDraft; set: (d: VehicleDraft) => void; errors: Record<string, string>
 }) {
-  const num = (k: 'year' | 'seats' | 'pricePerDay' | 'deposit' | 'mileage') => (e: ChangeEvent<HTMLInputElement>) => set({ ...d, [k]: Number(e.target.value) })
+  const num = (k: 'year' | 'pricePerDay' | 'deposit' | 'mileage') => (e: ChangeEvent<HTMLInputElement>) => set({ ...d, [k]: Number(e.target.value) })
   // Hãng xe / loại xe lấy từ backend (khi đăng xe mới thì tự chọn mục đầu tiên)
   const [cat, setCat] = useState<Catalog>({ brands: [], categories: [] })
   useEffect(() => {
@@ -38,12 +39,13 @@ export function VehicleInfoFields({ d, set, errors }: {
       <Select label="Category" value={d.categoryId} onChange={(e) => { const c = cat.categories.find((x) => x.id === Number(e.target.value)); if (c) set({ ...d, categoryId: c.id, category: c.name }) }}>
         {cat.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </Select>
-      <div className="sm:col-span-2"><Input label="Model (e.g. Vios, CX-5)" value={d.model} onChange={(e) => set({ ...d, model: e.target.value })} error={errors.model} /></div>
-      <Input label="Color" value={d.color} onChange={(e) => set({ ...d, color: e.target.value })} />
+      <div className="sm:col-span-2"><Input label={modelHint(d.brand).label} placeholder={modelHint(d.brand).placeholder} value={d.model} onChange={(e) => set({ ...d, model: e.target.value })} error={errors.model} /></div>
       <Input label="Mileage" type="number" value={d.mileage} onChange={num('mileage')} error={errors.mileage} />
       <Input label="License plate" value={d.plate} onChange={(e) => set({ ...d, plate: e.target.value.toUpperCase() })} error={errors.plate} />
       <Input label="Year of manufacture" type="number" value={d.year} onChange={num('year')} error={errors.year} />
-      <Input label="Number of seats" type="number" value={d.seats} onChange={num('seats')} error={errors.seats} />
+      <Select label="Number of seats" value={d.seats} onChange={(e) => set({ ...d, seats: Number(e.target.value) })}>
+        {[...new Set([5, 7, 16, d.seats])].filter((n) => n > 0).sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} seats</option>)}
+      </Select>
       <Select label="Transmission" value={d.transmission} onChange={(e) => set({ ...d, transmission: e.target.value as VehicleDraft['transmission'] })}>
         <option value="AUTO">Automatic</option><option value="MANUAL">Manual</option>
       </Select>
@@ -51,7 +53,6 @@ export function VehicleInfoFields({ d, set, errors }: {
         <option value="GASOLINE">Gasoline</option><option value="DIESEL">Diesel</option><option value="ELECTRIC">Electric</option><option value="HYBRID">Hybrid</option>
       </Select>
       <Input label="Rental price / day (VND)" type="number" value={d.pricePerDay} onChange={num('pricePerDay')} error={errors.pricePerDay} />
-      <Input label="Deposit (VND)" type="number" value={d.deposit} onChange={num('deposit')} error={errors.deposit} />
       <div className="sm:col-span-2"><Textarea label="Description" value={d.description} onChange={(e) => set({ ...d, description: e.target.value })} /></div>
     </div>
   )
@@ -61,12 +62,10 @@ export function validateDraft(d: VehicleDraft) {
   const e: Record<string, string> = {}
   if (d.model.trim().length < 1) e.model = 'Please enter the model'
   if (d.mileage < 0) e.mileage = 'Invalid mileage'
-  if (!/^\d{2}[A-Z]{1,2}\d?-\d{3}\.\d{2}$/i.test(d.plate)) e.plate = 'License plate format, e.g. 51K-123.45'
+  if (!/^\d{2}[A-Z]{1,2}\d?-(\d{4,5}|\d{3}\.\d{2})$/i.test(d.plate)) e.plate = 'License plate format, e.g. 51K-12345 or 51K-1234'
   if (d.year < 1990 || d.year > new Date().getFullYear() + 1) e.year = 'Invalid year of manufacture'
-  if (d.seats < 1 || d.seats > 16) e.seats = 'Seats must be from 1 to 16'
+  if (![5, 7, 16].includes(d.seats) && (d.seats < 1 || d.seats > 16)) e.seats = 'Please choose 5, 7 or 16 seats'
   if (d.pricePerDay < 50000) e.pricePerDay = 'Minimum price is 50,000 VND'
-  if (d.deposit < 0) e.deposit = 'Invalid deposit'
-  else if (d.deposit > d.pricePerDay) e.deposit = 'Deposit cannot be greater than the daily rental price'
   return e
 }
 
@@ -104,7 +103,7 @@ export function LocationFields({ loc, set }: { loc: VehicleLocation; set: (l: Ve
 
 export const emptyDraft: VehicleDraft = {
   name: '', model: '', color: '', mileage: 0, brand: '', brandId: 0, category: '', categoryId: 0, plate: '', year: 2022, seats: 5, transmission: 'AUTO', fuel: 'GASOLINE',
-  pricePerDay: 700000, deposit: 500000, description: '', status: 'ACTIVE',
+  pricePerDay: 700000, deposit: 0, description: '', status: 'ACTIVE',
 }
 export const emptyLoc: VehicleLocation = { address: '', city: 'Ho Chi Minh City', lat: 10.7769, lng: 106.7009, pickupNote: '' }
 
